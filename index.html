@@ -8,7 +8,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#FFFCFA" />
-  <title>MY MONEY DIARY · v29</title>
+  <title>MY MONEY DIARY · v30</title>
+  <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='32' fill='%23F3DDE5'/%3E%3Ccircle cx='60' cy='60' r='42' fill='%23FFFCFA'/%3E%3Ccircle cx='60' cy='60' r='14' fill='%23F7D08A'/%3E%3Ccircle cx='60' cy='38' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='81' cy='53' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='73' cy='77' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='47' cy='77' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='39' cy='53' r='12' fill='%23F2A7BB'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='44' fill='%23F3DDE5'/%3E%3Ccircle cx='90' cy='90' r='64' fill='%23FFFCFA'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23F7D08A'/%3E%3Ccircle cx='90' cy='56' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='122' cy='79' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='110' cy='116' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='70' cy='116' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='58' cy='79' r='18' fill='%23F2A7BB'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -3074,6 +3075,33 @@
       const [socialNotifications, setSocialNotifications] = useState(() => {
         try { return JSON.parse(localStorage.getItem("mmd_social_notifs_v2") || "[]"); } catch { return []; }
       });
+      const [sharedDiaries, setSharedDiaries] = useState(() => {
+        try { return JSON.parse(localStorage.getItem("mmd_shared_diaries_v1") || "[]"); } catch { return []; }
+      });
+      const [activeSharedDiaryId, setActiveSharedDiaryId] = useState(null);
+      const [createSdOpen, setCreateSdOpen] = useState(false);
+      const [sdTitle, setSdTitle] = useState("");
+      const [sdCoverTheme, setSdCoverTheme] = useState("cover-pink-stripe");
+      const [sdCoverImg, setSdCoverImg] = useState("");
+      const [sdPaperStyle, setSdPaperStyle] = useState("paper-grid");
+      const [sdGroupId, setSdGroupId] = useState("");
+      const [sdMemberRoles, setSdMemberRoles] = useState({});
+      const [addSdEntryOpen, setAddSdEntryOpen] = useState(false);
+      const [sdEntryText, setSdEntryText] = useState("");
+      const [sdEntryImages, setSdEntryImages] = useState([]);
+      const [sdEntryVideo, setSdEntryVideo] = useState("");
+      const [sdEntryStickers, setSdEntryStickers] = useState([]);
+      const [sdEntryDate, setSdEntryDate] = useState(() => todayStr());
+      const [sdEntryLocation, setSdEntryLocation] = useState("");
+      const [sdEntryPaper, setSdEntryPaper] = useState("paper-grid");
+      const [sdSaving, setSdSaving] = useState(false);
+      const [sdSearchDate, setSdSearchDate] = useState("");
+      const [sdSearchQuery, setSdSearchQuery] = useState("");
+      const [sdManageOpen, setSdManageOpen] = useState(false);
+      const [sdShareChatModal, setSdShareChatModal] = useState(null);
+      const [sdCommentDrafts, setSdCommentDrafts] = useState({});
+      const [sdReplyTo, setSdReplyTo] = useState({});
+      const [sdZoomImg, setSdZoomImg] = useState(null);
       const [socialStorage, setSocialStorage] = useState(null);
       const [socialLoading, setSocialLoading] = useState(false);
 
@@ -3130,23 +3158,69 @@
         try { localStorage.setItem("mmd_social_notifs_v2", JSON.stringify(socialNotifications.slice(0, 100))); } catch {}
       }, [socialNotifications]);
 
+      useEffect(() => {
+        try { localStorage.setItem("mmd_shared_diaries_v1", JSON.stringify(sharedDiaries.slice(0, 40))); } catch {}
+      }, [sharedDiaries]);
+
       const socialApiPost = async (payload) => {
-        const resp = await fetch("/api/social", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const data = await resp.json().catch(() => ({ ok: false, error: "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้" }));
-        if (data?.storage) setSocialStorage(data.storage);
-        return data;
+        try {
+          const resp = await fetch("/api/social", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await resp.json().catch(() => ({ ok: false, error: "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้" }));
+          if (data?.storage) setSocialStorage(data.storage);
+          return data;
+        } catch {
+          return { ok: false, error: "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้" };
+        }
       };
 
+      const NOTIF_SOUND_OPTIONS = [
+        { id: "chime", label: "กระดิ่งใส", icon: "🔔" },
+        { id: "pop", label: "ป๊อปน่ารัก", icon: "🫧" },
+        { id: "marimba", label: "มาริมบา", icon: "🎵" },
+        { id: "coin", label: "เหรียญกรุ๊งกริ๊ง", icon: "🪙" },
+        { id: "bell", label: "กระดิ่งคู่", icon: "✨" },
+        { id: "mute", label: "ปิดเสียง", icon: "🔇" }
+      ];
 
       const [notifSound, setNotifSound] = useState(() => {
         try { return localStorage.getItem("mmd_notif_sound_v1") || "chime"; } catch { return "chime"; }
       });
+      const notifSoundRef = useRef(notifSound);
+      useEffect(() => { notifSoundRef.current = notifSound; }, [notifSound]);
+
+      const [notifPermission, setNotifPermission] = useState(() => {
+        if (typeof Notification === "undefined") return "unsupported";
+        return Notification.permission || "default";
+      });
+      const [screenAlertBanner, setScreenAlertBanner] = useState(null);
+      const bannerTimerRef = useRef(null);
+      const seenMsgSoundRef = useRef(new Set());
+
+      const unlockAudioCtx = () => {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = window.__mmdAudioCtx || (window.__mmdAudioCtx = new AC());
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        } catch {}
+      };
+
+      useEffect(() => {
+        const onUnlock = () => unlockAudioCtx();
+        window.addEventListener("pointerdown", onUnlock, { passive: true });
+        window.addEventListener("touchstart", onUnlock, { passive: true });
+        return () => {
+          window.removeEventListener("pointerdown", onUnlock);
+          window.removeEventListener("touchstart", onUnlock);
+        };
+      }, []);
+
       const playNotifSound = (sid) => {
-        const id = sid || notifSound || "chime";
+        const id = sid || notifSoundRef.current || "chime";
         if (id === "mute") return;
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
@@ -3154,7 +3228,7 @@
           const ctx = window.__mmdAudioCtx || (window.__mmdAudioCtx = new AC());
           if (ctx.state === "suspended") ctx.resume().catch(() => {});
           const now = ctx.currentTime;
-          const tone = (f, t, d, type = "sine", v = 0.14) => {
+          const tone = (f, t, d, type = "sine", v = 0.18) => {
             const o = ctx.createOscillator(), g = ctx.createGain();
             o.type = type; o.frequency.setValueAtTime(f, now + t);
             g.gain.setValueAtTime(0.0001, now + t);
@@ -3163,13 +3237,122 @@
             o.connect(g); g.connect(ctx.destination);
             o.start(now + t); o.stop(now + t + d + 0.02);
           };
-          if (id === "chime") { tone(880, 0, 0.18); tone(1318.5, 0.1, 0.28); }
-          else if (id === "pop") { tone(520, 0, 0.08, "triangle", 0.18); tone(780, 0.07, 0.12); }
-          else if (id === "marimba") { tone(587.3, 0, 0.14, "triangle"); tone(783.9, 0.09, 0.14, "triangle"); tone(1046.5, 0.18, 0.22, "triangle"); }
-          else if (id === "coin") { tone(987.7, 0, 0.09, "square", 0.07); tone(1318.5, 0.08, 0.26); }
-          else if (id === "bell") { tone(1046.5, 0, 0.24); tone(1046.5, 0.22, 0.3, "sine", 0.11); }
+          if (id === "chime") { tone(880, 0, 0.18, "sine", 0.18); tone(1318.5, 0.1, 0.3, "sine", 0.18); }
+          else if (id === "pop") { tone(520, 0, 0.08, "triangle", 0.22); tone(780, 0.07, 0.14, "sine", 0.2); }
+          else if (id === "marimba") { tone(587.3, 0, 0.14, "triangle", 0.2); tone(783.9, 0.09, 0.14, "triangle", 0.2); tone(1046.5, 0.18, 0.24, "triangle", 0.18); }
+          else if (id === "coin") { tone(987.7, 0, 0.09, "square", 0.09); tone(1318.5, 0.08, 0.28, "sine", 0.18); }
+          else if (id === "bell") { tone(1046.5, 0, 0.24, "sine", 0.18); tone(1046.5, 0.22, 0.32, "sine", 0.15); }
         } catch {}
       };
+
+      const changeNotifSound = (sid) => {
+        setNotifSound(sid);
+        notifSoundRef.current = sid;
+        try { localStorage.setItem("mmd_notif_sound_v1", sid); } catch {}
+        unlockAudioCtx();
+        if (sid !== "mute") playNotifSound(sid);
+        const found = NOTIF_SOUND_OPTIONS.find((x) => x.id === sid);
+        showToast(sid === "mute" ? "ปิดเสียงแจ้งเตือนแล้ว" : `ตั้งเสียงแจ้งเตือน: ${found?.label || sid}`);
+      };
+
+      const showScreenBanner = (ntf) => {
+        if (!ntf || !ntf.title) return;
+        setScreenAlertBanner({
+          id: ntf.id || `bn_${Date.now()}`,
+          title: ntf.title,
+          body: ntf.body || "",
+          refType: ntf.refType || "notifications",
+          refId: ntf.refId || "",
+          type: ntf.type || "message"
+        });
+        if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
+        bannerTimerRef.current = setTimeout(() => setScreenAlertBanner(null), 5500);
+      };
+
+      const showMobileNotification = (title, body, data = {}) => {
+        try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch {}
+        if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='44' fill='%23F3DDE5'/%3E%3Ccircle cx='90' cy='90' r='64' fill='%23FFFCFA'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23F7D08A'/%3E%3Ccircle cx='90' cy='56' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='122' cy='79' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='110' cy='116' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='70' cy='116' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='58' cy='79' r='18' fill='%23F2A7BB'/%3E%3C/svg%3E";
+        const opts = {
+          body: body || "",
+          icon: iconSvg,
+          badge: iconSvg,
+          vibrate: [140, 60, 140],
+          tag: data?.tag || `mmd_${data?.refId || "alert"}`,
+          renotify: true,
+          data
+        };
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.ready
+            .then((reg) => {
+              if (reg && reg.showNotification) return reg.showNotification(title, opts);
+              try { new Notification(title, opts); } catch {}
+            })
+            .catch(() => {
+              try { new Notification(title, opts); } catch {}
+            });
+        } else {
+          try { new Notification(title, opts); } catch {}
+        }
+      };
+
+      const requestMobileNotifPermission = async () => {
+        unlockAudioCtx();
+        if ("serviceWorker" in navigator) {
+          try { await navigator.serviceWorker.register("/sw.js"); } catch {}
+        }
+        if (typeof Notification === "undefined") {
+          setNotifPermission("unsupported");
+          showToast("บน iPhone ให้กดปุ่มแชร์ → เพิ่มไปยังหน้าจอโฮม แล้วเปิดจากแอปก่อนเปิดแจ้งเตือนนะ");
+          return;
+        }
+        try {
+          const perm = await Notification.requestPermission();
+          setNotifPermission(perm);
+          if (perm === "granted") {
+            playNotifSound(notifSoundRef.current);
+            showMobileNotification("เปิดแจ้งเตือน MY MONEY DIARY แล้ว!", "เวลามีเพื่อนส่งข้อความหรืออัปเดตไดอารี่จะเด้งแจ้งเตือนทันที", { refType: "notifications" });
+            showScreenBanner({ title: "เปิดแจ้งเตือนหน้าจอมือถือสำเร็จ!", body: "พร้อมรับแจ้งเตือนและเสียงเวลามีข้อความใหม่", refType: "notifications" });
+          } else if (perm === "denied") {
+            showToast("แจ้งเตือนถูกปิดอยู่ กรุณาเปิดสิทธิ์แจ้งเตือนในการตั้งค่าเบราว์เซอร์/มือถือ");
+          }
+        } catch {
+          showToast("ไม่สามารถขอสิทธิ์แจ้งเตือนได้ ลองเพิ่มแอปลงหน้าจอโฮมก่อนนะ");
+        }
+      };
+
+      useEffect(() => {
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.register("/sw.js").catch(() => {});
+          const onSwMsg = (ev) => {
+            if (ev?.data?.type === "MMD_OPEN_NOTIF" && ev.data.data) {
+              const d = ev.data.data;
+              navigateTo("social");
+              if (d.refType === "chat" && d.refId) {
+                setSocialTab("chats");
+                setActiveRoomId(d.refId);
+                loadRoomMessages(d.refId);
+              } else if (d.refType === "shared_diary") {
+                setSocialTab("shared_diary");
+                setActiveRoomId(null);
+                if (d.refId) setActiveSharedDiaryId(d.refId);
+              } else if (d.refType === "groups") {
+                setSocialTab("groups");
+                setActiveRoomId(null);
+              } else if (d.refType === "goals") {
+                setSocialTab("goals");
+                setActiveRoomId(null);
+              } else {
+                setSocialTab("notifications");
+                setActiveRoomId(null);
+              }
+            }
+          };
+          navigator.serviceWorker.addEventListener("message", onSwMsg);
+          return () => navigator.serviceWorker.removeEventListener("message", onSwMsg);
+        }
+      }, []);
+
       const applySyncedNotifications = (notifs) => {
         if (!Array.isArray(notifs)) return;
         const fresh = notifs.filter((n) => n && n.id && !seenNotifIdsRef.current.has(n.id));
@@ -3177,11 +3360,13 @@
           fresh.forEach((n) => seenNotifIdsRef.current.add(n.id));
           const top = fresh[0];
           if (!top.read) {
-            playNotifSound(notifSound);
-            showToast(`${top.title}${top.body ? ` · ${top.body}` : ""}`);
-            if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-              try { new Notification(top.title, { body: top.body || "" }); } catch {}
-            }
+            playNotifSound(notifSoundRef.current);
+            showScreenBanner(top);
+            showMobileNotification(top.title, top.body || "", {
+              refType: top.refType || "notifications",
+              refId: top.refId || "",
+              tag: `mmd_ntf_${top.id}`
+            });
           }
         }
         setSocialNotifications(notifs);
@@ -3213,6 +3398,7 @@
             if (Array.isArray(data?.groupInvites)) setSocialGroupInvites(data.groupInvites);
             if (Array.isArray(data?.goals)) setSocialGoals(data.goals);
             if (Array.isArray(data?.goalInvites)) setSocialGoalInvites(data.goalInvites);
+            if (Array.isArray(data?.sharedDiaries)) setSharedDiaries(data.sharedDiaries);
             if (Array.isArray(data?.notifications)) applySyncedNotifications(data.notifications);
           }
         } catch {}
@@ -3222,14 +3408,34 @@
       const loadRoomMessages = async (rid) => {
         if (!rid) return;
         const cached = Array.isArray(chatCacheRef.current[rid]) ? chatCacheRef.current[rid] : [];
+        const prevIds = new Set(cached.map((m) => m?.id).filter(Boolean));
         if (cached.length > 0) setRoomMessages(cached);
         try {
           const resp = await fetch(`/api/social?action=messages&roomId=${encodeURIComponent(rid)}`, { cache: "no-store" });
           if (resp.ok) {
             const data = await resp.json();
             if (Array.isArray(data?.messages)) {
+              if (cached.length > 0) {
+                const incomingOthers = data.messages.filter(
+                  (m) => m?.id && !m.system && m.senderCode !== socialProfile?.code && !prevIds.has(m.id) && !seenMsgSoundRef.current.has(m.id)
+                );
+                if (incomingOthers.length > 0) {
+                  incomingOthers.forEach((m) => seenMsgSoundRef.current.add(m.id));
+                  const lastIn = incomingOthers[incomingOthers.length - 1];
+                  playNotifSound(notifSoundRef.current);
+                  if (document.visibilityState !== "visible") {
+                    showMobileNotification(`ข้อความใหม่จาก ${lastIn.senderName || "เพื่อน"}`, lastIn.text || "ส่งรูปภาพ", {
+                      refType: "chat",
+                      refId: rid,
+                      tag: `mmd_msg_${lastIn.id}`
+                    });
+                  }
+                }
+              } else {
+                data.messages.forEach((m) => { if (m?.id) seenMsgSoundRef.current.add(m.id); });
+              }
               const map = new Map();
-              cached.forEach((m) => { if (m?.id) map.set(m.id, m); });
+              cached.forEach((m) => { if (m?.id && !String(m.id).startsWith("tmp_")) map.set(m.id, m); });
               data.messages.forEach((m) => { if (m?.id) map.set(m.id, m); });
               const merged = Array.from(map.values()).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
               chatCacheRef.current[rid] = merged;
@@ -3291,12 +3497,19 @@
           setSocialTab("chats");
           setActiveRoomId(ntf.refId);
           loadRoomMessages(ntf.refId);
+        } else if (ntf.refType === "shared_diary") {
+          setSocialTab("shared_diary");
+          setActiveRoomId(null);
+          if (ntf.refId) setActiveSharedDiaryId(ntf.refId);
+          syncSocialData(true);
         } else if (ntf.refType === "groups") {
           setSocialTab("groups");
           setActiveRoomId(null);
         } else if (ntf.refType === "goals") {
           setSocialTab("goals");
           setActiveRoomId(null);
+        } else if (ntf.refType === "slip_inbox") {
+          navigateTo("debts");
         } else {
           setSocialTab("friends");
           setActiveRoomId(null);
@@ -3648,12 +3861,10 @@
         if (notifyAlert) {
           setTimeout(() => {
             if (!isBrandNew) return;
-            try { playNotifSound(notifSound); } catch {}
+            try { playNotifSound(notifSoundRef.current); } catch {}
             const msgTitle = `${rec.friendName || "เพื่อน"} แนบสลิปโอนเงิน ${fmt(toNum(rec.amount))}`;
-            showToast(msgTitle);
-            if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-              try { new Notification(msgTitle, { body: rec.title || "ใบเรียกเก็บเงิน" }); } catch {}
-            }
+            showScreenBanner({ title: msgTitle, body: rec.title || "ใบเรียกเก็บเงิน", refType: "slip_inbox", refId: rec.id });
+            showMobileNotification(msgTitle, rec.title || "ใบเรียกเก็บเงิน", { refType: "slip_inbox", refId: rec.id });
           }, 0);
         }
         // Auto-mark friend settled & attach slip on matching debt card
@@ -3764,11 +3975,12 @@
               if (Array.isArray(data.incomingRequests)) setSocialIncomingReqs(data.incomingRequests);
               if (Array.isArray(data.groupInvites)) setSocialGroupInvites(data.groupInvites);
               if (Array.isArray(data.goalInvites)) setSocialGoalInvites(data.goalInvites);
+              if (Array.isArray(data.sharedDiaries)) setSharedDiaries(data.sharedDiaries);
               if (Array.isArray(data.notifications)) applySyncedNotifications(data.notifications);
             })
             .catch(() => {});
         };
-        const socialTimer = setInterval(pollSocialAlerts, 6000);
+        const socialTimer = setInterval(pollSocialAlerts, 4500);
         const onVisible = () => {
           if (document.visibilityState === "visible") {
             fetchCloudSlips();
@@ -6781,9 +6993,12 @@
             setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: "smooth" }), 30);
           }
           try {
+            const targetRoomObj = socialRooms.find((r) => r.id === rid);
             const res = await socialApiPost({
               action: "sendMessage",
               roomId: rid,
+              roomName: targetRoomObj?.name || "",
+              memberCodes: targetRoomObj?.members || [],
               senderCode: socialProfile.code,
               senderName: displayNameNow,
               senderAvatar: socialProfile.avatar || "",
@@ -6901,11 +7116,174 @@
         };
 
         const notifMeta = (type) => {
-          if (type === "message") return { badge: "Chat", cls: "bg-[var(--lav)] text-[#6B4E9E]" };
-          if (type === "friend_request" || type === "friend_accepted") return { badge: "Friends", cls: "bg-[var(--soft)] text-[var(--pink-deep)]" };
-          if (type === "group_invite") return { badge: "Group", cls: "bg-[var(--blue)] text-[#3C6799]" };
-          if (type === "goal_invite" || type === "goal_contribution" || type === "goal_completed") return { badge: "Goal", cls: "bg-[var(--sage)] text-[#2F5E3F]" };
-          return { badge: "Alert", cls: "bg-[var(--bg)] text-[var(--ink-soft)]" };
+          if (type === "message") return { badge: "แชท", cls: "bg-[var(--lav)] text-[#6B4E9E]" };
+          if (type === "friend" || type === "friend_request" || type === "friend_accepted") return { badge: "เพื่อน", cls: "bg-[var(--soft)] text-[var(--pink-deep)]" };
+          if (type === "group_invite") return { badge: "กลุ่ม", cls: "bg-[var(--blue)] text-[#3C6799]" };
+          if (type === "goal_invite" || type === "goal_deposit" || type === "goal_near" || type === "goal_contribution" || type === "goal_completed") return { badge: "เป้าหมายออม", cls: "bg-[var(--sage)] text-[#2F5E3F]" };
+          if (type === "diary_entry" || type === "diary_comment" || type === "diary_share") return { badge: "ไดอารี่ร่วม", cls: "bg-[#FFF0F5] text-[var(--pink-deep)]" };
+          if (type === "debt_repay" || type === "debt_change" || type === "debt_request" || type === "bill_split") return { badge: "บิล/ยอดหนี้", cls: "bg-[var(--cream)] text-amber-900" };
+          if (type === "trip_expense") return { badge: "ทริป", cls: "bg-[var(--blue)] text-[#3C6799]" };
+          return { badge: "แจ้งเตือน", cls: "bg-[var(--bg)] text-[var(--ink-soft)]" };
+        };
+
+        const SD_COVER_THEMES = [
+          { id: "cover-pink-stripe", label: "ลายทางชมพู" },
+          { id: "cover-gingham-stars-pink", label: "ตารางดาวชมพู" },
+          { id: "cover-yellow-gingham", label: "ตารางเหลืองเนย" },
+          { id: "cover-blue-gingham", label: "ตารางฟ้าพาสเทล" },
+          { id: "cover-easter-plaid", label: "สก็อตพาสเทล" },
+          { id: "cover-sky-swirl", label: "ท้องฟ้าสดใส" }
+        ];
+        const SD_PAPER_THEMES = [
+          { id: "paper-grid", label: "ตาราง" },
+          { id: "paper-dots", label: "จุดไข่ปลา" },
+          { id: "paper-lined", label: "มีเส้น" },
+          { id: "paper-gingham", label: "ลายตารางชมพู" },
+          { id: "paper-plain", label: "กระดาษเรียบ" }
+        ];
+        const SD_REACTIONS = ["❤️", "🥰", "😂", "✨", "👏", "🥹"];
+        const SD_QUICK_STICKERS = ["🌸", "🎀", "🧸", "🍰", "🍓", "🌈", "⭐", "💐", "📸", "✈️", "☕", "💌", "🐱", "🐶", "🎉", "💖"];
+
+        const openCreateSharedDiary = (preset = null) => {
+          setSdTitle(preset?.title || "");
+          setSdCoverTheme("cover-pink-stripe");
+          setSdCoverImg("");
+          setSdPaperStyle("paper-grid");
+          setSdGroupId(preset?.groupId || "");
+          const rolesInit = {};
+          if (Array.isArray(preset?.memberCodes)) {
+            preset.memberCodes.forEach((mc) => { if (mc && mc !== socialProfile.code) rolesInit[mc] = "editor"; });
+          }
+          setSdMemberRoles(rolesInit);
+          setCreateSdOpen(true);
+        };
+
+        const handleCreateSharedDiary = async () => {
+          if (!sdTitle.trim()) { showToast("กรุณาตั้งชื่อไดอารี่ร่วมก่อนนะ"); return; }
+          setSdSaving(true);
+          const memberRoles = Object.entries(sdMemberRoles)
+            .filter(([, role]) => role === "editor" || role === "viewer")
+            .map(([code, role]) => ({ code, role }));
+          const res = await socialApiPost({
+            action: "createSharedDiary",
+            code: socialProfile.code,
+            title: sdTitle.trim(),
+            coverImg: sdCoverImg,
+            coverTheme: sdCoverTheme,
+            paperStyle: sdPaperStyle,
+            groupId: sdGroupId,
+            memberRoles
+          });
+          setSdSaving(false);
+          if (res?.ok && res.sharedDiary) {
+            setSharedDiaries((prev) => [res.sharedDiary, ...prev.filter((d) => d.id !== res.sharedDiary.id)]);
+            setCreateSdOpen(false);
+            setSocialTab("shared_diary");
+            setActiveSharedDiaryId(res.sharedDiary.id);
+            syncSocialData(true);
+            showToast("สร้างไดอารี่ร่วมกับเพื่อนเรียบร้อย!");
+          } else {
+            showToast(res?.error || "สร้างไดอารี่ร่วมไม่สำเร็จ");
+          }
+        };
+
+        const handleAddSharedDiaryEntry = async () => {
+          if (!activeSharedDiaryId) return;
+          if (!sdEntryText.trim() && sdEntryImages.length === 0 && !sdEntryVideo) {
+            showToast("กรุณาพิมพ์ข้อความหรือแนบรูป/วิดีโอก่อนบันทึก");
+            return;
+          }
+          setSdSaving(true);
+          const res = await socialApiPost({
+            action: "addSharedDiaryEntry",
+            code: socialProfile.code,
+            diaryId: activeSharedDiaryId,
+            text: sdEntryText.trim(),
+            images: sdEntryImages.slice(0, 4),
+            video: sdEntryVideo,
+            stickers: sdEntryStickers.slice(0, 12),
+            date: sdEntryDate || todayStr(),
+            location: sdEntryLocation.trim(),
+            pageTheme: sdEntryPaper || "paper-grid"
+          });
+          setSdSaving(false);
+          if (res?.ok && res.sharedDiary) {
+            setSharedDiaries((prev) => prev.map((d) => (d.id === res.sharedDiary.id ? { ...d, ...res.sharedDiary } : d)));
+            setAddSdEntryOpen(false);
+            setSdEntryText("");
+            setSdEntryImages([]);
+            setSdEntryVideo("");
+            setSdEntryStickers([]);
+            setSdEntryLocation("");
+            showToast("เพิ่มบันทึกในไดอารี่ร่วมแล้ว!");
+          } else {
+            showToast(res?.error || "เพิ่มบันทึกไม่สำเร็จ");
+          }
+        };
+
+        const handleDeleteSharedDiaryEntry = async (diaryId, entryId) => {
+          const res = await socialApiPost({
+            action: "deleteSharedDiaryEntry",
+            code: socialProfile.code,
+            diaryId,
+            entryId
+          });
+          if (res?.ok && res.sharedDiary) {
+            setSharedDiaries((prev) => prev.map((d) => (d.id === diaryId ? { ...d, ...res.sharedDiary } : d)));
+            showToast("ลบบันทึกแล้ว");
+          } else {
+            showToast(res?.error || "ลบไม่สำเร็จ");
+          }
+        };
+
+        const handleReactSharedDiary = async (diaryId, entryId, emoji) => {
+          const res = await socialApiPost({
+            action: "reactSharedDiaryEntry",
+            code: socialProfile.code,
+            diaryId,
+            entryId,
+            emoji
+          });
+          if (res?.ok && res.sharedDiary) {
+            setSharedDiaries((prev) => prev.map((d) => (d.id === diaryId ? { ...d, ...res.sharedDiary } : d)));
+          }
+        };
+
+        const handleCommentSharedDiary = async (diaryId, entryId) => {
+          const txt = String(sdCommentDrafts[entryId] || "").trim();
+          if (!txt) return;
+          const replyName = sdReplyTo[entryId] || "";
+          const res = await socialApiPost({
+            action: "commentSharedDiaryEntry",
+            code: socialProfile.code,
+            diaryId,
+            entryId,
+            text: txt,
+            replyToName: replyName
+          });
+          if (res?.ok && res.sharedDiary) {
+            setSharedDiaries((prev) => prev.map((d) => (d.id === diaryId ? { ...d, ...res.sharedDiary } : d)));
+            setSdCommentDrafts((prev) => ({ ...prev, [entryId]: "" }));
+            setSdReplyTo((prev) => ({ ...prev, [entryId]: "" }));
+          } else {
+            showToast(res?.error || "ส่งความคิดเห็นไม่สำเร็จ");
+          }
+        };
+
+        const handleUpdateSharedDiaryMember = async (diaryId, targetCode, role) => {
+          const res = await socialApiPost({
+            action: "updateSharedDiaryMembers",
+            code: socialProfile.code,
+            diaryId,
+            targetCode,
+            role
+          });
+          if (res?.ok && res.sharedDiary) {
+            await syncSocialData(true);
+            showToast(role === "remove" ? "นำสมาชิกออกจากไดอารี่แล้ว" : "อัปเดตสิทธิ์สมาชิกแล้ว");
+          } else {
+            showToast(res?.error || "อัปเดตสมาชิกไม่สำเร็จ");
+          }
         };
 
         const groupsOnly = socialRooms.filter((r) => !r.direct);
@@ -6933,7 +7311,16 @@
                     {activeRoom.members?.length || 0} members · {(activeRoom.memberProfiles || []).map((m) => m.displayName || m.name).join(", ")}
                   </p>
                 </div>
-                <button onClick={() => loadRoomMessages(activeRoom.id)} className="rounded-full bg-[var(--bg)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--ink-soft)]">↻</button>
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => changeNotifSound(notifSound === "mute" ? "chime" : "mute")}
+                    title={notifSound === "mute" ? "เปิดเสียงแจ้งเตือน" : "ปิดเสียงแจ้งเตือน"}
+                    className={`rounded-full px-2 py-1 text-xs font-extrabold ${notifSound === "mute" ? "bg-[var(--bg)] text-[var(--ink-soft)]" : "bg-[var(--soft)] text-[var(--pink-deep)]"}`}
+                  >
+                    {notifSound === "mute" ? "🔇" : "🔔"}
+                  </button>
+                  <button onClick={() => loadRoomMessages(activeRoom.id)} className="rounded-full bg-[var(--bg)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--ink-soft)]">↻</button>
+                </div>
               </div>
 
               {socialGoals.length > 0 && (
@@ -7032,6 +7419,17 @@
                                   className={`text-[10px] font-extrabold underline ${isMe ? "text-white" : "text-[#2F5E3F]"}`}
                                 >
                                   View Shared Goal →
+                                </button>
+                              </div>
+                            )}
+                            {m.msgType === "shared_diary_share" && m.meta?.diaryId && (
+                              <div className={`rounded-xl p-2 ${isMe ? "bg-white/20" : "bg-white"} space-y-1`}>
+                                <p className={`text-[11px] font-extrabold ${isMe ? "text-white" : "text-[var(--ink)]"}`}>📖 {m.meta.title || "ไดอารี่ร่วมกับเพื่อน"}</p>
+                                <button
+                                  onClick={() => { setActiveRoomId(null); setSocialTab("shared_diary"); setActiveSharedDiaryId(m.meta.diaryId); syncSocialData(true); }}
+                                  className={`text-[10px] font-extrabold underline ${isMe ? "text-white" : "text-[var(--pink-deep)]"}`}
+                                >
+                                  เปิดไดอารี่ร่วม →
                                 </button>
                               </div>
                             )}
@@ -7166,6 +7564,7 @@
               {[
                 ["friends", "Friends", socialIncomingReqs.length],
                 ["chats", "Chats", 0],
+                ["shared_diary", "ไดอารี่ร่วม", sharedDiaries.length],
                 ["goals", "Goals", socialGoalInvites.length],
                 ["groups", "Groups", socialGroupInvites.length],
                 ["notifications", "Alerts", unreadNotifCount]
@@ -7816,7 +8215,7 @@
                           </div>
                         )}
 
-                        <div className="grid grid-cols-3 gap-1.5">
+                        <div className="grid grid-cols-2 gap-1.5">
                           <button
                             onClick={() => { setSocialTab("chats"); setActiveRoomId(grp.id); loadRoomMessages(grp.id); }}
                             className="rounded-xl bg-[var(--lav)] py-2 text-[11px] font-extrabold text-[#6B4E9E]"
@@ -7834,6 +8233,12 @@
                             className="rounded-xl bg-[var(--sage)] py-2 text-[11px] font-extrabold text-[#2F5E3F]"
                           >
                             Group Goal
+                          </button>
+                          <button
+                            onClick={() => openCreateSharedDiary({ title: `ไดอารี่กลุ่ม ${grp.name}`, groupId: grp.id, memberCodes: grp.members || [] })}
+                            className="rounded-xl bg-[var(--soft)] py-2 text-[11px] font-extrabold text-[var(--pink-deep)]"
+                          >
+                            📖 ไดอารี่กลุ่ม
                           </button>
                           <button
                             onClick={() => setOpenActivityGroupId(isActOpen ? null : grp.id)}
@@ -7865,10 +8270,350 @@
               </div>
             )}
 
+            {socialTab === "shared_diary" && (() => {
+              const activeSd = sharedDiaries.find((d) => d.id === activeSharedDiaryId) || null;
+              if (activeSd) {
+                const myRole = (activeSd.roles && activeSd.roles[socialProfile.code]) || (activeSd.ownerCode === socialProfile.code ? "owner" : "editor");
+                const canWrite = myRole === "owner" || myRole === "editor";
+                const isOwner = myRole === "owner";
+                const entriesList = (activeSd.entries || []).filter((e) => {
+                  if (sdSearchDate && e.date !== sdSearchDate) return false;
+                  if (sdSearchQuery.trim()) {
+                    const q = sdSearchQuery.trim().toLowerCase();
+                    const hay = `${e.text || ""} ${e.location || ""} ${e.authorName || ""}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                  }
+                  return true;
+                });
+                const findSdChar = (c) => {
+                  if (c === socialProfile.code) return socialProfile.character;
+                  const mp = (activeSd.memberProfiles || []).find((m) => m.code === c);
+                  return mp?.character || null;
+                };
+                return (
+                  <div className="space-y-3 pb-4">
+                    <div
+                      className={`rounded-[1.8rem] p-4 shadow-sm border border-[var(--line)] relative overflow-hidden ${activeSd.coverImg ? "" : (activeSd.coverTheme || "cover-pink-stripe")}`}
+                      style={activeSd.coverImg ? { backgroundImage: `linear-gradient(rgba(255,252,250,0.75), rgba(255,252,250,0.88)), url(${activeSd.coverImg})`, backgroundSize: "cover", backgroundPosition: "center" } : {}}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <button onClick={() => { setActiveSharedDiaryId(null); setSdSearchDate(""); setSdSearchQuery(""); }} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/90 text-[var(--ink)] font-extrabold shadow-sm">←</button>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <h3 className="text-base font-extrabold text-[var(--ink)] truncate">{activeSd.title}</h3>
+                            <span className="rounded-full bg-white/90 px-2 py-0.5 text-[9px] font-extrabold text-[var(--pink-deep)]">
+                              {myRole === "owner" ? "👑 เจ้าของ" : myRole === "editor" ? "✏️ ผู้เขียนร่วม" : "👁️ ผู้อ่าน"}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 text-[10px] font-bold text-[var(--ink-soft)]">
+                            สมาชิก {(activeSd.members || []).length} คน · {(activeSd.entries || []).length} ความทรงจำ
+                          </p>
+                          <div className="mt-2 flex items-center gap-1 overflow-x-auto no-scrollbar">
+                            {(activeSd.memberProfiles || []).map((mp) => (
+                              <span key={mp.code} className="shrink-0 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-[var(--ink)] shadow-sm">
+                                <CharacterAvatar ch={mp.character} size={18} />
+                                {mp.displayName || mp.name}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {canWrite && (
+                          <button
+                            onClick={() => {
+                              setSdEntryDate(todayStr());
+                              setSdEntryPaper(activeSd.paperStyle || "paper-grid");
+                              setAddSdEntryOpen(true);
+                            }}
+                            className="rounded-full bg-[var(--pink-deep)] px-3.5 py-1.5 text-[11px] font-extrabold text-white shadow-sm active:scale-95"
+                          >
+                            + เพิ่มบันทึกใหม่
+                          </button>
+                        )}
+                        <button
+                          onClick={() => setSdShareChatModal(activeSd)}
+                          className="rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-extrabold text-[#6B4E9E] border border-[var(--line)] shadow-sm active:scale-95"
+                        >
+                          💬 แชร์ลงแชท
+                        </button>
+                        {isOwner && (
+                          <button
+                            onClick={() => setSdManageOpen(true)}
+                            className="rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-extrabold text-[var(--ink)] border border-[var(--line)] shadow-sm active:scale-95"
+                          >
+                            ⚙️ สมาชิก & สิทธิ์
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="rounded-[1.4rem] bg-white p-3 shadow-sm border border-[var(--line)] flex flex-wrap items-center gap-2">
+                      <input
+                        value={sdSearchQuery}
+                        onChange={(e) => setSdSearchQuery(e.target.value)}
+                        placeholder="ค้นหาข้อความ / สถานที่..."
+                        className="flex-1 min-w-[130px] rounded-xl bg-[var(--bg)] px-3 py-1.5 text-xs font-semibold outline-none"
+                      />
+                      <input
+                        type="date"
+                        value={sdSearchDate}
+                        onChange={(e) => setSdSearchDate(e.target.value)}
+                        className="rounded-xl bg-[var(--bg)] px-2.5 py-1 text-xs font-bold outline-none"
+                        style={{ minHeight: "34px" }}
+                      />
+                      {(sdSearchDate || sdSearchQuery) && (
+                        <button onClick={() => { setSdSearchDate(""); setSdSearchQuery(""); }} className="rounded-full bg-[var(--soft)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--pink-deep)]">ล้าง</button>
+                      )}
+                    </div>
+
+                    {entriesList.length === 0 ? (
+                      <div className="rounded-[1.6rem] bg-white p-8 text-center border border-dashed border-[var(--line)] space-y-2">
+                        <p className="text-2xl">📔✨</p>
+                        <p className="text-xs font-extrabold text-[var(--ink)]">ยังไม่มีบันทึกในไดอารี่เล่มนี้</p>
+                        <p className="text-[11px] font-medium text-[var(--ink-soft)]">ชวนเพื่อนมาเขียนความทรงจำ แนบรูปภาพ สติกเกอร์ และคอมเมนต์ร่วมกันได้เลย!</p>
+                        {canWrite && (
+                          <button onClick={() => { setSdEntryDate(todayStr()); setSdEntryPaper(activeSd.paperStyle || "paper-grid"); setAddSdEntryOpen(true); }} className="mt-2 rounded-full bg-[var(--pink-deep)] px-4 py-2 text-xs font-extrabold text-white shadow-sm">
+                            + เขียนบันทึกหน้าแรก
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      entriesList.map((en) => {
+                        const canDelete = en.authorCode === socialProfile.code || isOwner;
+                        const reactions = en.reactions || {};
+                        const comments = Array.isArray(en.comments) ? en.comments : [];
+                        return (
+                          <div key={en.id} className={`rounded-[1.6rem] p-4 shadow-sm border border-[var(--line)] space-y-2.5 ${en.pageTheme || activeSd.paperStyle || "paper-grid"}`}>
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <CharacterAvatar ch={findSdChar(en.authorCode)} size={34} />
+                                <div className="min-w-0">
+                                  <p className="text-xs font-extrabold text-[var(--ink)] truncate">{en.authorName || "สมาชิก"}</p>
+                                  <div className="flex items-center gap-1.5 flex-wrap text-[10px] font-bold text-[var(--ink-soft)]">
+                                    <span>📅 {en.date || ""}</span>
+                                    {en.time && <span>· {en.time}</span>}
+                                    {en.location && <span className="rounded-full bg-white/90 px-2 py-0.5 text-[var(--pink-deep)]">📍 {en.location}</span>}
+                                  </div>
+                                </div>
+                              </div>
+                              {canDelete && (
+                                <button onClick={() => handleDeleteSharedDiaryEntry(activeSd.id, en.id)} className="rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-extrabold text-rose-500 border border-rose-100">ลบ</button>
+                              )}
+                            </div>
+
+                            {Array.isArray(en.stickers) && en.stickers.length > 0 && (
+                              <div className="flex flex-wrap gap-1.5">
+                                {en.stickers.map((st, idx) => (
+                                  <span key={idx} className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-white/90 text-lg shadow-sm border border-[var(--line)]">{st}</span>
+                                ))}
+                              </div>
+                            )}
+
+                            {en.text && (
+                              <div className="rounded-2xl bg-white/85 p-3 text-xs font-medium leading-relaxed text-[var(--ink)] whitespace-pre-wrap break-words border border-white">
+                                {en.text}
+                              </div>
+                            )}
+
+                            {Array.isArray(en.images) && en.images.length > 0 && (
+                              <div className={`grid gap-2 ${en.images.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
+                                {en.images.map((im, idx) => (
+                                  <button key={idx} onClick={() => setSdZoomImg(im)} className="overflow-hidden rounded-2xl border-2 border-white shadow-sm bg-white">
+                                    <img src={im} alt="memory" className="h-40 w-full object-cover" />
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+
+                            {en.video && (
+                              <video src={en.video} controls playsInline className="w-full max-h-60 rounded-2xl border-2 border-white shadow-sm bg-black/5" />
+                            )}
+
+                            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                              {SD_REACTIONS.map((em) => {
+                                const list = Array.isArray(reactions[em]) ? reactions[em] : [];
+                                const active = list.includes(socialProfile.code);
+                                return (
+                                  <button
+                                    key={em}
+                                    onClick={() => handleReactSharedDiary(activeSd.id, en.id, em)}
+                                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold transition active:scale-95 ${active ? "bg-[var(--pink-deep)] text-white shadow-sm" : "bg-white/90 text-[var(--ink)] border border-[var(--line)]"}`}
+                                  >
+                                    <span>{em}</span>
+                                    {list.length > 0 && <span className="text-[10px]">{list.length}</span>}
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            <div className="rounded-2xl bg-white/90 p-3 space-y-2 border border-[var(--line)]">
+                              <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">ความคิดเห็น ({comments.length})</p>
+                              {comments.map((cm) => (
+                                <div key={cm.id} className="flex items-start justify-between gap-2 rounded-xl bg-[var(--bg)] px-2.5 py-1.5">
+                                  <div className="min-w-0 flex-1 text-[11px]">
+                                    <span className="font-extrabold text-[var(--ink)]">{cm.authorName}</span>
+                                    {cm.replyToName && <span className="ml-1 text-[10px] font-bold text-[var(--pink-deep)]">↪ @{cm.replyToName}</span>}
+                                    <span className="ml-1.5 text-[9px] text-[var(--ink-soft)]">{cm.time || ""}</span>
+                                    <p className="mt-0.5 font-medium text-[var(--ink)] break-words">{cm.text}</p>
+                                  </div>
+                                  <button
+                                    onClick={() => setSdReplyTo((prev) => ({ ...prev, [en.id]: cm.authorName }))}
+                                    className="shrink-0 text-[10px] font-extrabold text-[var(--pink-deep)]"
+                                  >
+                                    ตอบกลับ
+                                  </button>
+                                </div>
+                              ))}
+                              {sdReplyTo[en.id] && (
+                                <div className="flex items-center justify-between rounded-lg bg-[var(--soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--pink-deep)]">
+                                  <span>กำลังตอบกลับ @{sdReplyTo[en.id]}</span>
+                                  <button onClick={() => setSdReplyTo((prev) => ({ ...prev, [en.id]: "" }))}>✕</button>
+                                </div>
+                              )}
+                              <div className="flex items-center gap-1.5">
+                                <input
+                                  value={sdCommentDrafts[en.id] || ""}
+                                  onChange={(e) => setSdCommentDrafts((prev) => ({ ...prev, [en.id]: e.target.value }))}
+                                  onKeyDown={(e) => { if (e.key === "Enter") handleCommentSharedDiary(activeSd.id, en.id); }}
+                                  placeholder="เขียนความคิดเห็น..."
+                                  className="flex-1 rounded-full bg-[var(--bg)] px-3 py-1.5 text-xs font-medium outline-none"
+                                />
+                                <button
+                                  onClick={() => handleCommentSharedDiary(activeSd.id, en.id)}
+                                  className="rounded-full bg-[var(--pink-deep)] px-3 py-1.5 text-[11px] font-extrabold text-white active:scale-95"
+                                >
+                                  ส่ง
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                );
+              }
+
+              return (
+                <div className="space-y-3">
+                  <div className="rounded-[1.5rem] bg-white p-4 shadow-sm border border-[var(--line)] flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-extrabold text-[var(--ink)]">📖 ไดอารี่ร่วมกับเพื่อน</p>
+                      <p className="text-[11px] font-medium text-[var(--ink-soft)]">สมุด Scrapbook เขียนความทรงจำ แปะรูป สติกเกอร์ และคอมเมนต์ร่วมกัน (ไดอารี่ส่วนตัวจะไม่ถูกแชร์อัตโนมัติ)</p>
+                    </div>
+                    <button
+                      onClick={() => openCreateSharedDiary()}
+                      className="shrink-0 rounded-full bg-[var(--pink-deep)] px-3.5 py-2 text-[11px] font-extrabold text-white shadow-sm active:scale-95"
+                    >
+                      + สร้างเล่มใหม่
+                    </button>
+                  </div>
+
+                  {sharedDiaries.length === 0 ? (
+                    <div className="rounded-[1.6rem] bg-white p-8 text-center border border-dashed border-[var(--line)] space-y-2">
+                      <p className="text-3xl">📔🎀</p>
+                      <p className="text-xs font-extrabold text-[var(--ink)]">ยังไม่มีไดอารี่ร่วมกับเพื่อน</p>
+                      <p className="text-[11px] font-medium text-[var(--ink-soft)]">สร้างสมุดบันทึกทริป คู่รัก หรือแก๊งเพื่อน แล้วกำหนดสิทธิ์ Owner / Editor / Viewer ได้เลย</p>
+                      <button
+                        onClick={() => openCreateSharedDiary()}
+                        className="mt-2 rounded-full bg-[var(--pink-deep)] px-4 py-2 text-xs font-extrabold text-white shadow-sm"
+                      >
+                        + สร้างไดอารี่ร่วมเล่มแรก
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-3">
+                      {sharedDiaries.map((sd) => {
+                        const myRole = (sd.roles && sd.roles[socialProfile.code]) || (sd.ownerCode === socialProfile.code ? "owner" : "editor");
+                        return (
+                          <button
+                            key={sd.id}
+                            onClick={() => setActiveSharedDiaryId(sd.id)}
+                            className={`w-full text-left rounded-[1.6rem] p-4 shadow-sm border border-[var(--line)] transition active:scale-[0.99] ${sd.coverImg ? "" : (sd.coverTheme || "cover-pink-stripe")}`}
+                            style={sd.coverImg ? { backgroundImage: `linear-gradient(rgba(255,252,250,0.72), rgba(255,252,250,0.92)), url(${sd.coverImg})`, backgroundSize: "cover", backgroundPosition: "center" } : {}}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span className="rounded-full bg-white/95 px-2.5 py-0.5 text-[9px] font-extrabold text-[var(--pink-deep)] shadow-sm">
+                                    {myRole === "owner" ? "👑 Owner" : myRole === "editor" ? "✏️ Editor" : "👁️ Viewer"}
+                                  </span>
+                                  <span className="rounded-full bg-white/90 px-2 py-0.5 text-[9px] font-bold text-[var(--ink-soft)]">
+                                    {(sd.entries || []).length} บันทึก
+                                  </span>
+                                </div>
+                                <p className="mt-1.5 text-sm font-extrabold text-[var(--ink)] truncate">{sd.title}</p>
+                                <p className="text-[10px] font-bold text-[var(--ink-soft)]">
+                                  สมาชิก {(sd.members || []).length} คน · สร้างโดย {sd.ownerName || "เพื่อน"}
+                                </p>
+                              </div>
+                              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-xs font-extrabold text-[var(--pink-deep)] shadow-sm">›</span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+
             {socialTab === "notifications" && (
-              <div className="space-y-2.5">
+              <div className="space-y-3">
+                <div className="rounded-[1.6rem] bg-white p-4 shadow-sm border border-[var(--line)] space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-extrabold text-[var(--ink)]">🔔 แจ้งเตือนหน้าจอมือถือ & เสียงแจ้งเตือน</p>
+                      <p className="text-[10px] font-medium text-[var(--ink-soft)]">รับแจ้งเตือนพร้อมเสียงเมื่อมีเพื่อนส่งข้อความหรือเพิ่มบันทึกไดอารี่</p>
+                    </div>
+                    <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${notifPermission === "granted" ? "bg-[var(--sage)] text-[#2F5E3F]" : "bg-[var(--soft)] text-[var(--pink-deep)]"}`}>
+                      {notifPermission === "granted" ? "เปิดแล้ว" : notifPermission === "denied" ? "ถูกปิดสิทธิ์" : "ยังไม่เปิด"}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      onClick={requestMobileNotifPermission}
+                      className="rounded-full bg-[var(--pink-deep)] py-2 text-[11px] font-extrabold text-white shadow-sm active:scale-95"
+                    >
+                      📲 เปิดแจ้งเตือนหน้าจอมือถือ
+                    </button>
+                    <button
+                      onClick={() => {
+                        unlockAudioCtx();
+                        playNotifSound(notifSoundRef.current);
+                        showScreenBanner({ title: "ทดสอบแจ้งเตือนแชท 💬", body: "เสียงและแถบแจ้งเตือนหน้าจอพร้อมใช้งานแล้ว!", refType: "notifications" });
+                        showMobileNotification("ทดสอบแจ้งเตือน MY MONEY DIARY", "เสียงและแจ้งเตือนหน้าจอมือถือพร้อมทำงานแล้ว!", { refType: "notifications" });
+                      }}
+                      className="rounded-full bg-[var(--soft)] py-2 text-[11px] font-extrabold text-[var(--pink-deep)] active:scale-95"
+                    >
+                      🔊 ทดสอบเสียง & หน้าจอ
+                    </button>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-extrabold text-[var(--ink-soft)]">เลือกเสียงแจ้งเตือน (แตะเพื่อฟังตัวอย่าง)</p>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {NOTIF_SOUND_OPTIONS.map((snd) => (
+                        <button
+                          key={snd.id}
+                          onClick={() => changeNotifSound(snd.id)}
+                          className={`rounded-xl px-2 py-2 text-[11px] font-extrabold border transition active:scale-95 ${notifSound === snd.id ? "bg-[var(--pink-deep)] text-white border-[var(--pink-deep)] shadow-sm" : "bg-[var(--bg)] text-[var(--ink)] border-[var(--line)]"}`}
+                        >
+                          {snd.icon} {snd.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <p className="rounded-xl bg-[var(--bg)] px-3 py-2 text-[10px] font-medium text-[var(--ink-soft)] leading-relaxed">
+                    💡 <b>สำหรับ iPhone:</b> แตะปุ่มแชร์ด้านล่างของ Safari → เลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b> แล้วเปิดแอปจากไอคอนบนหน้าจอโฮม จากนั้นค่อยกดปุ่ม <b>เปิดแจ้งเตือนหน้าจอมือถือ</b> เพื่อให้แจ้งเตือนเด้งขึ้นหน้าจอมือถือได้
+                  </p>
+                </div>
+
                 <div className="flex items-center justify-between px-1">
-                  <p className="text-xs font-extrabold text-[var(--ink-soft)]">All Alerts ({socialNotifications.length})</p>
+                  <p className="text-xs font-extrabold text-[var(--ink-soft)]">การแจ้งเตือนทั้งหมด ({socialNotifications.length})</p>
                   {unreadNotifCount > 0 && (
                     <button onClick={handleMarkAllNotifsRead} className="rounded-full bg-[var(--soft)] px-3 py-1 text-[10px] font-extrabold text-[var(--pink-deep)]">
                       Mark All Read
@@ -8026,6 +8771,305 @@
                     Confirm Savings
                   </button>
                 </div>
+              </div>
+            )}
+
+            {createSdOpen && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+                <div className="pop-in w-full max-w-sm max-h-[88vh] overflow-y-auto rounded-[2rem] bg-[var(--bg)] p-5 shadow-xl space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-extrabold text-sm text-[var(--pink-deep)]">📖 สร้างไดอารี่ร่วมกับเพื่อน</h2>
+                    <button onClick={() => setCreateSdOpen(false)}><Icons.X size={18} /></button>
+                  </div>
+                  <input
+                    value={sdTitle}
+                    onChange={(e) => setSdTitle(e.target.value)}
+                    placeholder="ชื่อไดอารี่ เช่น ทริปทะเล 2027, ไดอารี่คู่รัก"
+                    className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm font-bold outline-none border border-[var(--line)]"
+                  />
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-extrabold text-[var(--ink-soft)]">เลือกธีมหน้าปก หรืออัปโหลดรูปปก</p>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {SD_COVER_THEMES.map((th) => (
+                        <button
+                          key={th.id}
+                          onClick={() => { setSdCoverTheme(th.id); setSdCoverImg(""); }}
+                          className={`h-12 rounded-xl border-2 text-[10px] font-extrabold text-[var(--ink)] flex items-end justify-center pb-1 ${th.id} ${!sdCoverImg && sdCoverTheme === th.id ? "border-[var(--pink-deep)] ring-2 ring-[var(--pink-deep)]/30" : "border-white"}`}
+                        >
+                          <span className="rounded-full bg-white/85 px-1.5">{th.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <label className="flex items-center justify-center gap-1.5 rounded-xl bg-white py-2 text-[11px] font-extrabold text-[var(--pink-deep)] border border-dashed border-[var(--pink-deep)]/40 cursor-pointer">
+                      <span>🖼️ {sdCoverImg ? "เปลี่ยนรูปหน้าปก" : "อัปโหลดรูปหน้าปกเอง"}</span>
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) compressImageUpload(f, 520, (img) => setSdCoverImg(img));
+                        e.target.value = "";
+                      }} />
+                    </label>
+                    {sdCoverImg && (
+                      <div className="relative">
+                        <img src={sdCoverImg} alt="cover" className="h-24 w-full rounded-xl object-cover border border-white shadow-sm" />
+                        <button onClick={() => setSdCoverImg("")} className="absolute right-1.5 top-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white">ลบรูป</button>
+                      </div>
+                    )}
+                  </div>
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-extrabold text-[var(--ink-soft)]">ลายกระดาษเริ่มต้น</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {SD_PAPER_THEMES.map((pt) => (
+                        <button
+                          key={pt.id}
+                          onClick={() => setSdPaperStyle(pt.id)}
+                          className={`rounded-full px-3 py-1 text-[10px] font-extrabold border ${sdPaperStyle === pt.id ? "bg-[var(--pink-deep)] text-white border-[var(--pink-deep)]" : "bg-white text-[var(--ink)] border-[var(--line)]"}`}
+                        >
+                          {pt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-extrabold text-[var(--ink-soft)]">เชิญเพื่อน & กำหนดสิทธิ์ (Editor / Viewer)</p>
+                    {socialFriends.length === 0 ? (
+                      <p className="rounded-xl bg-white p-3 text-[11px] text-[var(--ink-soft)]">ยังไม่มีรายชื่อเพื่อน (สามารถเพิ่มสมาชิกภายหลังได้)</p>
+                    ) : (
+                      <div className="max-h-40 overflow-y-auto space-y-1.5">
+                        {socialFriends.map((fr) => {
+                          const curRole = sdMemberRoles[fr.code] || "";
+                          return (
+                            <div key={fr.code} className="flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 border border-[var(--line)]">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <CharacterAvatar ch={fr.character} size={28} />
+                                <span className="truncate text-xs font-extrabold">{fr.displayName || fr.name}</span>
+                              </div>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  onClick={() => setSdMemberRoles((p) => ({ ...p, [fr.code]: curRole === "editor" ? "" : "editor" }))}
+                                  className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${curRole === "editor" ? "bg-[var(--pink-deep)] text-white" : "bg-[var(--bg)] text-[var(--ink-soft)]"}`}
+                                >
+                                  Editor
+                                </button>
+                                <button
+                                  onClick={() => setSdMemberRoles((p) => ({ ...p, [fr.code]: curRole === "viewer" ? "" : "viewer" }))}
+                                  className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${curRole === "viewer" ? "bg-[#6B4E9E] text-white" : "bg-[var(--bg)] text-[var(--ink-soft)]"}`}
+                                >
+                                  Viewer
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    disabled={sdSaving}
+                    onClick={handleCreateSharedDiary}
+                    className="w-full rounded-full bg-[var(--pink-deep)] py-3 text-sm font-extrabold text-white shadow-md active:scale-95 disabled:opacity-50"
+                  >
+                    {sdSaving ? "กำลังสร้าง..." : "สร้างไดอารี่ร่วม"}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {addSdEntryOpen && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+                <div className="pop-in w-full max-w-sm max-h-[88vh] overflow-y-auto rounded-[2rem] bg-[var(--bg)] p-5 shadow-xl space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-extrabold text-sm text-[var(--pink-deep)]">✍️ เพิ่มบันทึกความทรงจำ</h2>
+                    <button onClick={() => setAddSdEntryOpen(false)}><Icons.X size={18} /></button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <input type="date" value={sdEntryDate} onChange={(e) => setSdEntryDate(e.target.value)} className="rounded-xl bg-white px-3 py-2 text-xs font-bold outline-none border border-[var(--line)]" style={{ minHeight: "38px" }} />
+                    <input value={sdEntryLocation} onChange={(e) => setSdEntryLocation(e.target.value)} placeholder="📍 สถานที่ (ไม่บังคับ)" className="rounded-xl bg-white px-3 py-2 text-xs font-bold outline-none border border-[var(--line)]" />
+                  </div>
+                  <textarea
+                    rows={4}
+                    value={sdEntryText}
+                    onChange={(e) => setSdEntryText(e.target.value)}
+                    placeholder="เล่าเรื่องราวความทรงจำวันนี้..."
+                    className={`w-full rounded-2xl p-3 text-xs font-medium outline-none border border-[var(--line)] ${sdEntryPaper}`}
+                  />
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">ลายกระดาษหน้านี้</p>
+                    <div className="flex flex-wrap gap-1">
+                      {SD_PAPER_THEMES.map((pt) => (
+                        <button key={pt.id} onClick={() => setSdEntryPaper(pt.id)} className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold border ${sdEntryPaper === pt.id ? "bg-[var(--pink-deep)] text-white border-[var(--pink-deep)]" : "bg-white text-[var(--ink)] border-[var(--line)]"}`}>{pt.label}</button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">ติดสติกเกอร์ / อีโมจิ ({sdEntryStickers.length}/12)</p>
+                    <div className="flex flex-wrap gap-1">
+                      {SD_QUICK_STICKERS.map((st) => (
+                        <button
+                          key={st}
+                          onClick={() => setSdEntryStickers((prev) => prev.length < 12 ? [...prev, st] : prev)}
+                          className="h-8 w-8 rounded-xl bg-white text-base shadow-sm border border-[var(--line)] active:scale-90"
+                        >
+                          {st}
+                        </button>
+                      ))}
+                    </div>
+                    {sdEntryStickers.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1 pt-1">
+                        {sdEntryStickers.map((st, idx) => (
+                          <button key={idx} onClick={() => setSdEntryStickers((p) => p.filter((_, i) => i !== idx))} className="rounded-lg bg-[var(--soft)] px-1.5 py-0.5 text-sm">{st} ×</button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="flex items-center justify-center gap-1 rounded-xl bg-white py-2 text-[11px] font-extrabold text-[var(--pink-deep)] border border-[var(--line)] cursor-pointer">
+                      <span>📷 แนบรูป ({sdEntryImages.length}/4)</span>
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f && sdEntryImages.length < 4) {
+                          compressImageUpload(f, 540, (img) => setSdEntryImages((p) => [...p.slice(0, 3), img]));
+                        }
+                        e.target.value = "";
+                      }} />
+                    </label>
+                    <label className="flex items-center justify-center gap-1 rounded-xl bg-white py-2 text-[11px] font-extrabold text-[#6B4E9E] border border-[var(--line)] cursor-pointer">
+                      <span>🎬 {sdEntryVideo ? "เปลี่ยนวิดีโอ" : "แนบวิดีโอสั้น"}</span>
+                      <input type="file" accept="video/*" className="hidden" onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (!f) return;
+                        if (f.size > 1800000) {
+                          showToast("วิดีโอใหญ่เกินไป กรุณาเลือกคลิปสั้นไม่เกิน 1.8 MB");
+                          e.target.value = "";
+                          return;
+                        }
+                        const reader = new FileReader();
+                        reader.onload = (ev) => setSdEntryVideo(String(ev.target?.result || ""));
+                        reader.readAsDataURL(f);
+                        e.target.value = "";
+                      }} />
+                    </label>
+                  </div>
+                  {sdEntryImages.length > 0 && (
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {sdEntryImages.map((im, idx) => (
+                        <div key={idx} className="relative">
+                          <img src={im} alt="draft" className="h-16 w-full rounded-xl object-cover border border-white" />
+                          <button onClick={() => setSdEntryImages((p) => p.filter((_, i) => i !== idx))} className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[9px] font-bold text-white">×</button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {sdEntryVideo && (
+                    <div className="relative">
+                      <video src={sdEntryVideo} controls playsInline className="max-h-36 w-full rounded-xl bg-black/5" />
+                      <button onClick={() => setSdEntryVideo("")} className="absolute right-1.5 top-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white">ลบวิดีโอ</button>
+                    </div>
+                  )}
+                  <button
+                    disabled={sdSaving}
+                    onClick={handleAddSharedDiaryEntry}
+                    className="w-full rounded-full bg-[var(--pink-deep)] py-3 text-sm font-extrabold text-white shadow-md active:scale-95 disabled:opacity-50"
+                  >
+                    {sdSaving ? "กำลังบันทึก..." : "บันทึกความทรงจำ"}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {sdManageOpen && (() => {
+              const curSd = sharedDiaries.find((d) => d.id === activeSharedDiaryId);
+              if (!curSd) return null;
+              const nonMembers = socialFriends.filter((fr) => !(curSd.members || []).includes(fr.code));
+              return (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+                  <div className="pop-in w-full max-w-sm max-h-[85vh] overflow-y-auto rounded-[2rem] bg-[var(--bg)] p-5 shadow-xl space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h2 className="font-extrabold text-sm text-[var(--pink-deep)]">⚙️ จัดการสมาชิกและสิทธิ์</h2>
+                      <button onClick={() => setSdManageOpen(false)}><Icons.X size={18} /></button>
+                    </div>
+                    <div className="space-y-1.5">
+                      {(curSd.memberProfiles || []).map((mp) => {
+                        const isSelfOwner = mp.code === curSd.ownerCode;
+                        const role = mp.role || (isSelfOwner ? "owner" : "editor");
+                        return (
+                          <div key={mp.code} className="flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 border border-[var(--line)]">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <CharacterAvatar ch={mp.character} size={28} />
+                              <span className="truncate text-xs font-extrabold">{mp.displayName || mp.name}</span>
+                            </div>
+                            {isSelfOwner ? (
+                              <span className="rounded-full bg-[var(--soft)] px-2.5 py-0.5 text-[10px] font-extrabold text-[var(--pink-deep)]">👑 Owner</span>
+                            ) : (
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button onClick={() => handleUpdateSharedDiaryMember(curSd.id, mp.code, role === "editor" ? "viewer" : "editor")} className="rounded-full bg-[var(--lav)] px-2 py-0.5 text-[10px] font-extrabold text-[#6B4E9E]">
+                                  {role === "editor" ? "Editor ⇄" : "Viewer ⇄"}
+                                </button>
+                                <button onClick={() => handleUpdateSharedDiaryMember(curSd.id, mp.code, "remove")} className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-extrabold text-rose-500">ลบ</button>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {nonMembers.length > 0 && (
+                      <div className="space-y-1.5 pt-2 border-t border-dashed border-[var(--line)]">
+                        <p className="text-[11px] font-extrabold text-[var(--ink-soft)]">เพิ่มเพื่อนเข้าไดอารี่</p>
+                        {nonMembers.map((fr) => (
+                          <div key={fr.code} className="flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 border border-[var(--line)]">
+                            <span className="truncate text-xs font-bold">{fr.displayName || fr.name}</span>
+                            <div className="flex gap-1">
+                              <button onClick={() => handleUpdateSharedDiaryMember(curSd.id, fr.code, "editor")} className="rounded-full bg-[var(--pink-deep)] px-2.5 py-0.5 text-[10px] font-extrabold text-white">+ Editor</button>
+                              <button onClick={() => handleUpdateSharedDiaryMember(curSd.id, fr.code, "viewer")} className="rounded-full bg-[#6B4E9E] px-2.5 py-0.5 text-[10px] font-extrabold text-white">+ Viewer</button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+
+            {sdShareChatModal && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+                <div className="pop-in w-full max-w-sm rounded-[2rem] bg-[var(--bg)] p-5 shadow-xl space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-extrabold text-sm text-[#6B4E9E]">💬 แชร์ไดอารี่ลงแชท</h2>
+                    <button onClick={() => setSdShareChatModal(null)}><Icons.X size={18} /></button>
+                  </div>
+                  <p className="text-xs font-bold text-[var(--ink)]">📖 {sdShareChatModal.title}</p>
+                  {socialRooms.length === 0 ? (
+                    <p className="rounded-xl bg-white p-4 text-center text-xs text-[var(--ink-soft)]">ยังไม่มีห้องแชท ลองเปิดแชทกับเพื่อนก่อนนะ</p>
+                  ) : (
+                    <div className="max-h-60 overflow-y-auto space-y-1.5">
+                      {socialRooms.map((rm) => (
+                        <button
+                          key={rm.id}
+                          onClick={async () => {
+                            await handleSendChat({
+                              roomId: rm.id,
+                              msgType: "shared_diary_share",
+                              text: `ชวนเข้ามาเขียนไดอารี่ร่วม "${sdShareChatModal.title}" ด้วยกันนะ!`,
+                              meta: { diaryId: sdShareChatModal.id, title: sdShareChatModal.title }
+                            });
+                            setSdShareChatModal(null);
+                            showToast(`แชร์ไปที่ห้อง "${rm.name}" แล้ว!`);
+                          }}
+                          className="flex w-full items-center justify-between rounded-xl bg-white px-3.5 py-2.5 text-left text-xs font-extrabold border border-[var(--line)] active:scale-[0.99]"
+                        >
+                          <span className="truncate">{rm.name}</span>
+                          <span className="text-[var(--pink-deep)]">ส่ง ›</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {sdZoomImg && (
+              <div onClick={() => setSdZoomImg(null)} className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4">
+                <img src={sdZoomImg} alt="zoom" className="max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl" />
               </div>
             )}
           </div>
@@ -9094,12 +10138,20 @@
                 >
                   <Icons.Move size={13} /> {diaryArrangeMode ? "เสร็จสิ้น" : "แก้ไข"}
                 </button>
-                <button
-                  onClick={() => setDiaryTemplateOpen((v) => !v)}
-                  className={`rounded-full px-3.5 py-1.5 text-[11px] font-extrabold transition ${diaryTemplateOpen ? "bg-[var(--pink-deep)] text-white shadow" : "bg-[var(--cream)] text-amber-900"}`}
-                >
-                  Template
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => { navigateTo("social"); setSocialTab("shared_diary"); setActiveRoomId(null); syncSocialData(true); }}
+                    className="rounded-full bg-[var(--lav)] px-3 py-1.5 text-[11px] font-extrabold text-[#6B4E9E] active:scale-95"
+                  >
+                    📖 ไดอารี่ร่วม
+                  </button>
+                  <button
+                    onClick={() => setDiaryTemplateOpen((v) => !v)}
+                    className={`rounded-full px-3.5 py-1.5 text-[11px] font-extrabold transition ${diaryTemplateOpen ? "bg-[var(--pink-deep)] text-white shadow" : "bg-[var(--cream)] text-amber-900"}`}
+                  >
+                    Template
+                  </button>
+                </div>
               </div>
               {diaryArrangeMode && (
                 <div className="flex flex-wrap items-center gap-1 pt-1.5 border-t border-dashed border-[var(--line)]">
@@ -13823,6 +14875,33 @@
                 ) : (
                   <p className="py-8 text-center text-xs text-[var(--ink-soft)]">ไม่มีรูปสลิปแนบ</p>
                 )}
+              </div>
+            </div>
+          )}
+
+          {screenAlertBanner && (
+            <div className="fixed top-3 left-1/2 z-[75] w-[92%] max-w-md -translate-x-1/2">
+              <div className="pop-in flex items-center gap-3 rounded-[1.5rem] bg-white/95 backdrop-blur-md p-3.5 shadow-xl border-2 border-[var(--pink-deep)]/40">
+                <button
+                  onClick={() => {
+                    const b = screenAlertBanner;
+                    setScreenAlertBanner(null);
+                    handleOpenNotification(b);
+                  }}
+                  className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--soft)] text-base">🔔</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-extrabold text-[var(--ink)]">{screenAlertBanner.title}</p>
+                    {screenAlertBanner.body && <p className="truncate text-[11px] font-medium text-[var(--ink-soft)]">{screenAlertBanner.body}</p>}
+                  </div>
+                </button>
+                <button
+                  onClick={() => setScreenAlertBanner(null)}
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--bg)] text-xs font-extrabold text-[var(--ink-soft)]"
+                >
+                  ✕
+                </button>
               </div>
             </div>
           )}
