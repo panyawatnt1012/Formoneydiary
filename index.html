@@ -1698,116 +1698,425 @@
 
       // === SOCIAL: FRIENDS, CHAT ROOMS & SHARED SAVINGS GOALS ===
       const SOCIAL_AVATARS = ["🐱", "🐶", "🐰", "🐻", "🦊", "🐼", "🐷", "🐥", "🌸", "⭐", "🍓", "🎀"];
-      const CHAR_BASES = [
-        { id: "cat", label: "แมว" },
-        { id: "bunny", label: "กระต่าย" },
-        { id: "bear", label: "หมี" },
-        { id: "fox", label: "จิ้งจอก" }
+      // === LINE PLAY STYLE CHIBI CHARACTER SYSTEM ===
+      const CHAR_GENDERS = [
+        { id: "girl", label: "สาวหวาน" },
+        { id: "boy", label: "หนุ่มคิวท์" },
+        { id: "chibi", label: "จิบิพาสเทล" },
+        { id: "animal", label: "จิบิหูสัตว์" }
+      ];
+      const CHAR_SKIN_COLORS = [
+        { id: "porcelain", label: "ขาวชมพู", hex: "#FFF1EA" },
+        { id: "peach", label: "พีชละมุน", hex: "#FCE2D2" },
+        { id: "cream", label: "ครีมอุ่น", hex: "#F7D3BA" },
+        { id: "honey", label: "น้ำผึ้ง", hex: "#EAB996" },
+        { id: "caramel", label: "คาราเมล", hex: "#D69E78" },
+        { id: "rose", label: "พาสเทลชมพู", hex: "#FFE9F0" }
       ];
       const CHAR_HAIRS = [
-        { id: "bob", label: "บ๊อบ" },
-        { id: "long", label: "ยาวสลวย" },
-        { id: "twintail", label: "แกละคู่" },
-        { id: "short", label: "สั้นน่ารัก" }
+        { id: "wavy", label: "ลอนยาว" },
+        { id: "twintail", label: "ทวินเทล" },
+        { id: "bob", label: "บ๊อบหน้าม้า" },
+        { id: "short", label: "สั้นเกาหลี" },
+        { id: "bun", label: "บันคู่" },
+        { id: "ponytail", label: "หางม้า" }
       ];
-      const CHAR_EXPRESSIONS = [
-        { id: "happy", label: "ยิ้มหวาน" },
-        { id: "wink", label: "ขยิบตา" },
-        { id: "sparkle", label: "ตาวิ้ง" },
-        { id: "catgrin", label: "ยิ้มแมว" }
+      const CHAR_HAIR_COLORS = [
+        { id: "choco", label: "ช็อกโกแลต", hex: "#543B35" },
+        { id: "caramel", label: "คาราเมล", hex: "#9E6747" },
+        { id: "black", label: "ดำขลับ", hex: "#2E2A30" },
+        { id: "blonde", label: "บลอนด์วนิลา", hex: "#F0D18A" },
+        { id: "sakura", label: "ชมพูซากุระ", hex: "#F5A3BE" },
+        { id: "sky", label: "ฟ้าพาสเทล", hex: "#8BBEE8" },
+        { id: "lav", label: "ม่วงลาเวนเดอร์", hex: "#B99CE8" },
+        { id: "ash", label: "เทาหม่น", hex: "#8F8B96" }
       ];
-      const CHAR_BGS = ["#FFF7FA", "#FFF8E3", "#EAF6FF", "#F2FBF4", "#F4ECFF"];
-      const CHAR_SKIN_COLORS = ["#FFF0E6", "#FCE0D0", "#F4C9AD", "#E5B494", "#FFF7DC", "#FCE8F0"];
-      const CHAR_HAIR_COLORS = ["#514A4C", "#8C5A3C", "#D98A6C", "#F2A7BB", "#7D9EC0", "#6B8E7B"];
-      const CHAR_OUTFITS = [
-        { id: "pink", label: "ชมพูหวาน", color: "#F2A7BB" },
-        { id: "mint", label: "มิ้นต์สดใส", color: "#88C49E" },
-        { id: "butter", label: "เนยละมุน", color: "#F7D08A" },
-        { id: "sky", label: "ฟ้าพาสเทล", color: "#9CC2E8" },
-        { id: "lav", label: "ม่วงละมุน", color: "#C4AEE6" }
+      const CHAR_FACES = [
+        { id: "sparkle", label: "ตาโตวิ้งค์" },
+        { id: "wink", label: "ขยิบตาหวาน" },
+        { id: "sweet", label: "ยิ้มละมุน" },
+        { id: "catgrin", label: "ยิ้มแมวขี้เล่น" },
+        { id: "cool", label: "เท่คูล" },
+        { id: "shy", label: "เขินแก้มแดง" }
+      ];
+      const CHAR_EYE_COLORS = [
+        { id: "brown", hex: "#5A382C" },
+        { id: "pink", hex: "#D96C8A" },
+        { id: "blue", hex: "#5B9BD5" },
+        { id: "purple", hex: "#8B6BC1" },
+        { id: "mint", hex: "#4FA382" },
+        { id: "dark", hex: "#2A242B" }
+      ];
+      const CHAR_OUTFIT_STYLES = [
+        { id: "princess", label: "เดรสโบว์หวาน" },
+        { id: "sailor", label: "ชุดกะลาสี" },
+        { id: "hoodie", label: "ฮู้ดดี้พาสเทล" },
+        { id: "overall", label: "เอี๊ยมยีนส์" },
+        { id: "street", label: "ครอป+ยีนส์" },
+        { id: "lace", label: "เดรสลูกไม้" }
+      ];
+      const CHAR_OUTFIT_COLORS = [
+        { id: "pink", label: "ชมพูหวาน", hex: "#F59CB8" },
+        { id: "mint", label: "มิ้นต์สดใส", hex: "#86C9A1" },
+        { id: "butter", label: "เนยละมุน", hex: "#F6CE7B" },
+        { id: "sky", label: "ฟ้าพาสเทล", hex: "#8EBFE8" },
+        { id: "lav", label: "ม่วงละมุน", hex: "#C2A5EA" },
+        { id: "peach", label: "พีชซอฟต์", hex: "#F7A98E" },
+        { id: "navy", label: "กรมท่าคลาสสิก", hex: "#4B5D84" }
       ];
       const CHAR_ACC = [
-        { id: "ribbon", label: "โบว์" },
-        { id: "crown", label: "มงกุฎ" },
-        { id: "flower", label: "ดอกไม้" },
+        { id: "bigbow", label: "โบว์ใหญ่" },
+        { id: "crown", label: "มงกุฎเจ้าหญิง" },
+        { id: "catears", label: "หูแมว" },
+        { id: "bunnyears", label: "หูกระต่าย" },
         { id: "glasses", label: "แว่นกลม" },
+        { id: "beret", label: "หมวกเบเรต์" },
+        { id: "flower", label: "ดอกไม้" },
         { id: "none", label: "ไม่มี" }
       ];
-      const CharacterAvatar = ({ ch, size = 56 }) => {
-        const c = ch || { base: "cat", hairStyle: "bob", expr: "happy", bg: "#FFF7FA", skin: "#FFF0E6", hair: "#514A4C", outfit: "#F2A7BB", acc: "ribbon" };
-        const ear = c.base === "bunny"
-          ? <><ellipse cx="22" cy="17" rx="5.5" ry="15" fill={c.hair} /><ellipse cx="42" cy="17" rx="5.5" ry="15" fill={c.hair} /><ellipse cx="22" cy="18" rx="2.6" ry="10" fill="#F8C8D8" /><ellipse cx="42" cy="18" rx="2.6" ry="10" fill="#F8C8D8" /></>
-          : c.base === "bear"
-          ? <><circle cx="19" cy="24" r="8.5" fill={c.hair} /><circle cx="45" cy="24" r="8.5" fill={c.hair} /><circle cx="19" cy="24" r="4" fill={c.skin} /><circle cx="45" cy="24" r="4" fill={c.skin} /></>
-          : c.base === "fox"
-          ? <><polygon points="13,31 21,11 30,27" fill={c.hair} /><polygon points="51,31 43,11 34,27" fill={c.hair} /></>
-          : <><polygon points="15,31 20,13 29,27" fill={c.hair} /><polygon points="49,31 44,13 35,27" fill={c.hair} /></>;
-        const backHair = c.hairStyle === "long"
-          ? <path d="M16 32 C14 48, 16 58, 22 60 L42 60 C48 58, 50 48, 48 32 Z" fill={c.hair} />
-          : c.hairStyle === "twintail"
-          ? <><circle cx="15" cy="36" r="7.5" fill={c.hair} /><circle cx="49" cy="36" r="7.5" fill={c.hair} /></>
-          : null;
-        const eyes = c.expr === "wink"
-          ? <><circle cx="26" cy="37" r="2.3" fill="#3D3537" /><path d="M35 37 Q38 34 41 37" fill="none" stroke="#3D3537" strokeWidth="2.1" strokeLinecap="round" /></>
-          : c.expr === "sparkle"
-          ? <><circle cx="26" cy="37" r="3.4" fill="#3D3537" /><circle cx="25" cy="35.8" r="1.3" fill="#FFF" /><circle cx="38" cy="37" r="3.4" fill="#3D3537" /><circle cx="37" cy="35.8" r="1.3" fill="#FFF" /></>
-          : c.expr === "catgrin"
-          ? <><path d="M23 37 Q26 34 29 37" fill="none" stroke="#3D3537" strokeWidth="2" strokeLinecap="round" /><path d="M35 37 Q38 34 41 37" fill="none" stroke="#3D3537" strokeWidth="2" strokeLinecap="round" /></>
-          : <><circle cx="26" cy="37" r="2.2" fill="#3D3537" /><circle cx="38" cy="37" r="2.2" fill="#3D3537" /></>;
-        const mouth = c.expr === "catgrin"
-          ? <path d="M27 42 Q29.5 45 32 42 Q34.5 45 37 42" fill="none" stroke="#514A4C" strokeWidth="1.7" strokeLinecap="round" />
-          : <path d="M29 42 Q32 45.5 35 42" fill="none" stroke="#514A4C" strokeWidth="1.8" strokeLinecap="round" />;
-        const acc = c.acc === "crown"
-          ? <polygon points="24,14 28,6 32,12 36,6 40,14" fill="#F7C948" stroke="#D99B1E" strokeWidth="1" />
-          : c.acc === "flower"
-          ? <circle cx="44" cy="22" r="5" fill="#FF8FAB" stroke="#FFF" strokeWidth="1.5" />
-          : c.acc === "glasses"
-          ? <><circle cx="26" cy="37" r="5.2" fill="none" stroke="#514A4C" strokeWidth="1.5" /><circle cx="38" cy="37" r="5.2" fill="none" stroke="#514A4C" strokeWidth="1.5" /><line x1="31.2" y1="37" x2="32.8" y2="37" stroke="#514A4C" strokeWidth="1.5" /></>
-          : c.acc === "ribbon"
-          ? <><polygon points="32,20 23,15 24,25" fill="#FF7597" /><polygon points="32,20 41,15 40,25" fill="#FF7597" /><circle cx="32" cy="20" r="3" fill="#FFE3EC" /></>
-          : null;
+      const CHAR_BGS = [
+        { id: "pinkroom", label: "ห้องชมพู", hex: "#FFEBF2" },
+        { id: "skyroom", label: "ห้องฟ้า", hex: "#E8F6FF" },
+        { id: "creamroom", label: "ห้องครีม", hex: "#FFF8E6" },
+        { id: "mintroom", label: "ห้องมิ้นต์", hex: "#EBF9F0" },
+        { id: "lavroom", label: "ห้องลาเวนเดอร์", hex: "#F3ECFF" },
+        { id: "peachroom", label: "ห้องพีช", hex: "#FFF0E6" }
+      ];
+
+      const DEFAULT_CHARACTER = {
+        gender: "girl",
+        skin: "#FFF1EA",
+        hairStyle: "wavy",
+        hair: "#543B35",
+        face: "sparkle",
+        eyeColor: "#5A382C",
+        outfitStyle: "princess",
+        outfit: "#F59CB8",
+        acc: "bigbow",
+        bg: "#FFEBF2"
+      };
+
+      const randomizeCharacter = () => {
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        const gender = pick(CHAR_GENDERS).id;
+        return {
+          gender,
+          skin: pick(CHAR_SKIN_COLORS).hex,
+          hairStyle: gender === "boy" ? pick(["short", "bob", "ponytail"]) : pick(CHAR_HAIRS).id,
+          hair: pick(CHAR_HAIR_COLORS).hex,
+          face: pick(CHAR_FACES).id,
+          eyeColor: pick(CHAR_EYE_COLORS).hex,
+          outfitStyle: gender === "boy" ? pick(["hoodie", "overall", "sailor", "street"]) : pick(CHAR_OUTFIT_STYLES).id,
+          outfit: pick(CHAR_OUTFIT_COLORS).hex,
+          acc: gender === "animal" ? pick(["catears", "bunnyears", "bigbow"]) : pick(CHAR_ACC).id,
+          bg: pick(CHAR_BGS).hex
+        };
+      };
+
+      const CharacterAvatar = ({ ch, size = 56, fullBody = false, className = "" }) => {
+        const c = { ...DEFAULT_CHARACTER, ...(ch || {}) };
+        const hair = c.hair || "#543B35";
+        const skin = c.skin || "#FFF1EA";
+        const outfit = c.outfit || "#F59CB8";
+        const eye = c.eyeColor || "#5A382C";
+        const bg = c.bg || "#FFEBF2";
+        const showAnimalEar = c.gender === "animal" || c.acc === "catears" || c.acc === "bunnyears";
+        const isBunny = c.acc === "bunnyears";
+
+        const backHair = c.hairStyle === "wavy" ? (
+          <g>
+            <path d="M26 56 C16 82, 18 118, 30 132 C38 140, 48 136, 52 126 L88 126 C92 136, 102 140, 110 132 C122 118, 124 82, 114 56 Z" fill={hair} />
+            <circle cx="28" cy="116" r="13" fill={hair} />
+            <circle cx="112" cy="116" r="13" fill={hair} />
+            <circle cx="34" cy="128" r="11" fill={hair} />
+            <circle cx="106" cy="128" r="11" fill={hair} />
+          </g>
+        ) : c.hairStyle === "twintail" ? (
+          <g>
+            <path d="M30 58 C12 68, 10 102, 22 124 C28 130, 38 122, 36 106 Z" fill={hair} />
+            <path d="M110 58 C128 68, 130 102, 118 124 C112 130, 102 122, 104 106 Z" fill={hair} />
+            <circle cx="28" cy="64" r="6" fill="#FF85A8" stroke="#FFF" strokeWidth="1.5" />
+            <circle cx="112" cy="64" r="6" fill="#FF85A8" stroke="#FFF" strokeWidth="1.5" />
+          </g>
+        ) : c.hairStyle === "bun" ? (
+          <g>
+            <circle cx="30" cy="36" r="15" fill={hair} />
+            <circle cx="110" cy="36" r="15" fill={hair} />
+            <circle cx="30" cy="36" r="11" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" strokeDasharray="3 3" />
+            <circle cx="110" cy="36" r="11" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" strokeDasharray="3 3" />
+            <path d="M32 58 C28 84, 34 100, 44 104 L96 104 C106 100, 112 84, 108 58 Z" fill={hair} />
+          </g>
+        ) : c.hairStyle === "ponytail" ? (
+          <g>
+            <path d="M98 44 C122 50, 132 82, 120 116 C112 120, 102 110, 104 94 C106 80, 98 68, 92 60 Z" fill={hair} />
+            <path d="M34 56 C30 82, 34 98, 44 102 L96 102 C106 98, 110 82, 106 56 Z" fill={hair} />
+          </g>
+        ) : c.hairStyle === "bob" ? (
+          <path d="M27 56 C22 86, 26 108, 40 112 L100 112 C114 108, 118 86, 113 56 Z" fill={hair} />
+        ) : (
+          <path d="M30 56 C28 78, 32 94, 42 98 L98 98 C108 94, 112 78, 110 56 Z" fill={hair} />
+        );
+
+        const renderEye = (cx, side) => {
+          if (c.face === "wink" && side === "R") {
+            return <path d={`M${cx - 8} 75 Q${cx} 68 ${cx + 8} 75`} fill="none" stroke="#3A2D32" strokeWidth="3" strokeLinecap="round" />;
+          }
+          if (c.face === "catgrin") {
+            return <path d={`M${cx - 8} 76 Q${cx} 67 ${cx + 8} 76`} fill="none" stroke="#3A2D32" strokeWidth="2.8" strokeLinecap="round" />;
+          }
+          const eyeRy = c.face === "cool" ? 7.5 : 10.5;
+          const eyeRx = c.face === "cool" ? 7.5 : 8.5;
+          return (
+            <g>
+              <ellipse cx={cx} cy="75" rx={eyeRx + 1.2} ry={eyeRy + 1.2} fill="#FFFFFF" />
+              <ellipse cx={cx} cy="75.5" rx={eyeRx} ry={eyeRy} fill={eye} />
+              <ellipse cx={cx} cy="78.5" rx={eyeRx * 0.72} ry={eyeRy * 0.45} fill="#FFFFFF" opacity="0.28" />
+              <circle cx={cx} cy="75" r={eyeRx * 0.46} fill="#251D22" />
+              <circle cx={cx - 3.2} cy="71.2" r="3.1" fill="#FFFFFF" />
+              <circle cx={cx + 3.2} cy="78.5" r="1.6" fill="#FFFFFF" />
+              {c.face === "sparkle" && <circle cx={cx + 3.4} cy="71.5" r="1.3" fill="#FFF6B3" />}
+              <path d={`M${cx - eyeRx - 1} 68 Q${cx} 62 ${cx + eyeRx + 1} 68`} fill="none" stroke="#3A2D32" strokeWidth="2.6" strokeLinecap="round" />
+              {c.gender !== "boy" && (
+                <path d={side === "L" ? `M${cx - eyeRx - 1} 68 L${cx - eyeRx - 4} 65` : `M${cx + eyeRx + 1} 68 L${cx + eyeRx + 4} 65`} stroke="#3A2D32" strokeWidth="2" strokeLinecap="round" />
+              )}
+            </g>
+          );
+        };
+
+        const mouth = c.face === "catgrin" ? (
+          <path d="M62 91 Q66 96 70 91 Q74 96 78 91" fill="none" stroke="#B85C72" strokeWidth="2.2" strokeLinecap="round" />
+        ) : c.face === "cool" ? (
+          <path d="M65 92 Q70 94 75 91.5" fill="none" stroke="#9C5A68" strokeWidth="2.1" strokeLinecap="round" />
+        ) : c.face === "shy" ? (
+          <ellipse cx="70" cy="92.5" rx="3.2" ry="2.2" fill="#F28DA8" />
+        ) : (
+          <path d="M64 90.5 Q70 97 76 90.5" fill="#F9A8BE" stroke="#B85C72" strokeWidth="1.8" strokeLinecap="round" />
+        );
+
+        const earsEl = showAnimalEar ? (
+          isBunny ? (
+            <g>
+              <ellipse cx="48" cy="18" rx="9" ry="22" transform="rotate(-12 48 18)" fill="#FFF5F8" stroke="#E8C5D2" strokeWidth="2" />
+              <ellipse cx="48" cy="19" rx="4.5" ry="15" transform="rotate(-12 48 19)" fill="#F9B8CE" />
+              <ellipse cx="92" cy="18" rx="9" ry="22" transform="rotate(12 92 18)" fill="#FFF5F8" stroke="#E8C5D2" strokeWidth="2" />
+              <ellipse cx="92" cy="19" rx="4.5" ry="15" transform="rotate(12 92 19)" fill="#F9B8CE" />
+            </g>
+          ) : (
+            <g>
+              <polygon points="34,44 40,16 58,34" fill={hair} stroke="#FFF" strokeWidth="1.5" strokeLinejoin="round" />
+              <polygon points="39,40 42,23 53,34" fill="#F9B8CE" />
+              <polygon points="106,44 100,16 82,34" fill={hair} stroke="#FFF" strokeWidth="1.5" strokeLinejoin="round" />
+              <polygon points="101,40 98,23 87,34" fill="#F9B8CE" />
+            </g>
+          )
+        ) : null;
+
+        const accEl = c.acc === "bigbow" ? (
+          <g transform="translate(92,30) rotate(14)">
+            <ellipse cx="-11" cy="0" rx="12" ry="8" fill="#FF7EA4" stroke="#FFF" strokeWidth="1.6" />
+            <ellipse cx="11" cy="0" rx="12" ry="8" fill="#FF7EA4" stroke="#FFF" strokeWidth="1.6" />
+            <circle cx="0" cy="0" r="5" fill="#FFE1EC" stroke="#FF7EA4" strokeWidth="1.5" />
+          </g>
+        ) : c.acc === "crown" ? (
+          <g transform="translate(52,14)">
+            <polygon points="4,18 8,4 18,13 28,4 32,18" fill="#FFD452" stroke="#D99B1E" strokeWidth="1.6" strokeLinejoin="round" />
+            <circle cx="18" cy="13" r="2.6" fill="#FF7597" />
+          </g>
+        ) : c.acc === "beret" ? (
+          <g>
+            <ellipse cx="66" cy="27" rx="34" ry="13" transform="rotate(-10 66 27)" fill={outfit} stroke="#FFF" strokeWidth="2" />
+            <line x1="65" y1="14" x2="64" y2="9" stroke={outfit} strokeWidth="3" strokeLinecap="round" />
+          </g>
+        ) : c.acc === "flower" ? (
+          <g transform="translate(98,42)">
+            <circle cx="0" cy="-6" r="5" fill="#FF9EBB" />
+            <circle cx="6" cy="-1" r="5" fill="#FF9EBB" />
+            <circle cx="4" cy="6" r="5" fill="#FF9EBB" />
+            <circle cx="-4" cy="6" r="5" fill="#FF9EBB" />
+            <circle cx="-6" cy="-1" r="5" fill="#FF9EBB" />
+            <circle cx="0" cy="1" r="4" fill="#FFE46B" />
+          </g>
+        ) : c.acc === "glasses" ? (
+          <g>
+            <circle cx="52" cy="75" r="12.5" fill="rgba(255,255,255,0.22)" stroke="#5A464C" strokeWidth="2.2" />
+            <circle cx="88" cy="75" r="12.5" fill="rgba(255,255,255,0.22)" stroke="#5A464C" strokeWidth="2.2" />
+            <line x1="64.5" y1="75" x2="75.5" y2="75" stroke="#5A464C" strokeWidth="2.2" />
+          </g>
+        ) : null;
+
+        const bodyEl = (
+          <g>
+            {fullBody && (
+              <g>
+                <ellipse cx="70" cy="176" rx="44" ry="10" fill="rgba(217,108,138,0.16)" />
+                <ellipse cx="70" cy="175" rx="32" ry="6.5" fill="rgba(255,255,255,0.7)" />
+                <text x="16" y="34" fontSize="12" fill="#F5A3BE" opacity="0.8">✦</text>
+                <text x="116" y="148" fontSize="11" fill="#F7C948" opacity="0.85">★</text>
+                <text x="14" y="142" fontSize="10" fill="#8BBEE8" opacity="0.8">♥</text>
+              </g>
+            )}
+            <rect x="64" y="102" width="12" height="10" rx="4" fill={skin} />
+            <rect x="55" y="144" width="11" height="24" rx="5.5" fill={skin} />
+            <rect x="74" y="144" width="11" height="24" rx="5.5" fill={skin} />
+            <rect x="55" y="156" width="11" height="10" rx="3" fill="#FFFFFF" />
+            <rect x="74" y="156" width="11" height="10" rx="3" fill="#FFFFFF" />
+            <ellipse cx="60" cy="171" rx="8.5" ry="5.5" fill={outfit} stroke="#FFFFFF" strokeWidth="1.5" />
+            <ellipse cx="80" cy="171" rx="8.5" ry="5.5" fill={outfit} stroke="#FFFFFF" strokeWidth="1.5" />
+            <path d="M52 114 C40 120, 36 134, 42 142 C46 146, 52 142, 54 132" fill={skin} stroke="#F0D0C0" strokeWidth="0.8" />
+            <path d="M88 114 C100 120, 104 134, 98 142 C94 146, 88 142, 86 132" fill={skin} stroke="#F0D0C0" strokeWidth="0.8" />
+
+            {c.outfitStyle === "princess" || c.outfitStyle === "lace" ? (
+              <g>
+                <path d="M52 110 Q70 118 88 110 L96 146 Q70 156 44 146 Z" fill={outfit} stroke="#FFFFFF" strokeWidth="1.8" />
+                <path d="M44 146 Q52 154 60 148 Q70 156 80 148 Q88 154 96 146" fill="#FFFFFF" opacity="0.92" />
+                <circle cx="51" cy="116" r="7.5" fill={outfit} stroke="#FFF" strokeWidth="1.4" />
+                <circle cx="89" cy="116" r="7.5" fill={outfit} stroke="#FFF" strokeWidth="1.4" />
+                <polygon points="70,122 61,117 62,127" fill="#FFFFFF" />
+                <polygon points="70,122 79,117 78,127" fill="#FFFFFF" />
+                <circle cx="70" cy="122" r="2.8" fill="#FF7EA4" />
+              </g>
+            ) : c.outfitStyle === "sailor" ? (
+              <g>
+                <rect x="52" y="110" width="36" height="24" rx="7" fill="#FFFFFF" stroke="#E5E0E6" strokeWidth="1.2" />
+                <polygon points="52,110 70,124 88,110 84,126 56,126" fill={outfit} />
+                <polygon points="70,123 64,132 76,132" fill="#FF6B8B" />
+                <path d="M50 132 L90 132 L95 150 Q70 155 45 150 Z" fill={outfit} />
+                <line x1="48" y1="146" x2="92" y2="146" stroke="#FFFFFF" strokeWidth="2" />
+              </g>
+            ) : c.outfitStyle === "overall" ? (
+              <g>
+                <rect x="50" y="110" width="40" height="26" rx="8" fill="#FFFFFF" />
+                <path d="M54 122 L86 122 L89 154 L73 154 L73 144 L67 144 L67 154 L51 154 Z" fill={outfit} />
+                <rect x="57" y="110" width="5" height="14" fill={outfit} />
+                <rect x="78" y="110" width="5" height="14" fill={outfit} />
+                <circle cx="59.5" cy="125" r="2" fill="#FFE46B" />
+                <circle cx="80.5" cy="125" r="2" fill="#FFE46B" />
+              </g>
+            ) : c.outfitStyle === "street" ? (
+              <g>
+                <rect x="51" y="110" width="38" height="22" rx="7" fill="#FFFFFF" stroke={outfit} strokeWidth="2" />
+                <circle cx="70" cy="121" r="4" fill={outfit} />
+                <path d="M53 132 L87 132 L90 162 L74 162 L72 146 L68 146 L66 162 L50 162 Z" fill={outfit} />
+              </g>
+            ) : (
+              <g>
+                <path d="M46 114 Q70 104 94 114 L96 144 Q70 150 44 144 Z" fill={outfit} stroke="#FFFFFF" strokeWidth="1.5" />
+                <rect x="56" y="130" width="28" height="11" rx="5" fill="rgba(255,255,255,0.35)" />
+                <line x1="65" y1="114" x2="65" y2="125" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+                <line x1="75" y1="114" x2="75" y2="125" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+                <rect x="54" y="144" width="13" height="14" rx="4" fill="#4E5870" />
+                <rect x="73" y="144" width="13" height="14" rx="4" fill="#4E5870" />
+              </g>
+            )}
+          </g>
+        );
+
+        const vb = fullBody ? "0 0 140 190" : "18 10 104 104";
+        const w = fullBody ? Math.round(size * 0.74) : size;
+        const h = size;
+
         return (
-          <svg width={size} height={size} viewBox="0 0 64 64" className="rounded-2xl border border-[var(--line)] shrink-0" style={{ background: c.bg || "#FFF7FA" }}>
+          <svg
+            width={w}
+            height={h}
+            viewBox={vb}
+            className={`shrink-0 border border-[var(--line)] ${fullBody ? "rounded-[1.8rem]" : "rounded-2xl"} ${className}`}
+            style={{ background: bg }}
+          >
+            <circle cx="24" cy="24" r="3" fill="#FFFFFF" opacity="0.7" />
+            <circle cx="116" cy="28" r="2.5" fill="#FFFFFF" opacity="0.7" />
+            <circle cx="118" cy="96" r="3" fill="#FFFFFF" opacity="0.55" />
             {backHair}
-            {ear}
-            <circle cx="32" cy="36" r="17" fill={c.skin} />
-            <path d="M16 33 C17 20, 47 20, 48 33 C45 27, 19 27, 16 33 Z" fill={c.hair} />
-            {eyes}
-            <ellipse cx="21" cy="41" rx="3" ry="1.8" fill="#F5A9BC" opacity="0.75" />
-            <ellipse cx="43" cy="41" rx="3" ry="1.8" fill="#F5A9BC" opacity="0.75" />
+            {bodyEl}
+            {earsEl}
+            <ellipse cx="70" cy="68" rx="35" ry="34" fill={skin} />
+            <circle cx="35" cy="74" r="5.5" fill={skin} />
+            <circle cx="105" cy="74" r="5.5" fill={skin} />
+            <path d="M32 66 C32 32, 108 32, 108 66 C100 50, 90 52, 85 58 C80 46, 62 46, 56 58 C50 52, 40 50, 32 66 Z" fill={hair} />
+            {c.hairStyle !== "short" && (
+              <>
+                <path d="M34 56 C30 72, 32 90, 39 98 C41 86, 40 72, 42 58 Z" fill={hair} />
+                <path d="M106 56 C110 72, 108 90, 101 98 C99 86, 100 72, 98 58 Z" fill={hair} />
+              </>
+            )}
+            <path d="M46 46 Q70 36 94 46" fill="none" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" opacity="0.45" />
+            <ellipse cx="43" cy="85" rx="6.5" ry="3.8" fill="#FF92B1" opacity={c.face === "shy" ? "0.75" : "0.48"} />
+            <ellipse cx="97" cy="85" rx="6.5" ry="3.8" fill="#FF92B1" opacity={c.face === "shy" ? "0.75" : "0.48"} />
+            {renderEye(52, "L")}
+            {renderEye(88, "R")}
+            <circle cx="70" cy="83.5" r="1.1" fill="#D49A89" opacity="0.7" />
             {mouth}
-            <path d="M18 59 C20 50, 44 50, 46 59 Z" fill={c.outfit || "#F2A7BB"} />
-            {acc}
+            {accEl}
           </svg>
         );
       };
+
+      const SOCIAL_AVATARS = ["🐱", "🐶", "🐰", "🐻", "🦊", "🐼", "🐷", "🐥", "🌸", "⭐", "🍓", "🎀"];
       const [socialProfile, setSocialProfile] = useState(() => {
         try {
           const saved = JSON.parse(localStorage.getItem("mmd_social_profile_v1") || "null");
-          if (saved && saved.code) return saved;
+          if (saved && saved.code) {
+            return {
+              ...saved,
+              characterName: saved.characterName || saved.name || "มินนี่",
+              displayName: saved.displayName || saved.name || "ฉันเอง",
+              username: saved.username || "",
+              character: { ...DEFAULT_CHARACTER, ...(saved.character || {}) }
+            };
+          }
         } catch {}
         const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
         return {
           code: `MMD-${rand}`,
+          characterName: "มินนี่",
+          username: "",
+          displayName: "ฉันเอง",
           name: "ฉันเอง",
-          avatar: "🐱",
+          avatar: "🎀",
           bio: "",
-          character: { base: "cat", skin: "#FFF0E6", hair: "#514A4C", outfit: "#F2A7BB", acc: "ribbon" }
+          character: { ...DEFAULT_CHARACTER }
         };
       });
-      const [socialIncomingReqs, setSocialIncomingReqs] = useState([]);
-      const [socialBioDraft, setSocialBioDraft] = useState("");
-      const [socialCharDraft, setSocialCharDraft] = useState(socialProfile.character || { base: "cat", skin: "#FFF0E6", hair: "#514A4C", outfit: "#F2A7BB", acc: "ribbon" });
-      const [socialTab, setSocialTab] = useState("friends"); // friends | chats | goals
+
+      const [onboardingDone, setOnboardingDone] = useState(() => {
+        try { return localStorage.getItem("mmd_onboarding_done_v2") === "1"; } catch { return false; }
+      });
+      const [onboardingStep, setOnboardingStep] = useState(1);
+      const [onboardingCat, setOnboardingCat] = useState("gender");
+      const [onboardingZoomFace, setOnboardingZoomFace] = useState(false);
+      const [obCharDraft, setObCharDraft] = useState(() => ({ ...DEFAULT_CHARACTER, ...(socialProfile.character || {}) }));
+      const [obCharName, setObCharName] = useState(socialProfile.characterName || "มินนี่");
+      const [obUsername, setObUsername] = useState(socialProfile.username || "");
+      const [obDisplayName, setObDisplayName] = useState(socialProfile.displayName || socialProfile.name || "");
+      const [obBio, setObBio] = useState(socialProfile.bio || "");
+      const [obUserStatus, setObUserStatus] = useState(null);
+      const [obSaving, setObSaving] = useState(false);
+      const [pendingInviteCode, setPendingInviteCode] = useState("");
+
+      const [socialTab, setSocialTab] = useState("friends");
       const [socialFriends, setSocialFriends] = useState([]);
+      const [socialIncomingReqs, setSocialIncomingReqs] = useState([]);
+      const [socialOutgoingReqs, setSocialOutgoingReqs] = useState([]);
       const [socialRooms, setSocialRooms] = useState([]);
+      const [socialGroupInvites, setSocialGroupInvites] = useState([]);
       const [socialGoals, setSocialGoals] = useState([]);
-      const [socialStorage, setSocialStorage] = useState(null); // null | "redis" | "memory"
+      const [socialGoalInvites, setSocialGoalInvites] = useState([]);
+      const [socialNotifications, setSocialNotifications] = useState(() => {
+        try { return JSON.parse(localStorage.getItem("mmd_social_notifs_v2") || "[]"); } catch { return []; }
+      });
+      const [socialStorage, setSocialStorage] = useState(null);
       const [socialLoading, setSocialLoading] = useState(false);
-      const [socialEditProfile, setSocialEditProfile] = useState(false);
-      const [socialNameDraft, setSocialNameDraft] = useState("");
-      const [socialAvatarDraft, setSocialAvatarDraft] = useState("🐱");
+
       const [addFriendCode, setAddFriendCode] = useState("");
+      const [friendSearchResults, setFriendSearchResults] = useState([]);
+      const [friendSearching, setFriendSearching] = useState(false);
+      const [qrShowOpen, setQrShowOpen] = useState(false);
+      const [qrScanOpen, setQrScanOpen] = useState(false);
+      const [qrPasteInput, setQrPasteInput] = useState("");
+      const [qrCameraActive, setQrCameraActive] = useState(false);
+      const qrVideoRef = useRef(null);
+      const qrStreamRef = useRef(null);
+
       const [createRoomOpen, setCreateRoomOpen] = useState(false);
       const [newRoomName, setNewRoomName] = useState("");
       const [newRoomMembers, setNewRoomMembers] = useState([]);
@@ -1816,31 +2125,38 @@
       const [chatInput, setChatInput] = useState("");
       const [chatImgDraft, setChatImgDraft] = useState("");
       const [chatSending, setChatSending] = useState(false);
+      const [managingGroupId, setManagingGroupId] = useState(null);
+      const [openActivityGroupId, setOpenActivityGroupId] = useState(null);
+
       const [createGoalOpen, setCreateGoalOpen] = useState(false);
       const [newGoalTitle, setNewGoalTitle] = useState("");
       const [newGoalTarget, setNewGoalTarget] = useState("");
+      const [newGoalDeadline, setNewGoalDeadline] = useState("");
       const [newGoalMembers, setNewGoalMembers] = useState([]);
       const [newGoalRoomId, setNewGoalRoomId] = useState("");
-      const [depositGoalModal, setDepositGoalModal] = useState(null); // goal obj
+      const [depositGoalModal, setDepositGoalModal] = useState(null);
       const [depositAmt, setDepositAmt] = useState("");
       const [depositNote, setDepositNote] = useState("");
       const [depositLogPersonal, setDepositLogPersonal] = useState(true);
+      const [expandedGoalHistoryId, setExpandedGoalHistoryId] = useState(null);
+      const [inviteGoalModal, setInviteGoalModal] = useState(null);
+
       const chatEndRef = useRef(null);
       const [chatInboxOpen, setChatInboxOpen] = useState(false);
-      const [chatAlerts, setChatAlerts] = useState(() => {
-        try { return JSON.parse(localStorage.getItem("mmd_chat_alerts_v1") || "[]"); } catch { return []; }
-      });
-      const lastSeenMsgByRoomRef = useRef({});
+      const seenNotifIdsRef = useRef(new Set((() => {
+        try { return JSON.parse(localStorage.getItem("mmd_social_notifs_v2") || "[]").map((x) => x.id); } catch { return []; }
+      })()));
       const chatCacheRef = useRef((() => {
         try { return JSON.parse(localStorage.getItem("mmd_chat_cache_v1") || "{}"); } catch { return {}; }
       })());
-      useEffect(() => {
-        try { localStorage.setItem("mmd_chat_alerts_v1", JSON.stringify(chatAlerts.slice(0, 60))); } catch {}
-      }, [chatAlerts]);
 
       useEffect(() => {
         try { localStorage.setItem("mmd_social_profile_v1", JSON.stringify(socialProfile)); } catch {}
       }, [socialProfile]);
+
+      useEffect(() => {
+        try { localStorage.setItem("mmd_social_notifs_v2", JSON.stringify(socialNotifications.slice(0, 80))); } catch {}
+      }, [socialNotifications]);
 
       const socialApiPost = async (payload) => {
         const resp = await fetch("/api/social", {
@@ -1853,6 +2169,19 @@
         return data;
       };
 
+      const applySyncedNotifications = (notifs) => {
+        if (!Array.isArray(notifs)) return;
+        const fresh = notifs.filter((n) => n && n.id && !seenNotifIdsRef.current.has(n.id));
+        if (fresh.length > 0) {
+          fresh.forEach((n) => seenNotifIdsRef.current.add(n.id));
+          const top = fresh[0];
+          if (!top.read) {
+            showToast(`${top.title}${top.body ? ` · ${top.body}` : ""}`);
+          }
+        }
+        setSocialNotifications(notifs);
+      };
+
       const syncSocialData = async (silent = true) => {
         if (!socialProfile?.code) return;
         if (!silent) setSocialLoading(true);
@@ -1860,10 +2189,13 @@
           await socialApiPost({
             action: "register",
             code: socialProfile.code,
-            name: socialProfile.name || "ผู้ใช้",
-            avatar: socialProfile.avatar || "🐱",
+            username: socialProfile.username || "",
+            characterName: socialProfile.characterName || socialProfile.name || "มินนี่",
+            displayName: socialProfile.displayName || socialProfile.name || "ผู้ใช้",
+            name: socialProfile.displayName || socialProfile.name || "ผู้ใช้",
+            avatar: socialProfile.avatar || "🎀",
             bio: socialProfile.bio || "",
-            character: socialProfile.character || null
+            character: socialProfile.character || DEFAULT_CHARACTER
           });
           const resp = await fetch(`/api/social?action=sync&code=${encodeURIComponent(socialProfile.code)}`, { cache: "no-store" });
           if (resp.ok) {
@@ -1871,37 +2203,12 @@
             if (data?.storage) setSocialStorage(data.storage);
             if (Array.isArray(data?.friends)) setSocialFriends(data.friends);
             if (Array.isArray(data?.incomingRequests)) setSocialIncomingReqs(data.incomingRequests);
-            if (Array.isArray(data?.rooms)) {
-              setSocialRooms(data.rooms);
-              const newAlerts = [];
-              data.rooms.forEach((r) => {
-                const prevId = lastSeenMsgByRoomRef.current[r.id];
-                if (r.lastMsgId && r.lastMsgId !== prevId) {
-                  lastSeenMsgByRoomRef.current[r.id] = r.lastMsgId;
-                  if (prevId && r.lastMsgSenderCode && r.lastMsgSenderCode !== socialProfile.code) {
-                    const alertRec = {
-                      id: `alert-${r.lastMsgId}`,
-                      roomId: r.id,
-                      roomName: r.name || "ห้องแชต",
-                      senderName: r.lastMsgSenderName || "เพื่อน",
-                      text: r.lastMsgText || "ส่งข้อความใหม่",
-                      time: r.lastMsgTime || new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }),
-                      read: activeRoomId === r.id
-                    };
-                    newAlerts.push(alertRec);
-                  }
-                }
-              });
-              if (newAlerts.length > 0) {
-                setChatAlerts((prev) => {
-                  const seen = new Set(prev.map((x) => x.id));
-                  const added = newAlerts.filter((x) => !seen.has(x.id));
-                  if (added.length > 0) showToast(`💬 ${added[0].senderName}: ${added[0].text}`);
-                  return [...added, ...prev].slice(0, 60);
-                });
-              }
-            }
+            if (Array.isArray(data?.outgoingRequests)) setSocialOutgoingReqs(data.outgoingRequests);
+            if (Array.isArray(data?.rooms)) setSocialRooms(data.rooms);
+            if (Array.isArray(data?.groupInvites)) setSocialGroupInvites(data.groupInvites);
             if (Array.isArray(data?.goals)) setSocialGoals(data.goals);
+            if (Array.isArray(data?.goalInvites)) setSocialGoalInvites(data.goalInvites);
+            if (Array.isArray(data?.notifications)) applySyncedNotifications(data.notifications);
           }
         } catch {}
         if (!silent) setSocialLoading(false);
@@ -1928,53 +2235,112 @@
         } catch {}
       };
 
-      // Handle ?addfriend=CODE invite link on load
+      const handleAddFriendByQuery = async (rawVal) => {
+        let q = String(rawVal || "").trim();
+        if (!q) { showToast("กรอกชื่อ, @username หรือรหัสเพื่อนก่อนนะ"); return false; }
+        try {
+          if (q.includes("addfriend=")) {
+            const u = new URL(q);
+            q = (u.searchParams.get("addfriend") || q).trim();
+          }
+        } catch {}
+        try {
+          await socialApiPost({
+            action: "register",
+            code: socialProfile.code,
+            username: socialProfile.username || "",
+            characterName: socialProfile.characterName || socialProfile.name,
+            displayName: socialProfile.displayName || socialProfile.name,
+            name: socialProfile.displayName || socialProfile.name,
+            avatar: socialProfile.avatar,
+            bio: socialProfile.bio || "",
+            character: socialProfile.character || DEFAULT_CHARACTER
+          });
+          const res = await socialApiPost({ action: "addFriend", code: socialProfile.code, friendCode: q, query: q });
+          if (res?.ok) {
+            const fn = res.friend?.displayName || res.friend?.name || q;
+            if (res.accepted) showToast(`ตอบรับและเป็นเพื่อนกับ ${fn} แล้ว!`);
+            else if (res.alreadyFriend) showToast(`เป็นเพื่อนกับ ${fn} อยู่แล้ว`);
+            else showToast(`ส่งคำขอเป็นเพื่อนถึง ${fn} แล้ว (รอเพื่อนกดรับ)`);
+            setAddFriendCode("");
+            setQrPasteInput("");
+            syncSocialData(true);
+            return true;
+          } else {
+            showToast(res?.error || "เพิ่มเพื่อนไม่สำเร็จ");
+            return false;
+          }
+        } catch {
+          showToast("เชื่อมต่อระบบเพื่อนไม่ได้ (ต้องอัปโหลด api/social.js ขึ้น Vercel)");
+          return false;
+        }
+      };
+
+      const handleOpenNotification = async (ntf) => {
+        if (!ntf) return;
+        setSocialNotifications((prev) => prev.map((x) => x.id === ntf.id ? { ...x, read: true } : x));
+        socialApiPost({ action: "markNotifRead", code: socialProfile.code, notifId: ntf.id }).catch(() => {});
+        setChatInboxOpen(false);
+        navigateTo("social");
+        if (ntf.refType === "chat" && ntf.refId) {
+          setSocialTab("chats");
+          setActiveRoomId(ntf.refId);
+          loadRoomMessages(ntf.refId);
+        } else if (ntf.refType === "groups") {
+          setSocialTab("groups");
+          setActiveRoomId(null);
+        } else if (ntf.refType === "goals") {
+          setSocialTab("goals");
+          setActiveRoomId(null);
+        } else {
+          setSocialTab("friends");
+          setActiveRoomId(null);
+        }
+      };
+
+      const handleMarkAllNotifsRead = async () => {
+        setSocialNotifications((prev) => prev.map((x) => ({ ...x, read: true })));
+        socialApiPost({ action: "markNotifRead", code: socialProfile.code, all: true }).catch(() => {});
+      };
+
       useEffect(() => {
         try {
           const sp = new URLSearchParams(window.location.search);
           const inviteCode = (sp.get("addfriend") || "").trim().toUpperCase();
           if (inviteCode && inviteCode !== socialProfile.code) {
-            setAddFriendCode(inviteCode);
-            setSocialTab("friends");
-            setPage("social");
-            socialApiPost({
-              action: "register",
-              code: socialProfile.code,
-              name: socialProfile.name || "ผู้ใช้",
-              avatar: socialProfile.avatar || "🐱"
-            }).then(() => socialApiPost({
-              action: "addFriend",
-              code: socialProfile.code,
-              friendCode: inviteCode
-            })).then((res) => {
-              if (res?.ok) {
-                showToast(`เป็นเพื่อนกับ ${res.friend?.name || inviteCode} แล้ว!`);
-                setAddFriendCode("");
-                syncSocialData(true);
-              } else if (res?.error) {
-                showToast(res.error);
-              }
-            }).catch(() => {});
             window.history.replaceState({}, "", window.location.pathname);
+            if (!onboardingDone) {
+              setPendingInviteCode(inviteCode);
+            } else {
+              setSocialTab("friends");
+              setPage("social");
+              handleAddFriendByQuery(inviteCode);
+            }
           }
         } catch {}
       }, []);
 
-      // Poll social data when on social page
       useEffect(() => {
-        if (page !== "social") return;
+        if (page !== "social" || !onboardingDone) return;
         syncSocialData(false);
         const t = setInterval(() => syncSocialData(true), 8000);
         return () => clearInterval(t);
-      }, [page, socialProfile.code, socialProfile.name, socialProfile.avatar]);
+      }, [page, onboardingDone, socialProfile.code, socialProfile.displayName, socialProfile.username]);
 
-      // Poll chat messages when inside a room
       useEffect(() => {
         if (page !== "social" || !activeRoomId) return;
         loadRoomMessages(activeRoomId);
-        const t = setInterval(() => loadRoomMessages(activeRoomId), 4000);
+        const t = setInterval(() => loadRoomMessages(activeRoomId), 3500);
         return () => clearInterval(t);
       }, [page, activeRoomId]);
+
+      useEffect(() => {
+        if (!qrScanOpen && qrStreamRef.current) {
+          try { qrStreamRef.current.getTracks().forEach((tr) => tr.stop()); } catch {}
+          qrStreamRef.current = null;
+          setQrCameraActive(false);
+        }
+      }, [qrScanOpen]);
 
       const [billCustomMap, setBillCustomMap] = useState({});
       const [calcTargetLabel, setCalcTargetLabel] = useState("");
@@ -2355,42 +2721,20 @@
         fetchCloudSlips();
         const pollTimer = setInterval(fetchCloudSlips, 15000);
         const pollSocialAlerts = () => {
-          if (!socialProfile?.code) return;
+          if (!socialProfile?.code || !onboardingDone) return;
           fetch(`/api/social?action=sync&code=${encodeURIComponent(socialProfile.code)}`, { cache: "no-store" })
             .then((r) => r.ok ? r.json() : null)
             .then((data) => {
-              if (!data || !Array.isArray(data.rooms)) return;
-              setSocialRooms(data.rooms);
-              const added = [];
-              data.rooms.forEach((r) => {
-                const prevId = lastSeenMsgByRoomRef.current[r.id];
-                if (r.lastMsgId && r.lastMsgId !== prevId) {
-                  lastSeenMsgByRoomRef.current[r.id] = r.lastMsgId;
-                  if (prevId && r.lastMsgSenderCode && r.lastMsgSenderCode !== socialProfile.code) {
-                    added.push({
-                      id: `alert-${r.lastMsgId}`,
-                      roomId: r.id,
-                      roomName: r.name || "ห้องแชต",
-                      senderName: r.lastMsgSenderName || "เพื่อน",
-                      text: r.lastMsgText || "ส่งข้อความใหม่",
-                      time: r.lastMsgTime || new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }),
-                      read: false
-                    });
-                  }
-                }
-              });
-              if (added.length > 0) {
-                setChatAlerts((prev) => {
-                  const seen = new Set(prev.map((x) => x.id));
-                  const fresh = added.filter((x) => !seen.has(x.id));
-                  if (fresh.length > 0) showToast(`💬 ${fresh[0].senderName}: ${fresh[0].text}`);
-                  return [...fresh, ...prev].slice(0, 60);
-                });
-              }
+              if (!data) return;
+              if (Array.isArray(data.rooms)) setSocialRooms(data.rooms);
+              if (Array.isArray(data.incomingRequests)) setSocialIncomingReqs(data.incomingRequests);
+              if (Array.isArray(data.groupInvites)) setSocialGroupInvites(data.groupInvites);
+              if (Array.isArray(data.goalInvites)) setSocialGoalInvites(data.goalInvites);
+              if (Array.isArray(data.notifications)) applySyncedNotifications(data.notifications);
             })
             .catch(() => {});
         };
-        const socialTimer = setInterval(pollSocialAlerts, 12000);
+        const socialTimer = setInterval(pollSocialAlerts, 10000);
         return () => { clearInterval(pollTimer); clearInterval(socialTimer); };
       }, [publicBillView, billingAccount.syncDbUrl]);
 
@@ -4645,44 +4989,465 @@
       };
 
       // --- PAGE: SOCIAL (Friends, Chat Rooms & Shared Savings Goals) ---
-      const renderSocial = () => {
-        const handleSaveProfile = async () => {
-          const nextName = socialNameDraft.trim() || "ฉันเอง";
-          const next = {
-            ...socialProfile,
-            name: nextName,
-            avatar: socialAvatarDraft || "🐱",
-            bio: socialBioDraft.trim(),
-            character: socialCharDraft
-          };
-          setSocialProfile(next);
-          setSocialEditProfile(false);
+      // === FULL-SCREEN ONBOARDING: STEP 1 (LINE PLAY CHARACTER) -> STEP 2 (NAME & USERNAME) ===
+      const renderOnboarding = () => {
+        const handleCheckUsername = async (rawU) => {
+          const cleaned = String(rawU || "").trim().replace(/^@+/, "").toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 24);
+          setObUsername(cleaned);
+          if (!cleaned || cleaned.length < 3) {
+            setObUserStatus(cleaned ? "invalid" : null);
+            return;
+          }
+          setObUserStatus("checking");
           try {
-            await socialApiPost({ action: "register", code: next.code, name: next.name, avatar: next.avatar, bio: next.bio, character: next.character });
-            showToast("บันทึกตัวละครและโปรไฟล์แล้ว");
-            syncSocialData(true);
+            const resp = await fetch(`/api/social?action=checkUsername&username=${encodeURIComponent(cleaned)}&code=${encodeURIComponent(socialProfile.code)}`, { cache: "no-store" });
+            if (resp.ok) {
+              const d = await resp.json();
+              setObUserStatus(d.available ? "ok" : "taken");
+            } else {
+              setObUserStatus("ok");
+            }
           } catch {
-            showToast("บันทึกในเครื่องแล้ว");
+            setObUserStatus("ok");
           }
         };
 
-        const handleAddFriend = async () => {
-          const fc = addFriendCode.trim().toUpperCase();
-          if (!fc) { showToast("ใส่รหัสเพื่อนก่อนนะ"); return; }
+        const handleFinishOnboarding = async () => {
+          const charName = obCharName.trim();
+          const uname = obUsername.trim().replace(/^@+/, "").toLowerCase().replace(/[^a-z0-9_.]/g, "");
+          const dispName = obDisplayName.trim() || charName;
+          if (!charName) { showToast("กรุณากรอก Character Name (ชื่อตัวละคร)"); return; }
+          if (!uname || uname.length < 3) { showToast("กรุณากรอก Username อย่างน้อย 3 ตัวอักษร (a-z, 0-9, _)"); return; }
+          if (obUserStatus === "taken") { showToast(`@${uname} มีคนใช้แล้ว กรุณาเปลี่ยนชื่อใหม่`); return; }
+
+          setObSaving(true);
+          const nextProfile = {
+            ...socialProfile,
+            characterName: charName,
+            username: uname,
+            displayName: dispName,
+            name: dispName,
+            bio: obBio.trim(),
+            character: obCharDraft
+          };
           try {
-            await socialApiPost({ action: "register", code: socialProfile.code, name: socialProfile.name, avatar: socialProfile.avatar });
-            const res = await socialApiPost({ action: "addFriend", code: socialProfile.code, friendCode: fc });
-            if (res?.ok) {
-              if (res.accepted) showToast(`ตอบรับและเป็นเพื่อนกับ ${res.friend?.name || fc} แล้ว!`);
-              else if (res.alreadyFriend) showToast(`เป็นเพื่อนกับ ${res.friend?.name || fc} อยู่แล้ว`);
-              else showToast(`ส่งคำขอเป็นเพื่อนถึง ${res.friend?.name || fc} แล้ว (รอเพื่อนกดรับ)`);
-              setAddFriendCode("");
-              syncSocialData(true);
+            const res = await socialApiPost({
+              action: "register",
+              code: nextProfile.code,
+              username: nextProfile.username,
+              characterName: nextProfile.characterName,
+              displayName: nextProfile.displayName,
+              name: nextProfile.displayName,
+              avatar: nextProfile.avatar || "🎀",
+              bio: nextProfile.bio,
+              character: nextProfile.character
+            });
+            if (res && res.ok === false && res.error) {
+              showToast(res.error);
+              setObSaving(false);
+              return;
+            }
+          } catch {}
+
+          setSocialProfile(nextProfile);
+          try { localStorage.setItem("mmd_onboarding_done_v2", "1"); } catch {}
+          setOnboardingDone(true);
+          setObSaving(false);
+          showToast(`ยินดีต้อนรับ ${dispName} (@${uname})!`);
+
+          if (pendingInviteCode) {
+            const codeToAdd = pendingInviteCode;
+            setPendingInviteCode("");
+            setSocialTab("friends");
+            setPage("social");
+            setTimeout(() => handleAddFriendByQuery(codeToAdd), 300);
+          }
+        };
+
+        return (
+          <div className="min-h-screen bg-[var(--bg)] pb-10" style={{ paddingTop: "max(1rem, var(--safe-top))" }}>
+            <div className="mx-auto w-full max-w-md px-4 space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-[10px] font-extrabold tracking-widest text-[var(--pink-deep)]">MY MONEY DIARY · AVATAR STUDIO</p>
+                  <h1 className="text-xl font-extrabold text-[var(--ink)]">
+                    {onboardingStep === 1 ? "สร้างตัวละครของคุณ" : "ตั้งชื่อและสร้าง Username"}
+                  </h1>
+                </div>
+                <span className="rounded-full bg-[var(--soft)] px-3 py-1 text-[11px] font-extrabold text-[var(--pink-deep)]">
+                  ขั้นที่ {onboardingStep}/2
+                </span>
+              </div>
+
+              {onboardingStep === 1 ? (
+                <div className="space-y-3.5">
+                  <div className="relative flex flex-col items-center justify-center rounded-[2rem] bg-white p-4 shadow-sm border-2 border-[var(--dusty)]">
+                    <div className="absolute left-3 top-3 flex gap-1.5">
+                      <button
+                        onClick={() => setOnboardingZoomFace((v) => !v)}
+                        className="rounded-full bg-[var(--bg)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--ink)] border border-[var(--line)] shadow-sm"
+                      >
+                        {onboardingZoomFace ? "ดูเต็มตัว" : "ซูมใบหน้า"}
+                      </button>
+                    </div>
+                    <button
+                      onClick={() => { setObCharDraft(randomizeCharacter()); showToast("สุ่มตัวละครใหม่แล้ว!"); }}
+                      className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-[var(--cream)] px-3 py-1 text-[10px] font-extrabold text-amber-900 border border-amber-200 shadow-sm active:scale-95"
+                    >
+                      <Icons.Sparkles size={12} /> สุ่มตัวละคร
+                    </button>
+
+                    <div className="mt-6 mb-1">
+                      <CharacterAvatar ch={obCharDraft} size={onboardingZoomFace ? 170 : 210} fullBody={!onboardingZoomFace} />
+                    </div>
+                    <p className="text-[10px] font-bold text-[var(--ink-soft)]">สไตล์จิบิ LINE PLAY · ปรับแต่งได้ครบทุกส่วน</p>
+                  </div>
+
+                  <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    {[
+                      ["gender", "รูปแบบ/เพศ"],
+                      ["skin", "สีผิว"],
+                      ["hair", "ทรงผม/สีผม"],
+                      ["face", "ใบหน้า"],
+                      ["outfit", "เสื้อผ้า"],
+                      ["acc", "เครื่องประดับ"],
+                      ["bg", "ฉากหลัง"]
+                    ].map(([k, lbl]) => (
+                      <button
+                        key={k}
+                        onClick={() => setOnboardingCat(k)}
+                        className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-extrabold transition ${onboardingCat === k ? "bg-[var(--pink-deep)] text-white shadow-sm" : "bg-white text-[var(--ink-soft)] border border-[var(--line)]"}`}
+                      >
+                        {lbl}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="rounded-[1.6rem] bg-white p-4 shadow-sm border border-[var(--line)] space-y-3 min-h-[150px]">
+                    {onboardingCat === "gender" && (
+                      <div className="space-y-2">
+                        <p className="text-xs font-extrabold text-[var(--ink)]">เลือกเพศหรือรูปแบบตัวละคร</p>
+                        <div className="grid grid-cols-2 gap-2">
+                          {CHAR_GENDERS.map((g) => (
+                            <button
+                              key={g.id}
+                              onClick={() => setObCharDraft((d) => ({
+                                ...d,
+                                gender: g.id,
+                                hairStyle: g.id === "boy" ? "short" : (d.hairStyle === "short" ? "wavy" : d.hairStyle),
+                                outfitStyle: g.id === "boy" ? "hoodie" : d.outfitStyle,
+                                acc: g.id === "animal" ? "catears" : d.acc
+                              }))}
+                              className={`rounded-2xl py-3 px-3 text-xs font-extrabold border transition ${obCharDraft.gender === g.id ? "bg-[var(--soft)] text-[var(--pink-deep)] border-[var(--pink-deep)] ring-2 ring-[var(--pink-deep)]/20" : "bg-[var(--bg)] text-[var(--ink)] border-[var(--line)]"}`}
+                            >
+                              {g.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {onboardingCat === "skin" && (
+                      <div className="space-y-2.5">
+                        <p className="text-xs font-extrabold text-[var(--ink)]">เลือกสีผิว</p>
+                        <div className="grid grid-cols-3 gap-2">
+                          {CHAR_SKIN_COLORS.map((s) => (
+                            <button
+                              key={s.id}
+                              onClick={() => setObCharDraft((d) => ({ ...d, skin: s.hex }))}
+                              className={`flex items-center gap-2 rounded-xl p-2 border text-[11px] font-bold ${obCharDraft.skin === s.hex ? "border-[var(--pink-deep)] bg-[var(--soft)]/50" : "border-[var(--line)] bg-[var(--bg)]"}`}
+                            >
+                              <span className="h-6 w-6 rounded-full border border-black/10 shrink-0" style={{ background: s.hex }} />
+                              <span className="truncate">{s.label}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {onboardingCat === "hair" && (
+                      <div className="space-y-3">
+                        <div className="space-y-1.5">
+                          <p className="text-xs font-extrabold text-[var(--ink)]">เลือกทรงผม</p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {CHAR_HAIRS.map((h) => (
+                              <button
+                                key={h.id}
+                                onClick={() => setObCharDraft((d) => ({ ...d, hairStyle: h.id }))}
+                                className={`rounded-full px-3 py-1.5 text-[11px] font-bold border ${obCharDraft.hairStyle === h.id ? "bg-[var(--pink-deep)] text-white border-[var(--pink-deep)]" : "bg-[var(--bg)] text-[var(--ink)] border-[var(--line)]"}`}
+                              >
+                                {h.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <p className="text-xs font-extrabold text-[var(--ink)]">เลือกสีผม</p>
+                          <div className="flex flex-wrap gap-2">
+                            {CHAR_HAIR_COLORS.map((hc) => (
+                              <button
+                                key={hc.id}
+                                onClick={() => setObCharDraft((d) => ({ ...d, hair: hc.hex }))}
+                                title={hc.label}
+                                className={`h-8 w-8 rounded-full border ${obCharDraft.hair === hc.hex ? "ring-2 ring-[var(--pink-deep)] ring-offset-2 scale-110" : "border-black/15"}`}
+                                style={{ background: hc.hex }}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {onboardingCat === "face" && (
+                      <div className="space-y-3">
+                        <div className="space-y-1.5">
+                          <p className="text-xs font-extrabold text-[var(--ink)]">เลือกใบหน้าและอารมณ์</p>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {CHAR_FACES.map((fc) => (
+                              <button
+                                key={fc.id}
+                                onClick={() => setObCharDraft((d) => ({ ...d, face: fc.id }))}
+                                className={`rounded-xl py-2 px-2 text-[11px] font-bold border ${obCharDraft.face === fc.id ? "bg-[#6B4E9E] text-white border-[#6B4E9E]" : "bg-[var(--bg)] text-[var(--ink)] border-[var(--line)]"}`}
+                              >
+                                {fc.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <p className="text-xs font-extrabold text-[var(--ink)]">เลือกสีดวงตา</p>
+                          <div className="flex gap-2">
+                            {CHAR_EYE_COLORS.map((ec) => (
+                              <button
+                                key={ec.id}
+                                onClick={() => setObCharDraft((d) => ({ ...d, eyeColor: ec.hex }))}
+                                className={`h-8 w-8 rounded-full border ${obCharDraft.eyeColor === ec.hex ? "ring-2 ring-[var(--pink-deep)] ring-offset-2 scale-110" : "border-black/15"}`}
+                                style={{ background: ec.hex }}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {onboardingCat === "outfit" && (
+                      <div className="space-y-3">
+                        <div className="space-y-1.5">
+                          <p className="text-xs font-extrabold text-[var(--ink)]">เลือกชุดเสื้อผ้า</p>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {CHAR_OUTFIT_STYLES.map((os) => (
+                              <button
+                                key={os.id}
+                                onClick={() => setObCharDraft((d) => ({ ...d, outfitStyle: os.id }))}
+                                className={`rounded-xl py-2 px-2 text-[11px] font-bold border ${obCharDraft.outfitStyle === os.id ? "bg-[var(--pink-deep)] text-white border-[var(--pink-deep)]" : "bg-[var(--bg)] text-[var(--ink)] border-[var(--line)]"}`}
+                              >
+                                {os.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <p className="text-xs font-extrabold text-[var(--ink)]">เลือกสีชุด</p>
+                          <div className="flex flex-wrap gap-2">
+                            {CHAR_OUTFIT_COLORS.map((oc) => (
+                              <button
+                                key={oc.id}
+                                onClick={() => setObCharDraft((d) => ({ ...d, outfit: oc.hex }))}
+                                title={oc.label}
+                                className={`h-8 w-8 rounded-full border ${obCharDraft.outfit === oc.hex ? "ring-2 ring-[var(--pink-deep)] ring-offset-2 scale-110" : "border-black/15"}`}
+                                style={{ background: oc.hex }}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {onboardingCat === "acc" && (
+                      <div className="space-y-2">
+                        <p className="text-xs font-extrabold text-[var(--ink)]">เลือกเครื่องประดับ</p>
+                        <div className="grid grid-cols-2 gap-2">
+                          {CHAR_ACC.map((a) => (
+                            <button
+                              key={a.id}
+                              onClick={() => setObCharDraft((d) => ({ ...d, acc: a.id }))}
+                              className={`rounded-xl py-2.5 px-3 text-xs font-bold border ${obCharDraft.acc === a.id ? "bg-[var(--sage-deep)] text-white border-[var(--sage-deep)]" : "bg-[var(--bg)] text-[var(--ink)] border-[var(--line)]"}`}
+                            >
+                              {a.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {onboardingCat === "bg" && (
+                      <div className="space-y-2.5">
+                        <p className="text-xs font-extrabold text-[var(--ink)]">เลือกสีห้องฉากหลัง</p>
+                        <div className="grid grid-cols-3 gap-2">
+                          {CHAR_BGS.map((b) => (
+                            <button
+                              key={b.id}
+                              onClick={() => setObCharDraft((d) => ({ ...d, bg: b.hex }))}
+                              className={`flex items-center gap-2 rounded-xl p-2.5 border text-[11px] font-bold ${obCharDraft.bg === b.hex ? "border-[var(--pink-deep)] bg-[var(--soft)]/40" : "border-[var(--line)] bg-[var(--bg)]"}`}
+                            >
+                              <span className="h-5 w-5 rounded-full border border-black/10 shrink-0" style={{ background: b.hex }} />
+                              <span className="truncate">{b.label}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    onClick={() => setOnboardingStep(2)}
+                    className="w-full rounded-full bg-[var(--pink-deep)] py-3.5 text-sm font-extrabold text-white shadow-md active:scale-[0.99]"
+                  >
+                    ยืนยันตัวละคร (Confirm Character)
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-4 rounded-[1.8rem] bg-white p-4 shadow-sm border border-[var(--line)]">
+                    <CharacterAvatar ch={obCharDraft} size={96} fullBody={true} />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="text-sm font-extrabold text-[var(--ink)] truncate">{obDisplayName.trim() || obCharName.trim() || "ตัวละครของคุณ"}</p>
+                      <p className="text-xs font-bold text-[var(--pink-deep)]">@{obUsername || "username"}</p>
+                      <p className="text-[11px] text-[var(--ink-soft)] line-clamp-2">{obBio.trim() || "ยังไม่ได้ใส่คำแนะนำตัว"}</p>
+                      <button
+                        onClick={() => setOnboardingStep(1)}
+                        className="mt-1 inline-block rounded-full bg-[var(--soft)] px-3 py-1 text-[10px] font-extrabold text-[var(--pink-deep)]"
+                      >
+                        ← กลับไปแต่งตัวละคร
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="rounded-[1.8rem] bg-white p-4 shadow-sm border border-[var(--line)] space-y-3.5">
+                    <div className="space-y-1">
+                      <label className="text-xs font-extrabold text-[var(--ink)]">Character Name (ชื่อตัวละคร) <span className="text-[var(--pink-deep)]">*</span></label>
+                      <input
+                        value={obCharName}
+                        onChange={(e) => {
+                          setObCharName(e.target.value);
+                          if (!obDisplayName.trim()) setObDisplayName(e.target.value);
+                        }}
+                        placeholder="เช่น น้องมินนี่, มูจิ"
+                        className="w-full rounded-xl bg-[var(--bg)] px-3.5 py-2.5 text-xs font-bold outline-none border border-[var(--line)] focus:border-[var(--pink-deep)]"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-extrabold text-[var(--ink)]">Username (ชื่อผู้ใช้สำหรับค้นหาเพื่อน) <span className="text-[var(--pink-deep)]">*</span></label>
+                      <div className="flex items-center rounded-xl bg-[var(--bg)] px-3 border border-[var(--line)] focus-within:border-[var(--pink-deep)]">
+                        <span className="text-xs font-extrabold text-[var(--pink-deep)] mr-1">@</span>
+                        <input
+                          value={obUsername}
+                          onChange={(e) => handleCheckUsername(e.target.value)}
+                          placeholder="minnie_diary"
+                          className="min-w-0 flex-1 bg-transparent py-2.5 text-xs font-bold lowercase outline-none"
+                        />
+                        {obUserStatus === "checking" && <span className="text-[10px] font-bold text-[var(--ink-soft)]">กำลังตรวจ...</span>}
+                        {obUserStatus === "ok" && <span className="text-[10px] font-extrabold text-[#2F5E3F]">✓ ใช้ได้</span>}
+                        {obUserStatus === "taken" && <span className="text-[10px] font-extrabold text-[var(--pink-deep)]">✗ ซ้ำ</span>}
+                        {obUserStatus === "invalid" && <span className="text-[10px] font-bold text-amber-700">อย่างน้อย 3 ตัว</span>}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-extrabold text-[var(--ink)]">Display Name (ชื่อที่แสดงในแอป) <span className="text-[var(--pink-deep)]">*</span></label>
+                      <input
+                        value={obDisplayName}
+                        onChange={(e) => setObDisplayName(e.target.value)}
+                        placeholder="ชื่อที่อยากให้เพื่อนเห็นในหน้าแอปและแชท"
+                        className="w-full rounded-xl bg-[var(--bg)] px-3.5 py-2.5 text-xs font-bold outline-none border border-[var(--line)] focus:border-[var(--pink-deep)]"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-extrabold text-[var(--ink)]">Bio (คำแนะนำตัว · ไม่บังคับ)</label>
+                      <textarea
+                        rows={2}
+                        value={obBio}
+                        onChange={(e) => setObBio(e.target.value)}
+                        placeholder="เช่น สายออมทริปญี่ปุ่น ชอบคาเฟ่ 🍰"
+                        className="w-full rounded-xl bg-[var(--bg)] px-3.5 py-2 text-xs font-semibold outline-none border border-[var(--line)] focus:border-[var(--pink-deep)] resize-none"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    disabled={obSaving}
+                    onClick={handleFinishOnboarding}
+                    className="w-full rounded-full bg-[var(--sage-deep)] py-3.5 text-sm font-extrabold text-white shadow-md active:scale-[0.99] disabled:opacity-50"
+                  >
+                    {obSaving ? "กำลังบันทึกโปรไฟล์..." : "เสร็จสิ้น · เข้าสู่หน้าหลัก"}
+                  </button>
+                </div>
+              )}
+            </div>
+            {toast && <div className="toast-in fixed bottom-8 left-1/2 z-50 rounded-full bg-[var(--ink)] px-5 py-2.5 text-xs font-bold text-white shadow-lg">{toast}</div>}
+          </div>
+        );
+      };
+
+      // === PAGE: FRIENDS (5 TABS: เพิ่มเพื่อน | แชท | เป้าหมายร่วม | กลุ่มเพื่อน | การแจ้งเตือน) ===
+      const renderSocial = () => {
+        const displayNameNow = socialProfile.displayName || socialProfile.name || "ฉันเอง";
+        const shareInviteUrl = `${window.location.href.split("?")[0]}?addfriend=${encodeURIComponent(socialProfile.code)}`;
+        const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(shareInviteUrl)}`;
+
+        const handleSearchFriends = async (qVal) => {
+          setAddFriendCode(qVal);
+          const q = qVal.trim();
+          if (q.length < 1) { setFriendSearchResults([]); return; }
+          setFriendSearching(true);
+          try {
+            const resp = await fetch(`/api/social?action=searchUsers&q=${encodeURIComponent(q)}&code=${encodeURIComponent(socialProfile.code)}`, { cache: "no-store" });
+            if (resp.ok) {
+              const d = await resp.json();
+              if (Array.isArray(d.users)) setFriendSearchResults(d.users);
+            }
+          } catch {}
+          setFriendSearching(false);
+        };
+
+        const startQrCamera = async () => {
+          if (!navigator.mediaDevices?.getUserMedia) {
+            showToast("อุปกรณ์นี้ไม่รองรับเปิดกล้องในเบราว์เซอร์ · วางลิงก์/รหัส QR ด้านล่างแทนได้เลย");
+            return;
+          }
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+            qrStreamRef.current = stream;
+            setQrCameraActive(true);
+            setTimeout(() => {
+              if (qrVideoRef.current) {
+                qrVideoRef.current.srcObject = stream;
+                qrVideoRef.current.play?.();
+              }
+            }, 80);
+            if ("BarcodeDetector" in window) {
+              const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+              const scanLoop = async () => {
+                if (!qrStreamRef.current || !qrVideoRef.current) return;
+                try {
+                  const codes = await detector.detect(qrVideoRef.current);
+                  if (codes && codes.length > 0 && codes[0].rawValue) {
+                    const val = codes[0].rawValue;
+                    setQrScanOpen(false);
+                    await handleAddFriendByQuery(val);
+                    return;
+                  }
+                } catch {}
+                if (qrStreamRef.current) requestAnimationFrame(scanLoop);
+              };
+              setTimeout(scanLoop, 450);
             } else {
-              showToast(res?.error || "เพิ่มเพื่อนไม่สำเร็จ");
+              showToast("กล้องพร้อมแล้ว · ถ้า iOS ไม่สแกนอัตโนมัติ ให้วางลิงก์หรือรหัสเพื่อนด้านล่างได้เลย");
             }
           } catch {
-            showToast("เชื่อมต่อระบบเพื่อนไม่ได้ (ต้องอัปโหลด api/social.js ขึ้น Vercel)");
+            showToast("เปิดกล้องไม่ได้ · กรุณาวางลิงก์หรือรหัสเพื่อนด้านล่าง");
           }
         };
 
@@ -4691,7 +5456,7 @@
             const res = await socialApiPost({
               action: "createRoom",
               code: socialProfile.code,
-              name: `${socialProfile.name} & ${fr.name}`,
+              name: `${displayNameNow} & ${fr.displayName || fr.name}`,
               memberCodes: [fr.code],
               direct: true
             });
@@ -4701,37 +5466,35 @@
               setActiveRoomId(res.room.id);
               loadRoomMessages(res.room.id);
             } else {
-              showToast(res?.error || "เปิดห้องแชตไม่สำเร็จ");
+              showToast(res?.error || "เปิดห้องแชทไม่สำเร็จ");
             }
           } catch {
-            showToast("เปิดห้องแชตไม่สำเร็จ");
+            showToast("เปิดห้องแชทไม่สำเร็จ");
           }
         };
 
         const handleCreateGroupRoom = async () => {
-          if (!newRoomName.trim()) { showToast("ตั้งชื่อห้องแชตก่อนนะ"); return; }
-          if (newRoomMembers.length === 0) { showToast("เลือกเพื่อนเข้าห้องอย่างน้อย 1 คน"); return; }
+          if (!newRoomName.trim()) { showToast("ตั้งชื่อกลุ่มก่อนนะ"); return; }
           try {
             const res = await socialApiPost({
               action: "createRoom",
               code: socialProfile.code,
               name: newRoomName.trim(),
               memberCodes: newRoomMembers,
-              direct: false
+              direct: false,
+              inviteOnly: true
             });
             if (res?.ok && res.room) {
               setCreateRoomOpen(false);
               setNewRoomName("");
               setNewRoomMembers([]);
               await syncSocialData(true);
-              setActiveRoomId(res.room.id);
-              loadRoomMessages(res.room.id);
-              showToast("สร้างห้องแชตแล้ว!");
+              showToast(newRoomMembers.length > 0 ? "สร้างกลุ่มและส่งคำเชิญให้เพื่อนแล้ว!" : "สร้างกลุ่มเพื่อนแล้ว!");
             } else {
-              showToast(res?.error || "สร้างห้องไม่สำเร็จ");
+              showToast(res?.error || "สร้างกลุ่มไม่สำเร็จ");
             }
           } catch {
-            showToast("สร้างห้องไม่สำเร็จ");
+            showToast("สร้างกลุ่มไม่สำเร็จ");
           }
         };
 
@@ -4744,8 +5507,8 @@
               action: "sendMessage",
               roomId: activeRoomId,
               senderCode: socialProfile.code,
-              senderName: socialProfile.name,
-              senderAvatar: socialProfile.avatar,
+              senderName: displayNameNow,
+              senderAvatar: socialProfile.avatar || "🎀",
               text: chatInput.trim(),
               img: chatImgDraft,
               time: nowTime,
@@ -4776,6 +5539,7 @@
               code: socialProfile.code,
               title: newGoalTitle.trim(),
               targetAmount: target,
+              deadline: newGoalDeadline,
               memberCodes: newGoalMembers,
               roomId: newGoalRoomId,
               time: nowTime,
@@ -4785,10 +5549,11 @@
               setCreateGoalOpen(false);
               setNewGoalTitle("");
               setNewGoalTarget("");
+              setNewGoalDeadline("");
               setNewGoalMembers([]);
               setNewGoalRoomId("");
               await syncSocialData(true);
-              showToast("สร้างเป้าหมายออมร่วมกันแล้ว!");
+              showToast("สร้างเป้าหมายร่วมและส่งคำเชิญแล้ว!");
             } else {
               showToast(res?.error || "สร้างเป้าหมายไม่สำเร็จ");
             }
@@ -4807,7 +5572,7 @@
               action: "contributeGoal",
               goalId: depositGoalModal.id,
               userCode: socialProfile.code,
-              userName: socialProfile.name,
+              userName: displayNameNow,
               amount: amt,
               note: depositNote.trim(),
               time: nowTime,
@@ -4829,7 +5594,7 @@
               setDepositAmt("");
               setDepositNote("");
               await syncSocialData(true);
-              showToast(`ออมเพิ่ม ${fmt(amt)} สำเร็จ!`);
+              showToast(`เพิ่มยอดออม ${fmt(amt)} สำเร็จ!`);
             } else {
               showToast(res?.error || "บันทึกยอดออมไม่สำเร็จ");
             }
@@ -4838,23 +5603,92 @@
           }
         };
 
-        // Active Chat Room full view
+        const daysLeftLabel = (dl) => {
+          if (!dl) return null;
+          const diff = Math.ceil((new Date(dl + "T23:59:59").getTime() - Date.now()) / 86400000);
+          if (diff < 0) return `เลยกำหนด ${Math.abs(diff)} วัน`;
+          if (diff === 0) return "ครบกำหนดวันนี้!";
+          return `เหลือเวลา ${diff} วัน (${dl})`;
+        };
+
+        const notifMeta = (type) => {
+          if (type === "message") return { badge: "ข้อความใหม่", cls: "bg-[var(--lav)] text-[#6B4E9E]" };
+          if (type === "friend") return { badge: "เพื่อนใหม่", cls: "bg-[var(--soft)] text-[var(--pink-deep)]" };
+          if (type === "group_invite") return { badge: "เชิญเข้ากลุ่ม", cls: "bg-[var(--blue)] text-[#3C6799]" };
+          if (type === "goal_invite") return { badge: "เชิญเป้าหมาย", cls: "bg-[var(--sage)] text-[#2F5E3F]" };
+          if (type === "goal_deposit") return { badge: "ออมเงินเพิ่ม", cls: "bg-[var(--sage)] text-[#2F5E3F]" };
+          if (type === "goal_near") return { badge: "เป้าหมายใกล้สำเร็จ", cls: "bg-[var(--cream)] text-amber-900" };
+          return { badge: "แจ้งเตือน", cls: "bg-[var(--bg)] text-[var(--ink-soft)]" };
+        };
+
         const activeRoom = socialRooms.find((r) => r.id === activeRoomId);
         if (socialTab === "chats" && activeRoom) {
+          const roomGoals = socialGoals.filter((g) => g.roomId === activeRoom.id);
+          const findProfileChar = (senderCode) => {
+            if (senderCode === socialProfile.code) return socialProfile.character;
+            const mp = (activeRoom.memberProfiles || []).find((m) => m.code === senderCode);
+            return mp?.character || null;
+          };
+
           return (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2 rounded-[1.5rem] bg-white p-3.5 shadow-sm border border-[var(--line)]">
                 <button onClick={() => setActiveRoomId(null)} className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--bg)]"><Icons.ArrowLeft size={16} /></button>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-extrabold">{activeRoom.name}</p>
+                  <div className="flex items-center gap-1.5">
+                    <p className="truncate text-sm font-extrabold">{activeRoom.name}</p>
+                    <span className="rounded-full bg-[var(--bg)] px-2 py-0.5 text-[9px] font-bold text-[var(--ink-soft)]">{activeRoom.direct ? "แชทส่วนตัว" : "กลุ่ม"}</span>
+                  </div>
                   <p className="truncate text-[10px] font-semibold text-[var(--ink-soft)]">
-                    สมาชิก {activeRoom.members?.length || 0} คน · {(activeRoom.memberProfiles || []).map((m) => `${m.avatar || ""} ${m.name}`).join(", ")}
+                    สมาชิก {activeRoom.members?.length || 0} คน · {(activeRoom.memberProfiles || []).map((m) => m.displayName || m.name).join(", ")}
                   </p>
                 </div>
                 <button onClick={() => loadRoomMessages(activeRoom.id)} className="rounded-full bg-[var(--soft)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--pink-deep)]">รีเฟรช</button>
               </div>
 
-              <div className="rounded-[1.6rem] bg-white/80 border border-[var(--line)] p-3.5 space-y-2.5 min-h-[340px] max-h-[55vh] overflow-y-auto">
+              <div className="rounded-[1.4rem] bg-[var(--sage)]/45 border border-[var(--sage-deep)]/25 p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-extrabold text-[#2F5E3F]">เป้าหมายร่วมกันในแชทนี้ ({roomGoals.length})</p>
+                  <button
+                    onClick={() => {
+                      const otherMembers = (activeRoom.members || []).filter((mc) => mc !== socialProfile.code);
+                      setNewGoalRoomId(activeRoom.id);
+                      setNewGoalMembers(otherMembers);
+                      setCreateGoalOpen(true);
+                      setSocialTab("goals");
+                      setActiveRoomId(null);
+                    }}
+                    className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-extrabold text-[#2F5E3F] shadow-sm"
+                  >
+                    + ตั้งเป้าออมร่วมกัน
+                  </button>
+                </div>
+                {roomGoals.map((rg) => {
+                  const saved = (rg.contributions || []).reduce((s, c) => s + toNum(c.amount), 0);
+                  const pct = rg.targetAmount > 0 ? Math.min(100, Math.round((saved / rg.targetAmount) * 100)) : 0;
+                  return (
+                    <div key={rg.id} className="rounded-xl bg-white p-2.5 shadow-sm flex items-center justify-between gap-2">
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-center justify-between text-[11px] font-extrabold">
+                          <span className="truncate">{rg.title}</span>
+                          <span className="text-[#2F5E3F] shrink-0">{pct}%</span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-[var(--bg)] overflow-hidden">
+                          <div className="h-full rounded-full bg-[var(--sage-deep)]" style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => { setDepositGoalModal(rg); setDepositAmt(""); setDepositNote(""); }}
+                        className="rounded-full bg-[var(--sage-deep)] px-2.5 py-1 text-[10px] font-extrabold text-white shrink-0"
+                      >
+                        + ออม
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="rounded-[1.6rem] bg-white/85 border border-[var(--line)] p-3.5 space-y-2.5 min-h-[320px] max-h-[52vh] overflow-y-auto">
                 {roomMessages.length === 0 ? (
                   <p className="py-12 text-center text-xs font-bold text-[var(--ink-soft)]">เริ่มส่งข้อความทักทายเพื่อนในห้องนี้เลย!</p>
                 ) : (
@@ -4868,13 +5702,16 @@
                     }
                     const isMe = m.senderCode === socialProfile.code;
                     return (
-                      <div key={m.id} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
-                        {!isMe && <span className="mb-0.5 ml-1 text-[10px] font-bold text-[var(--ink-soft)]">{m.senderAvatar || "🐱"} {m.senderName}</span>}
-                        <div className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-xs shadow-sm space-y-1.5 ${isMe ? "bg-[var(--pink-deep)] text-white rounded-br-sm" : "bg-white text-[var(--ink)] border border-[var(--line)] rounded-bl-sm"}`}>
-                          {m.img && <img src={m.img} alt="chat" className="max-h-48 rounded-xl object-contain" />}
-                          {m.text && <p className="whitespace-pre-wrap break-words font-medium leading-relaxed">{m.text}</p>}
+                      <div key={m.id} className={`flex items-end gap-2 ${isMe ? "justify-end" : "justify-start"}`}>
+                        {!isMe && <CharacterAvatar ch={findProfileChar(m.senderCode)} size={32} />}
+                        <div className={`flex flex-col ${isMe ? "items-end" : "items-start"} max-w-[78%]`}>
+                          {!isMe && <span className="mb-0.5 ml-1 text-[10px] font-bold text-[var(--ink-soft)]">{m.senderName}</span>}
+                          <div className={`rounded-2xl px-3.5 py-2 text-xs shadow-sm space-y-1.5 ${isMe ? "bg-[var(--pink-deep)] text-white rounded-br-sm" : "bg-white text-[var(--ink)] border border-[var(--line)] rounded-bl-sm"}`}>
+                            {m.img && <img src={m.img} alt="chat" className="max-h-48 rounded-xl object-contain" />}
+                            {m.text && <p className="whitespace-pre-wrap break-words font-medium leading-relaxed">{m.text}</p>}
+                          </div>
+                          <span className="mt-0.5 px-1 text-[9px] text-[var(--ink-soft)]">{m.time || ""}</span>
                         </div>
-                        <span className="mt-0.5 px-1 text-[9px] text-[var(--ink-soft)]">{m.time || ""}</span>
                       </div>
                     );
                   })
@@ -4917,169 +5754,162 @@
           );
         }
 
-        const shareInviteUrl = `${window.location.href.split("?")[0]}?addfriend=${encodeURIComponent(socialProfile.code)}`;
+        const groupsOnly = socialRooms.filter((r) => !r.direct);
+        const unreadNotifCount = socialNotifications.filter((n) => !n.read).length;
 
         return (
           <div className="space-y-4">
-            {/* My Social Profile Card */}
             <div className="rounded-[1.6rem] bg-white p-4 shadow-sm border border-[var(--line)] space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-3 min-w-0">
-                  <CharacterAvatar ch={socialProfile.character} size={52} />
+                  <CharacterAvatar ch={socialProfile.character} size={58} />
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <p className="truncate text-sm font-extrabold">{socialProfile.name}</p>
-                      <button
-                        onClick={() => {
-                          setSocialNameDraft(socialProfile.name);
-                          setSocialAvatarDraft(socialProfile.avatar || "🐱");
-                          setSocialBioDraft(socialProfile.bio || "");
-                          setSocialCharDraft(socialProfile.character || { base: "cat", skin: "#FFF0E6", hair: "#514A4C", outfit: "#F2A7BB", acc: "ribbon" });
-                          setSocialEditProfile((v) => !v);
-                        }}
-                        className="rounded-full bg-[var(--bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--pink-deep)]"
-                      >
-                        แต่งตัวละคร
-                      </button>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <p className="truncate text-sm font-extrabold">{displayNameNow}</p>
+                      {socialProfile.username && <span className="text-[11px] font-extrabold text-[var(--pink-deep)]">@{socialProfile.username}</span>}
                     </div>
+                    <p className="text-[10px] font-bold text-[var(--ink-soft)]">ตัวละคร: {socialProfile.characterName || displayNameNow} · รหัส: {socialProfile.code}</p>
                     {socialProfile.bio && <p className="truncate text-[10px] font-medium text-[var(--ink-soft)]">{socialProfile.bio}</p>}
-                    <p className="text-[11px] font-bold text-[var(--ink-soft)]">รหัสเพื่อน: <span className="text-[var(--pink-deep)] tracking-wide">{socialProfile.code}</span></p>
                   </div>
                 </div>
-                <button onClick={() => syncSocialData(false)} className="rounded-full bg-[var(--bg)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--ink-soft)]">
-                  {socialLoading ? "..." : "ซิงก์"}
-                </button>
-              </div>
-
-              {socialEditProfile && (
-                <div className="rounded-2xl bg-[var(--bg)] p-3.5 space-y-3 border border-[var(--line)]">
-                  <div className="flex items-center gap-3">
-                    <CharacterAvatar ch={socialCharDraft} size={68} />
-                    <div className="flex-1 space-y-1.5">
-                      <input value={socialNameDraft} onChange={(e) => setSocialNameDraft(e.target.value)} placeholder="ชื่อตัวละคร / ชื่อเล่น" className="w-full rounded-xl bg-white px-3 py-2 text-xs font-bold outline-none" />
-                      <input value={socialBioDraft} onChange={(e) => setSocialBioDraft(e.target.value)} placeholder="สเตตัสสั้นๆ (เช่น สายออมทริป)" className="w-full rounded-xl bg-white px-3 py-1.5 text-[11px] font-semibold outline-none" />
-                    </div>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">หูตัวละคร</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {CHAR_BASES.map((b) => (
-                        <button key={b.id} onClick={() => setSocialCharDraft((d) => ({ ...d, base: b.id }))} className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${socialCharDraft.base === b.id ? "bg-[var(--pink-deep)] text-white" : "bg-white text-[var(--ink)]"}`}>{b.label}</button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">สีผิว</p>
-                    <div className="flex gap-1.5">
-                      {CHAR_SKIN_COLORS.map((col) => (
-                        <button key={col} onClick={() => setSocialCharDraft((d) => ({ ...d, skin: col }))} className={`h-6 w-6 rounded-full border ${socialCharDraft.skin === col ? "ring-2 ring-[var(--pink-deep)] scale-110" : "border-black/10"}`} style={{ background: col }} />
-                      ))}
-                    </div>
-                  </div>
-                  <div className="space-y-1">
-                                      <div className="space-y-1">
-                    <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">ทรงผม & สีหน้า</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {CHAR_HAIRS.map((h) => (
-                        <button key={h.id} onClick={() => setSocialCharDraft((d) => ({ ...d, hairStyle: h.id }))} className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${socialCharDraft.hairStyle === h.id ? "bg-[var(--pink-deep)] text-white" : "bg-white text-[var(--ink)]"}`}>{h.label}</button>
-                      ))}
-                      {CHAR_EXPRESSIONS.map((ex) => (
-                        <button key={ex.id} onClick={() => setSocialCharDraft((d) => ({ ...d, expr: ex.id }))} className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${(socialCharDraft.expr || "happy") === ex.id ? "bg-[#6B4E9E] text-white" : "bg-white text-[var(--ink)]"}`}>{ex.label}</button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">ฉากหลังตัวละคร</p>
-                    <div className="flex gap-1.5">
-                      {CHAR_BGS.map((bg) => (
-                        <button key={bg} onClick={() => setSocialCharDraft((d) => ({ ...d, bg }))} className={`h-6 w-6 rounded-full border ${(socialCharDraft.bg || "#FFF7FA") === bg ? "ring-2 ring-[var(--pink-deep)] scale-110" : "border-black/10"}`} style={{ background: bg }} />
-                      ))}
-                    </div>
-                  </div>
-<p className="text-[10px] font-extrabold text-[var(--ink-soft)]">สีผม/หู</p>
-                    <div className="flex gap-1.5">
-                      {CHAR_HAIR_COLORS.map((col) => (
-                        <button key={col} onClick={() => setSocialCharDraft((d) => ({ ...d, hair: col }))} className={`h-6 w-6 rounded-full border ${socialCharDraft.hair === col ? "ring-2 ring-[var(--pink-deep)] scale-110" : "border-black/10"}`} style={{ background: col }} />
-                      ))}
-                    </div>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">ชุด & เครื่องประดับ</p>
-                    <div className="flex flex-wrap gap-1.5 items-center">
-                      {CHAR_OUTFITS.map((o) => (
-                        <button key={o.id} onClick={() => setSocialCharDraft((d) => ({ ...d, outfit: o.color }))} className={`h-6 w-6 rounded-full border ${socialCharDraft.outfit === o.color ? "ring-2 ring-[var(--pink-deep)] scale-110" : "border-black/10"}`} style={{ background: o.color }} title={o.label} />
-                      ))}
-                      {CHAR_ACC.map((a) => (
-                        <button key={a.id} onClick={() => setSocialCharDraft((d) => ({ ...d, acc: a.id }))} className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${socialCharDraft.acc === a.id ? "bg-[var(--sage-deep)] text-white" : "bg-white text-[var(--ink)]"}`}>{a.label}</button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="flex justify-end gap-1.5">
-                    <button onClick={() => setSocialEditProfile(false)} className="rounded-full bg-white px-3 py-1.5 text-[11px] font-bold text-[var(--ink-soft)]">ยกเลิก</button>
-                    <button onClick={handleSaveProfile} className="rounded-full bg-[var(--pink-deep)] px-3.5 py-1.5 text-[11px] font-extrabold text-white">บันทึกตัวละคร</button>
-                  </div>
+                <div className="flex flex-col gap-1 shrink-0">
+                  <button
+                    onClick={() => {
+                      setObCharDraft({ ...DEFAULT_CHARACTER, ...(socialProfile.character || {}) });
+                      setObCharName(socialProfile.characterName || displayNameNow);
+                      setObUsername(socialProfile.username || "");
+                      setObDisplayName(displayNameNow);
+                      setObBio(socialProfile.bio || "");
+                      setOnboardingStep(1);
+                      setOnboardingDone(false);
+                    }}
+                    className="rounded-full bg-[var(--soft)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--pink-deep)]"
+                  >
+                    แต่งตัวละคร
+                  </button>
+                  <button onClick={() => syncSocialData(false)} className="rounded-full bg-[var(--bg)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--ink-soft)]">
+                    {socialLoading ? "..." : "ซิงก์"}
+                  </button>
                 </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => { navigator.clipboard?.writeText(socialProfile.code); showToast("คัดลอกรหัสเพื่อนแล้ว!"); }}
-                  className="rounded-xl bg-[var(--soft)] py-2 text-[11px] font-extrabold text-[var(--pink-deep)] active:scale-95"
-                >
-                  คัดลอกรหัสเพื่อน
-                </button>
-                <button
-                  onClick={() => { navigator.clipboard?.writeText(shareInviteUrl); showToast("คัดลอกลิงก์ชวนเพื่อนแล้ว ส่งให้เพื่อนได้เลย!"); }}
-                  className="rounded-xl bg-[var(--sage)] py-2 text-[11px] font-extrabold text-[#2F5E3F] active:scale-95"
-                >
-                  แชร์ลิงก์แอดเพื่อน
-                </button>
               </div>
 
-              {socialStorage === "redis" ? (
-                <p className="text-[10px] font-bold text-[#2F5E3F]">✓ ออนไลน์ผ่าน Vercel Cloud พร้อมแชตและออมร่วมกันข้ามเครื่อง</p>
-              ) : socialStorage === "memory" ? (
-                <p className="text-[10px] font-bold text-amber-800">โหมดชั่วคราว · เชื่อม Upstash Redis ฟรีใน Vercel Storage เพื่อให้แชตและยอดออมอยู่ถาวร</p>
-              ) : null}
+              <div className="flex items-center justify-between text-[10px] font-bold text-[var(--ink-soft)] pt-1 border-t border-[var(--line)]">
+                <span>พื้นที่เชื่อมต่อและจัดการการเงินร่วมกับเพื่อน</span>
+                {socialStorage === "redis" ? (
+                  <span className="text-[#2F5E3F]">● Cloud Online</span>
+                ) : socialStorage === "memory" ? (
+                  <span className="text-amber-700">● โหมดชั่วคราว</span>
+                ) : null}
+              </div>
             </div>
 
-            {/* 3 Sub-tabs */}
-            <div className="grid grid-cols-3 gap-1.5 rounded-full bg-white p-1.5 shadow-sm border border-[var(--line)]">
+            <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
               {[
-                ["friends", `เพื่อน (${socialFriends.length})`],
-                ["chats", `ห้องแชต (${socialRooms.length})`],
-                ["goals", `ออมร่วมกัน (${socialGoals.length})`]
-              ].map(([k, lbl]) => (
+                ["friends", `เพิ่มเพื่อน`, socialIncomingReqs.length],
+                ["chats", `แชท`, 0],
+                ["goals", `เป้าหมายร่วม`, socialGoalInvites.length],
+                ["groups", `กลุ่มเพื่อน`, socialGroupInvites.length],
+                ["notifications", `การแจ้งเตือน`, unreadNotifCount]
+              ].map(([k, lbl, badge]) => (
                 <button
                   key={k}
                   onClick={() => { setSocialTab(k); setActiveRoomId(null); }}
-                  className={`rounded-full py-2 text-[11px] font-extrabold transition ${socialTab === k ? "bg-[var(--pink-deep)] text-white shadow-sm" : "text-[var(--ink-soft)]"}`}
+                  className={`relative shrink-0 flex items-center gap-1 rounded-full px-3.5 py-2 text-[11px] font-extrabold transition border ${socialTab === k ? "bg-[var(--pink-deep)] text-white border-[var(--pink-deep)] shadow-sm" : "bg-white text-[var(--ink-soft)] border-[var(--line)]"}`}
                 >
-                  {lbl}
+                  <span>{lbl}</span>
+                  {badge > 0 && (
+                    <span className={`flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[9px] font-extrabold ${socialTab === k ? "bg-white text-[var(--pink-deep)]" : "bg-[var(--pink-deep)] text-white"}`}>
+                      {badge}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
 
-            {/* TAB 1: FRIENDS */}
             {socialTab === "friends" && (
               <div className="space-y-3">
+                <div className="rounded-[1.5rem] bg-white p-4 shadow-sm border border-[var(--line)] space-y-2.5">
+                  <p className="text-xs font-extrabold">ค้นหาเพื่อนด้วยชื่อ หรือ @Username</p>
+                  <div className="flex gap-2">
+                    <input
+                      value={addFriendCode}
+                      onChange={(e) => handleSearchFriends(e.target.value)}
+                      placeholder="พิมพ์ชื่อ, @username หรือรหัสเพื่อน"
+                      className="min-w-0 flex-1 rounded-xl bg-[var(--bg)] px-3 py-2 text-xs font-bold outline-none border border-[var(--line)]"
+                    />
+                    <button
+                      onClick={() => handleAddFriendByQuery(addFriendCode)}
+                      className="rounded-xl bg-[var(--pink-deep)] px-3.5 py-2 text-xs font-extrabold text-white active:scale-95 shrink-0"
+                    >
+                      เพิ่มเพื่อน
+                    </button>
+                  </div>
+
+                  {addFriendCode.trim().length > 0 && (
+                    <div className="space-y-1.5 pt-1">
+                      {friendSearching ? (
+                        <p className="text-[10px] font-bold text-[var(--ink-soft)]">กำลังค้นหา...</p>
+                      ) : friendSearchResults.length > 0 ? (
+                        friendSearchResults.map((u) => (
+                          <div key={u.code} className="flex items-center justify-between gap-2 rounded-xl bg-[var(--bg)] p-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <CharacterAvatar ch={u.character} size={36} />
+                              <div className="min-w-0">
+                                <p className="truncate text-xs font-extrabold">{u.displayName}</p>
+                                <p className="text-[10px] font-bold text-[var(--ink-soft)]">{u.username ? `@${u.username} · ` : ""}{u.code}</p>
+                              </div>
+                            </div>
+                            {u.isFriend ? (
+                              <span className="rounded-full bg-[var(--sage)] px-2.5 py-1 text-[10px] font-extrabold text-[#2F5E3F]">เป็นเพื่อนแล้ว</span>
+                            ) : (
+                              <button
+                                onClick={() => handleAddFriendByQuery(u.code)}
+                                className="rounded-full bg-[var(--pink-deep)] px-3 py-1 text-[10px] font-extrabold text-white shrink-0"
+                              >
+                                + ส่งคำขอ
+                              </button>
+                            )}
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-[10px] font-semibold text-[var(--ink-soft)]">ไม่พบรายชื่อในคำค้นหา · กดปุ่ม "เพิ่มเพื่อน" เพื่อส่งคำขอด้วยรหัสตรงได้</p>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <button
+                      onClick={() => setQrShowOpen(true)}
+                      className="rounded-xl bg-[var(--soft)] py-2 text-[11px] font-extrabold text-[var(--pink-deep)] active:scale-95"
+                    >
+                      QR Code ของฉัน
+                    </button>
+                    <button
+                      onClick={() => setQrScanOpen(true)}
+                      className="rounded-xl bg-[var(--sage)] py-2 text-[11px] font-extrabold text-[#2F5E3F] active:scale-95"
+                    >
+                      เพิ่มเพื่อนด้วย QR
+                    </button>
+                  </div>
+                </div>
+
                 {socialIncomingReqs.length > 0 && (
                   <div className="rounded-[1.5rem] bg-[var(--cream)] p-3.5 shadow-sm border border-amber-200 space-y-2">
-                    <p className="text-xs font-extrabold text-amber-900">คำขอเป็นเพื่อน ({socialIncomingReqs.length})</p>
+                    <p className="text-xs font-extrabold text-amber-900">คำขอเป็นเพื่อนที่ได้รับ ({socialIncomingReqs.length})</p>
                     {socialIncomingReqs.map((req) => (
                       <div key={req.code} className="flex items-center justify-between gap-2 rounded-2xl bg-white p-2.5 shadow-sm">
                         <div className="flex items-center gap-2 min-w-0">
-                          <CharacterAvatar ch={req.character} size={38} />
+                          <CharacterAvatar ch={req.character} size={40} />
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-extrabold">{req.name}</p>
-                            <p className="text-[10px] text-[var(--ink-soft)]">{req.code}</p>
+                            <p className="truncate text-xs font-extrabold">{req.displayName || req.name}</p>
+                            <p className="text-[10px] text-[var(--ink-soft)]">{req.username ? `@${req.username}` : req.code}</p>
                           </div>
                         </div>
                         <div className="flex gap-1.5 shrink-0">
                           <button
                             onClick={async () => {
                               await socialApiPost({ action: "acceptFriend", code: socialProfile.code, requesterCode: req.code });
-                              showToast(`เป็นเพื่อนกับ ${req.name} แล้ว!`);
+                              showToast(`เป็นเพื่อนกับ ${req.displayName || req.name} แล้ว!`);
                               syncSocialData(true);
                             }}
                             className="rounded-full bg-[var(--sage-deep)] px-3 py-1 text-[10px] font-extrabold text-white"
@@ -5100,39 +5930,56 @@
                     ))}
                   </div>
                 )}
-                <div className="rounded-[1.5rem] bg-white p-3.5 shadow-sm border border-[var(--line)] space-y-2">
-                  <p className="text-xs font-extrabold">เพิ่มเพื่อนด้วยรหัสเพื่อน</p>
-                  <div className="flex gap-2">
-                    <input
-                      value={addFriendCode}
-                      onChange={(e) => setAddFriendCode(e.target.value)}
-                      placeholder="เช่น MMD-4K9A"
-                      className="min-w-0 flex-1 rounded-xl bg-[var(--bg)] px-3 py-2 text-xs font-bold uppercase outline-none"
-                    />
-                    <button onClick={handleAddFriend} className="rounded-xl bg-[var(--pink-deep)] px-4 py-2 text-xs font-extrabold text-white active:scale-95">เพิ่มเพื่อน</button>
-                  </div>
-                </div>
 
-                {socialFriends.length === 0 ? (
-                  <div className="rounded-[1.5rem] bg-white p-6 text-center text-xs font-bold text-[var(--ink-soft)] shadow-sm">
-                    ยังไม่มีเพื่อนในรายการ · กด "แชร์ลิงก์แอดเพื่อน" หรือขอรหัสเพื่อนมาใส่ด้านบนได้เลย
+                {socialOutgoingReqs.length > 0 && (
+                  <div className="rounded-[1.5rem] bg-white p-3.5 shadow-sm border border-[var(--line)] space-y-2">
+                    <p className="text-xs font-extrabold text-[var(--ink-soft)]">คำขอที่ส่งออก · รอเพื่อนตอบรับ ({socialOutgoingReqs.length})</p>
+                    {socialOutgoingReqs.map((req) => (
+                      <div key={req.code} className="flex items-center justify-between gap-2 rounded-xl bg-[var(--bg)] p-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <CharacterAvatar ch={req.character} size={34} />
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-bold">{req.displayName || req.name}</p>
+                            <p className="text-[10px] text-[var(--ink-soft)]">{req.username ? `@${req.username}` : req.code}</p>
+                          </div>
+                        </div>
+                        <button
+                          onClick={async () => {
+                            await socialApiPost({ action: "cancelRequest", code: socialProfile.code, targetCode: req.code });
+                            showToast("ยกเลิกคำขอแล้ว");
+                            syncSocialData(true);
+                          }}
+                          className="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-[var(--ink-soft)] border border-[var(--line)]"
+                        >
+                          ยกเลิก
+                        </button>
+                      </div>
+                    ))}
                   </div>
-                ) : (
-                  <div className="space-y-2">
-                    {socialFriends.map((fr) => (
+                )}
+
+                <div className="space-y-2">
+                  <p className="px-1 text-xs font-extrabold text-[var(--ink)]">รายชื่อเพื่อนทั้งหมด ({socialFriends.length})</p>
+                  {socialFriends.length === 0 ? (
+                    <div className="rounded-[1.5rem] bg-white p-6 text-center text-xs font-bold text-[var(--ink-soft)] shadow-sm border border-[var(--line)]">
+                      ยังไม่มีเพื่อนในรายการ · ค้นหา @username หรือแชร์ QR Code ของคุณได้เลย
+                    </div>
+                  ) : (
+                    socialFriends.map((fr) => (
                       <div key={fr.code} className="flex items-center justify-between gap-2 rounded-[1.4rem] bg-white p-3 shadow-sm border border-[var(--line)]">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <CharacterAvatar ch={fr.character} size={42} />
+                          <CharacterAvatar ch={fr.character} size={46} />
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-extrabold">{fr.name}</p>
-                            <p className="text-[10px] font-bold text-[var(--ink-soft)]">{fr.code}</p>
+                            <p className="truncate text-xs font-extrabold">{fr.displayName || fr.name}</p>
+                            <p className="text-[10px] font-bold text-[var(--pink-deep)]">{fr.username ? `@${fr.username}` : fr.code}</p>
+                            {fr.bio && <p className="truncate text-[10px] text-[var(--ink-soft)]">{fr.bio}</p>}
                           </div>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <button onClick={() => handleOpenDirectChat(fr)} className="rounded-full bg-[var(--soft)] px-3 py-1.5 text-[10px] font-extrabold text-[var(--pink-deep)]">แชตเลย</button>
+                          <button onClick={() => handleOpenDirectChat(fr)} className="rounded-full bg-[var(--soft)] px-3 py-1.5 text-[10px] font-extrabold text-[var(--pink-deep)]">แชท</button>
                           <button
                             onClick={async () => {
-                              if (!confirm(`ลบ ${fr.name} ออกจากเพื่อน?`)) return;
+                              if (!confirm(`ลบ ${fr.displayName || fr.name} ออกจากเพื่อน?`)) return;
                               await socialApiPost({ action: "removeFriend", code: socialProfile.code, friendCode: fr.code });
                               syncSocialData(true);
                               showToast("ลบเพื่อนแล้ว");
@@ -5143,118 +5990,159 @@
                           </button>
                         </div>
                       </div>
-                    ))}
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+
+            {socialTab === "chats" && (
+              <div className="space-y-3">
+                {socialFriends.length > 0 && (
+                  <div className="rounded-[1.5rem] bg-white p-3.5 shadow-sm border border-[var(--line)] space-y-2">
+                    <p className="text-[11px] font-extrabold text-[var(--ink-soft)]">เริ่มแชทส่วนตัวกับเพื่อน</p>
+                    <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
+                      {socialFriends.map((fr) => (
+                        <button key={fr.code} onClick={() => handleOpenDirectChat(fr)} className="flex flex-col items-center gap-1 shrink-0 w-14">
+                          <CharacterAvatar ch={fr.character} size={46} />
+                          <span className="truncate w-full text-center text-[10px] font-bold">{fr.displayName || fr.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <p className="px-1 text-xs font-extrabold">รายชื่อห้องสนทนา ({socialRooms.length})</p>
+                {socialRooms.length === 0 ? (
+                  <div className="rounded-[1.5rem] bg-white p-6 text-center text-xs font-bold text-[var(--ink-soft)] shadow-sm border border-[var(--line)]">
+                    ยังไม่มีห้องสนทนา · แตะตัวละครเพื่อนด้านบนเพื่อแชทส่วนตัว หรือสร้างกลุ่มในแท็บ "กลุ่มเพื่อน"
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {socialRooms.map((r) => {
+                      const other = r.direct ? (r.memberProfiles || []).find((m) => m.code !== socialProfile.code) : null;
+                      const linkedCount = socialGoals.filter((g) => g.roomId === r.id).length;
+                      return (
+                        <button
+                          key={r.id}
+                          onClick={() => { setActiveRoomId(r.id); loadRoomMessages(r.id); }}
+                          className="flex w-full items-center justify-between gap-3 rounded-[1.4rem] bg-white p-3.5 text-left shadow-sm border border-[var(--line)] active:scale-[0.99]"
+                        >
+                          {other ? (
+                            <CharacterAvatar ch={other.character} size={44} />
+                          ) : (
+                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--lav)] text-[#6B4E9E]"><Icons.Users size={19} /></span>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <p className="truncate text-xs font-extrabold">{other ? (other.displayName || other.name) : r.name}</p>
+                              <span className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${r.direct ? "bg-[var(--soft)] text-[var(--pink-deep)]" : "bg-[var(--lav)] text-[#6B4E9E]"}`}>
+                                {r.direct ? "ส่วนตัว" : "กลุ่ม"}
+                              </span>
+                              {linkedCount > 0 && (
+                                <span className="rounded-full bg-[var(--sage)] px-1.5 py-0.5 text-[9px] font-extrabold text-[#2F5E3F]">เป้าออม {linkedCount}</span>
+                              )}
+                            </div>
+                            <p className="truncate text-[11px] text-[var(--ink-soft)] mt-0.5">{r.lastMessage || "แตะเพื่อเข้าห้องสนทนา"}</p>
+                          </div>
+                          <span className="text-[10px] font-bold text-[var(--ink-soft)] shrink-0">{r.lastMsgTime || `${r.members?.length || 0} คน`}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
               </div>
             )}
 
-            {/* TAB 2: CHAT ROOMS */}
-            {socialTab === "chats" && (
+            {socialTab === "goals" && (
               <div className="space-y-3">
+                {socialGoalInvites.length > 0 && (
+                  <div className="rounded-[1.5rem] bg-[var(--sage)]/55 p-3.5 shadow-sm border border-[var(--sage-deep)]/30 space-y-2">
+                    <p className="text-xs font-extrabold text-[#2F5E3F]">คำเชิญเข้าร่วมเป้าหมาย ({socialGoalInvites.length})</p>
+                    {socialGoalInvites.map((gi) => (
+                      <div key={gi.id} className="rounded-2xl bg-white p-3 shadow-sm space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="text-xs font-extrabold">{gi.title}</p>
+                            <p className="text-[10px] text-[var(--ink-soft)]">ชวนโดย {gi.creatorName} · เป้า {fmt(gi.targetAmount)}{gi.deadline ? ` · ครบกำหนด ${gi.deadline}` : ""}</p>
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={async () => {
+                              await socialApiPost({ action: "acceptGoalInvite", code: socialProfile.code, goalId: gi.id });
+                              showToast(`เข้าร่วมเป้าหมาย "${gi.title}" แล้ว!`);
+                              syncSocialData(true);
+                            }}
+                            className="flex-1 rounded-full bg-[var(--sage-deep)] py-1.5 text-[11px] font-extrabold text-white"
+                          >
+                            เข้าร่วมเป้าหมาย
+                          </button>
+                          <button
+                            onClick={async () => {
+                              await socialApiPost({ action: "rejectGoalInvite", code: socialProfile.code, goalId: gi.id });
+                              syncSocialData(true);
+                            }}
+                            className="rounded-full bg-[var(--bg)] px-3.5 py-1.5 text-[11px] font-bold text-[var(--ink-soft)]"
+                          >
+                            ปฏิเสธ
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 <button
-                  onClick={() => setCreateRoomOpen((v) => !v)}
-                  className="w-full rounded-full bg-[var(--pink-deep)] py-2.5 text-xs font-extrabold text-white shadow-sm active:scale-95"
+                  onClick={() => setCreateGoalOpen((v) => !v)}
+                  className="w-full rounded-full bg-[var(--sage-deep)] py-2.5 text-xs font-extrabold text-white shadow-sm active:scale-95"
                 >
-                  + สร้างห้องแชตใหม่
+                  + สร้างเป้าหมายใหม่
                 </button>
 
-                {createRoomOpen && (
+                {createGoalOpen && (
                   <div className="rounded-[1.5rem] bg-white p-4 shadow-sm border border-[var(--line)] space-y-3">
-                    <input value={newRoomName} onChange={(e) => setNewRoomName(e.target.value)} placeholder="ชื่อห้องแชต (เช่น แก๊งเที่ยวญี่ปุ่น)" className="w-full rounded-xl bg-[var(--bg)] px-3 py-2 text-xs font-bold outline-none" />
+                    <input value={newGoalTitle} onChange={(e) => setNewGoalTitle(e.target.value)} placeholder="ตั้งชื่อเป้าหมาย (เช่น ทริปเที่ยวทะเล, ซื้อของขวัญ)" className="w-full rounded-xl bg-[var(--bg)] px-3 py-2 text-xs font-bold outline-none" />
+                    <div className="grid grid-cols-2 gap-2">
+                      <input type="number" value={newGoalTarget} onChange={(e) => setNewGoalTarget(e.target.value)} placeholder="จำนวนเงินเป้าหมาย (฿)" className="w-full rounded-xl bg-[var(--bg)] px-3 py-2 text-xs font-bold outline-none" />
+                      <div>
+                        <input type="date" value={newGoalDeadline} onChange={(e) => setNewGoalDeadline(e.target.value)} title="ระยะเวลาการออม (วันสิ้นสุด)" className="w-full rounded-xl bg-[var(--bg)] px-2.5 py-1.5 text-xs font-bold outline-none" />
+                      </div>
+                    </div>
+                    <p className="text-[10px] font-semibold text-[var(--ink-soft)] -mt-1.5">กำหนดระยะเวลาการออม (เลือกวันที่ต้องการให้ครบเป้าหมาย)</p>
+
                     <div className="space-y-1.5">
-                      <p className="text-[11px] font-extrabold text-[var(--ink-soft)]">เลือกเพื่อนเข้าห้อง:</p>
+                      <p className="text-[11px] font-extrabold text-[var(--ink-soft)]">เชิญเพื่อนเข้าร่วม:</p>
                       {socialFriends.length === 0 ? (
-                        <p className="text-[11px] text-[var(--ink-soft)]">ต้องเพิ่มเพื่อนก่อนถึงจะสร้างห้องแชตได้นะ</p>
+                        <p className="text-[10px] text-[var(--ink-soft)]">ยังไม่มีเพื่อน (สามารถเชิญเพิ่มภายหลังได้)</p>
                       ) : (
                         <div className="flex flex-wrap gap-1.5">
                           {socialFriends.map((fr) => {
-                            const sel = newRoomMembers.includes(fr.code);
+                            const sel = newGoalMembers.includes(fr.code);
                             return (
                               <button
                                 key={fr.code}
-                                onClick={() => setNewRoomMembers((prev) => sel ? prev.filter((x) => x !== fr.code) : [...prev, fr.code])}
-                                className={`rounded-full px-3 py-1.5 text-[11px] font-bold border ${sel ? "bg-[var(--pink-deep)] text-white border-[var(--pink-deep)]" : "bg-[var(--bg)] text-[var(--ink)] border-[var(--line)]"}`}
+                                onClick={() => setNewGoalMembers((prev) => sel ? prev.filter((x) => x !== fr.code) : [...prev, fr.code])}
+                                className={`rounded-full px-3 py-1.5 text-[11px] font-bold border ${sel ? "bg-[var(--sage-deep)] text-white border-[var(--sage-deep)]" : "bg-[var(--bg)] text-[var(--ink)] border-[var(--line)]"}`}
                               >
-                                {fr.avatar || "🐱"} {fr.name}
+                                {fr.displayName || fr.name}
                               </button>
                             );
                           })}
                         </div>
                       )}
                     </div>
-                    <div className="flex justify-end gap-1.5">
-                      <button onClick={() => setCreateRoomOpen(false)} className="rounded-full bg-[var(--bg)] px-3 py-1.5 text-[11px] font-bold text-[var(--ink-soft)]">ยกเลิก</button>
-                      <button onClick={handleCreateGroupRoom} className="rounded-full bg-[var(--pink-deep)] px-4 py-1.5 text-[11px] font-extrabold text-white">สร้างห้อง</button>
-                    </div>
-                  </div>
-                )}
 
-                {socialRooms.length === 0 ? (
-                  <div className="rounded-[1.5rem] bg-white p-6 text-center text-xs font-bold text-[var(--ink-soft)] shadow-sm">
-                    ยังไม่มีห้องแชต · กดสร้างห้องแชตหรือทักเพื่อนจากแท็บ "เพื่อน" ได้เลย
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {socialRooms.map((r) => (
-                      <button
-                        key={r.id}
-                        onClick={() => { setActiveRoomId(r.id); loadRoomMessages(r.id); }}
-                        className="flex w-full items-center justify-between gap-3 rounded-[1.4rem] bg-white p-3.5 text-left shadow-sm border border-[var(--line)] active:scale-[0.99]"
-                      >
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--lav)] text-[#6B4E9E]"><Icons.MessageCircle size={18} /></span>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-extrabold">{r.name}</p>
-                          <p className="truncate text-[11px] text-[var(--ink-soft)]">{r.lastMessage || "แตะเพื่อเข้าห้องแชต"}</p>
-                        </div>
-                        <span className="rounded-full bg-[var(--bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--ink-soft)]">{r.members?.length || 0} คน</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* TAB 3: SHARED SAVINGS GOALS */}
-            {socialTab === "goals" && (
-              <div className="space-y-3">
-                <button
-                  onClick={() => setCreateGoalOpen((v) => !v)}
-                  className="w-full rounded-full bg-[var(--sage-deep)] py-2.5 text-xs font-extrabold text-white shadow-sm active:scale-95"
-                >
-                  + สร้างเป้าหมายเก็บเงินร่วมกัน
-                </button>
-
-                {createGoalOpen && (
-                  <div className="rounded-[1.5rem] bg-white p-4 shadow-sm border border-[var(--line)] space-y-3">
-                    <input value={newGoalTitle} onChange={(e) => setNewGoalTitle(e.target.value)} placeholder="ชื่อเป้าหมาย (เช่น ทริปเที่ยวทะเล, กองกลางห้อง)" className="w-full rounded-xl bg-[var(--bg)] px-3 py-2 text-xs font-bold outline-none" />
-                    <input type="number" value={newGoalTarget} onChange={(e) => setNewGoalTarget(e.target.value)} placeholder="ยอดเงินเป้าหมายรวม (฿)" className="w-full rounded-xl bg-[var(--bg)] px-3 py-2 text-xs font-bold outline-none" />
-                    <div className="space-y-1.5">
-                      <p className="text-[11px] font-extrabold text-[var(--ink-soft)]">ชวนเพื่อนมาร่วมออม:</p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {socialFriends.map((fr) => {
-                          const sel = newGoalMembers.includes(fr.code);
-                          return (
-                            <button
-                              key={fr.code}
-                              onClick={() => setNewGoalMembers((prev) => sel ? prev.filter((x) => x !== fr.code) : [...prev, fr.code])}
-                              className={`rounded-full px-3 py-1.5 text-[11px] font-bold border ${sel ? "bg-[var(--sage-deep)] text-white border-[var(--sage-deep)]" : "bg-[var(--bg)] text-[var(--ink)] border-[var(--line)]"}`}
-                            >
-                              {fr.avatar || "🐱"} {fr.name}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
                     {socialRooms.length > 0 && (
                       <div className="space-y-1">
-                        <label className="text-[11px] font-extrabold text-[var(--ink-soft)] block">แจ้งเตือนเข้าห้องแชตอัตโนมัติ (ถ้ามี):</label>
+                        <label className="text-[11px] font-extrabold text-[var(--ink-soft)] block">ผูกกับห้องแชท / กลุ่มเพื่อน (แสดงในห้องแชทอัตโนมัติ):</label>
                         <select value={newGoalRoomId} onChange={(e) => setNewGoalRoomId(e.target.value)} className="w-full rounded-xl bg-[var(--bg)] px-3 py-2 text-xs font-bold outline-none">
-                          <option value="">ไม่ผูกกับห้องแชต</option>
+                          <option value="">ไม่ผูกกับห้องแชท</option>
                           {socialRooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                         </select>
                       </div>
                     )}
+
                     <div className="flex justify-end gap-1.5">
                       <button onClick={() => setCreateGoalOpen(false)} className="rounded-full bg-[var(--bg)] px-3 py-1.5 text-[11px] font-bold text-[var(--ink-soft)]">ยกเลิก</button>
                       <button onClick={handleCreateGoal} className="rounded-full bg-[var(--sage-deep)] px-4 py-1.5 text-[11px] font-extrabold text-white">สร้างเป้าหมาย</button>
@@ -5263,8 +6151,8 @@
                 )}
 
                 {socialGoals.length === 0 ? (
-                  <div className="rounded-[1.5rem] bg-white p-6 text-center text-xs font-bold text-[var(--ink-soft)] shadow-sm">
-                    ยังไม่มีเป้าหมายเก็บเงินร่วมกัน · กดสร้างเป้าหมายแล้วชวนเพื่อนมาออมด้วยกันเลย!
+                  <div className="rounded-[1.5rem] bg-white p-6 text-center text-xs font-bold text-[var(--ink-soft)] shadow-sm border border-[var(--line)]">
+                    ยังไม่มีเป้าหมายร่วม · กด "+ สร้างเป้าหมายใหม่" แล้วชวนเพื่อนมาออมด้วยกันเลย!
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -5272,65 +6160,100 @@
                       const contribs = Array.isArray(g.contributions) ? g.contributions : [];
                       const saved = contribs.reduce((s, c) => s + toNum(c.amount), 0);
                       const pct = g.targetAmount > 0 ? Math.min(100, Math.round((saved / g.targetAmount) * 100)) : 0;
+                      const dlText = daysLeftLabel(g.deadline);
                       const byMember = {};
-                      contribs.forEach((c) => {
-                        const k = c.userName || c.userCode;
-                        byMember[k] = (byMember[k] || 0) + toNum(c.amount);
+                      (g.memberProfiles || []).forEach((mp) => {
+                        byMember[mp.code] = { name: mp.displayName || mp.name, character: mp.character, amount: 0 };
                       });
+                      contribs.forEach((c) => {
+                        if (!byMember[c.userCode]) byMember[c.userCode] = { name: c.userName || c.userCode, character: null, amount: 0 };
+                        byMember[c.userCode].amount += toNum(c.amount);
+                      });
+                      const histExpanded = expandedGoalHistoryId === g.id;
+
                       return (
-                        <div key={g.id} className="rounded-[1.5rem] bg-white p-4 shadow-sm border border-[var(--line)] space-y-2.5">
+                        <div key={g.id} className="rounded-[1.5rem] bg-white p-4 shadow-sm border border-[var(--line)] space-y-3">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <p className="text-sm font-extrabold text-[var(--ink)]">{g.title}</p>
-                              <p className="text-[10px] font-bold text-[var(--ink-soft)]">
-                                สมาชิก: {(g.memberProfiles || []).map((m) => `${m.avatar || ""} ${m.name}`).join(", ")}
-                              </p>
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <p className="text-sm font-extrabold text-[var(--ink)]">{g.title}</p>
+                                {pct >= 100 ? (
+                                  <span className="rounded-full bg-[var(--sage)] px-2 py-0.5 text-[9px] font-extrabold text-[#2F5E3F]">สำเร็จครบ 100%!</span>
+                                ) : pct >= 80 ? (
+                                  <span className="rounded-full bg-[var(--cream)] px-2 py-0.5 text-[9px] font-extrabold text-amber-900">ใกล้สำเร็จแล้ว!</span>
+                                ) : null}
+                              </div>
+                              {dlText && <p className="text-[10px] font-bold text-[var(--pink-deep)] mt-0.5">⏰ {dlText}</p>}
+                              {Array.isArray(g.pendingProfiles) && g.pendingProfiles.length > 0 && (
+                                <p className="text-[10px] font-semibold text-amber-700">รอตอบรับคำเชิญ: {g.pendingProfiles.map((p) => p.displayName || p.name).join(", ")}</p>
+                              )}
                             </div>
-                            <button
-                              onClick={async () => {
-                                if (!confirm(`ลบเป้าหมาย "${g.title}"?`)) return;
-                                await socialApiPost({ action: "deleteGoal", goalId: g.id, code: socialProfile.code });
-                                syncSocialData(true);
-                                showToast("ลบเป้าหมายแล้ว");
-                              }}
-                              className="rounded-full bg-[var(--bg)] px-2 py-1 text-[10px] font-bold text-[var(--ink-soft)]"
-                            >
-                              ลบ
-                            </button>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                onClick={() => setInviteGoalModal(g)}
+                                className="rounded-full bg-[var(--soft)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--pink-deep)]"
+                              >
+                                + เชิญเพื่อน
+                              </button>
+                              <button
+                                onClick={async () => {
+                                  if (!confirm(`ลบเป้าหมาย "${g.title}"?`)) return;
+                                  await socialApiPost({ action: "deleteGoal", goalId: g.id, code: socialProfile.code });
+                                  syncSocialData(true);
+                                  showToast("ลบเป้าหมายแล้ว");
+                                }}
+                                className="rounded-full bg-[var(--bg)] px-2 py-1 text-[10px] font-bold text-[var(--ink-soft)]"
+                              >
+                                ลบ
+                              </button>
+                            </div>
                           </div>
 
                           <div className="space-y-1">
                             <div className="flex items-baseline justify-between text-xs font-extrabold">
-                              <span className="text-[var(--sage-deep)]">ออมแล้ว {fmt(saved)}</span>
+                              <span className="text-[var(--sage-deep)]">สะสมแล้ว {fmt(saved)}</span>
                               <span className="text-[var(--ink-soft)]">เป้า {fmt(g.targetAmount)} ({pct}%)</span>
                             </div>
-                            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg)]">
+                            <div className="h-3 w-full overflow-hidden rounded-full bg-[var(--bg)]">
                               <div className="h-full rounded-full bg-[var(--sage-deep)] transition-all" style={{ width: `${pct}%` }} />
                             </div>
                           </div>
 
-                          {Object.keys(byMember).length > 0 && (
-                            <div className="flex flex-wrap gap-1.5">
-                              {Object.entries(byMember).map(([name, amt]) => (
-                                <span key={name} className="rounded-full bg-[var(--sage)]/60 px-2.5 py-0.5 text-[10px] font-bold text-[#2F5E3F]">
-                                  {name}: {fmt(amt)}
-                                </span>
+                          <div className="space-y-1.5">
+                            <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">ยอดเงินสะสมของสมาชิก</p>
+                            <div className="grid grid-cols-2 gap-1.5">
+                              {Object.entries(byMember).map(([mc, info]) => (
+                                <div key={mc} className="flex items-center gap-2 rounded-xl bg-[var(--bg)] px-2.5 py-1.5">
+                                  <CharacterAvatar ch={info.character} size={26} />
+                                  <div className="min-w-0 flex-1">
+                                    <p className="truncate text-[10px] font-extrabold">{info.name}</p>
+                                    <p className="text-[10px] font-extrabold text-[#2F5E3F]">{fmt(info.amount)}</p>
+                                  </div>
+                                </div>
                               ))}
                             </div>
-                          )}
+                          </div>
 
                           <button
                             onClick={() => { setDepositGoalModal(g); setDepositAmt(""); setDepositNote(""); }}
-                            className="w-full rounded-xl bg-[var(--soft)] py-2 text-xs font-extrabold text-[var(--pink-deep)] active:scale-95"
+                            className="w-full rounded-xl bg-[var(--soft)] py-2.5 text-xs font-extrabold text-[var(--pink-deep)] active:scale-95"
                           >
-                            + ออมเงินเพิ่มในเป้าหมายนี้
+                            + เพิ่มยอดเงินออม
                           </button>
 
                           {contribs.length > 0 && (
-                            <div className="space-y-1 pt-1 border-t border-[var(--line)]">
-                              {contribs.slice(0, 4).map((c) => (
-                                <div key={c.id} className="flex items-center justify-between text-[10px] font-semibold text-[var(--ink-soft)]">
-                                  <span className="truncate">{c.userName}{c.note ? ` · ${c.note}` : ""}</span>
+                            <div className="space-y-1.5 pt-2 border-t border-[var(--line)]">
+                              <div className="flex items-center justify-between">
+                                <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">ประวัติการออมร่วมกัน ({contribs.length})</p>
+                                {contribs.length > 3 && (
+                                  <button onClick={() => setExpandedGoalHistoryId(histExpanded ? null : g.id)} className="text-[10px] font-extrabold text-[var(--pink-deep)]">
+                                    {histExpanded ? "ย่อ" : "ดูทั้งหมด"}
+                                  </button>
+                                )}
+                              </div>
+                              {(histExpanded ? contribs : contribs.slice(0, 3)).map((c) => (
+                                <div key={c.id} className="flex items-center justify-between text-[11px] font-semibold text-[var(--ink-soft)]">
+                                  <span className="truncate">{c.userName}{c.note ? ` · ${c.note}` : ""}{c.date ? ` (${c.date})` : ""}</span>
                                   <span className="shrink-0 font-extrabold text-[#2F5E3F]">+{fmt(c.amount)}</span>
                                 </div>
                               ))}
@@ -5344,7 +6267,368 @@
               </div>
             )}
 
-            {/* Deposit Modal */}
+            {socialTab === "groups" && (
+              <div className="space-y-3">
+                {socialGroupInvites.length > 0 && (
+                  <div className="rounded-[1.5rem] bg-[var(--blue)]/65 p-3.5 shadow-sm border border-blue-200 space-y-2">
+                    <p className="text-xs font-extrabold text-[#2E5580]">คำเชิญเข้ากลุ่มเพื่อน ({socialGroupInvites.length})</p>
+                    {socialGroupInvites.map((inv) => (
+                      <div key={inv.id} className="rounded-2xl bg-white p-3 shadow-sm space-y-2">
+                        <div>
+                          <p className="text-xs font-extrabold">{inv.name}</p>
+                          <p className="text-[10px] text-[var(--ink-soft)]">เชิญโดย {inv.creatorName} · สมาชิกปัจจุบัน {inv.members?.length || 1} คน</p>
+                        </div>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={async () => {
+                              await socialApiPost({ action: "acceptGroupInvite", code: socialProfile.code, roomId: inv.id });
+                              showToast(`เข้าร่วมกลุ่ม "${inv.name}" แล้ว!`);
+                              syncSocialData(true);
+                            }}
+                            className="flex-1 rounded-full bg-[#4B7BB3] py-1.5 text-[11px] font-extrabold text-white"
+                          >
+                            เข้าร่วมกลุ่ม
+                          </button>
+                          <button
+                            onClick={async () => {
+                              await socialApiPost({ action: "rejectGroupInvite", code: socialProfile.code, roomId: inv.id });
+                              syncSocialData(true);
+                            }}
+                            className="rounded-full bg-[var(--bg)] px-3.5 py-1.5 text-[11px] font-bold text-[var(--ink-soft)]"
+                          >
+                            ปฏิเสธ
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <button
+                  onClick={() => setCreateRoomOpen((v) => !v)}
+                  className="w-full rounded-full bg-[#6B4E9E] py-2.5 text-xs font-extrabold text-white shadow-sm active:scale-95"
+                >
+                  + สร้างกลุ่มเพื่อนใหม่
+                </button>
+
+                {createRoomOpen && (
+                  <div className="rounded-[1.5rem] bg-white p-4 shadow-sm border border-[var(--line)] space-y-3">
+                    <input value={newRoomName} onChange={(e) => setNewRoomName(e.target.value)} placeholder="ตั้งชื่อกลุ่ม (เช่น แก๊งเที่ยวญี่ปุ่น, กองกลางห้อง)" className="w-full rounded-xl bg-[var(--bg)] px-3 py-2 text-xs font-bold outline-none" />
+                    <div className="space-y-1.5">
+                      <p className="text-[11px] font-extrabold text-[var(--ink-soft)]">เลือกเพื่อนเพื่อส่งคำเชิญเข้ากลุ่ม:</p>
+                      {socialFriends.length === 0 ? (
+                        <p className="text-[10px] text-[var(--ink-soft)]">ยังไม่มีเพื่อน (สร้างกลุ่มไว้ก่อนแล้วเชิญทีหลังได้)</p>
+                      ) : (
+                        <div className="flex flex-wrap gap-1.5">
+                          {socialFriends.map((fr) => {
+                            const sel = newRoomMembers.includes(fr.code);
+                            return (
+                              <button
+                                key={fr.code}
+                                onClick={() => setNewRoomMembers((prev) => sel ? prev.filter((x) => x !== fr.code) : [...prev, fr.code])}
+                                className={`rounded-full px-3 py-1.5 text-[11px] font-bold border ${sel ? "bg-[#6B4E9E] text-white border-[#6B4E9E]" : "bg-[var(--bg)] text-[var(--ink)] border-[var(--line)]"}`}
+                              >
+                                {fr.displayName || fr.name}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex justify-end gap-1.5">
+                      <button onClick={() => setCreateRoomOpen(false)} className="rounded-full bg-[var(--bg)] px-3 py-1.5 text-[11px] font-bold text-[var(--ink-soft)]">ยกเลิก</button>
+                      <button onClick={handleCreateGroupRoom} className="rounded-full bg-[#6B4E9E] px-4 py-1.5 text-[11px] font-extrabold text-white">สร้างกลุ่ม</button>
+                    </div>
+                  </div>
+                )}
+
+                {groupsOnly.length === 0 ? (
+                  <div className="rounded-[1.5rem] bg-white p-6 text-center text-xs font-bold text-[var(--ink-soft)] shadow-sm border border-[var(--line)]">
+                    ยังไม่มีกลุ่มเพื่อน · กด "+ สร้างกลุ่มเพื่อนใหม่" เพื่อตั้งกลุ่ม แชท และสร้างเป้าหมายประจำกลุ่มได้เลย
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {groupsOnly.map((grp) => {
+                      const isManaging = managingGroupId === grp.id;
+                      const isActOpen = openActivityGroupId === grp.id;
+                      const grpGoals = socialGoals.filter((g) => g.roomId === grp.id);
+                      const invitableFriends = socialFriends.filter((f) => !(grp.members || []).includes(f.code) && !(grp.pendingInvites || []).includes(f.code));
+                      return (
+                        <div key={grp.id} className="rounded-[1.5rem] bg-white p-4 shadow-sm border border-[var(--line)] space-y-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="text-sm font-extrabold text-[var(--ink)]">{grp.name}</p>
+                              <p className="text-[10px] font-bold text-[var(--ink-soft)]">
+                                สมาชิก {grp.members?.length || 0} คน · เป้าหมายประจำกลุ่ม {grpGoals.length} รายการ
+                              </p>
+                            </div>
+                            <button
+                              onClick={() => setManagingGroupId(isManaging ? null : grp.id)}
+                              className="rounded-full bg-[var(--bg)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--ink)] border border-[var(--line)] shrink-0"
+                            >
+                              {isManaging ? "ปิดจัดการ" : "เพิ่ม/ลบสมาชิก"}
+                            </button>
+                          </div>
+
+                          <div className="flex flex-wrap gap-1.5">
+                            {(grp.memberProfiles || []).map((mp) => (
+                              <span key={mp.code} className="flex items-center gap-1 rounded-full bg-[var(--bg)] pr-2.5 pl-1 py-0.5 text-[10px] font-bold">
+                                <CharacterAvatar ch={mp.character} size={20} />
+                                <span>{mp.displayName || mp.name}</span>
+                              </span>
+                            ))}
+                            {(grp.pendingProfiles || []).map((pp) => (
+                              <span key={pp.code} className="rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                                รอตอบรับ: {pp.displayName || pp.name}
+                              </span>
+                            ))}
+                          </div>
+
+                          {isManaging && (
+                            <div className="rounded-2xl bg-[var(--bg)] p-3 space-y-2.5 border border-[var(--line)]">
+                              <div className="space-y-1.5">
+                                <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">สมาชิกในกลุ่ม (กดลบสมาชิกได้)</p>
+                                {(grp.memberProfiles || []).map((mp) => (
+                                  <div key={mp.code} className="flex items-center justify-between rounded-xl bg-white px-2.5 py-1.5">
+                                    <span className="text-xs font-bold">{mp.displayName || mp.name}</span>
+                                    {mp.code !== socialProfile.code ? (
+                                      <button
+                                        onClick={async () => {
+                                          await socialApiPost({ action: "removeGroupMember", code: socialProfile.code, roomId: grp.id, memberCode: mp.code });
+                                          showToast(`ลบ ${mp.displayName || mp.name} ออกจากกลุ่มแล้ว`);
+                                          syncSocialData(true);
+                                        }}
+                                        className="rounded-full bg-[var(--soft)] px-2.5 py-0.5 text-[10px] font-extrabold text-[var(--pink-deep)]"
+                                      >
+                                        ลบออก
+                                      </button>
+                                    ) : (
+                                      <span className="text-[10px] font-bold text-[var(--ink-soft)]">คุณ</span>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                              <div className="space-y-1.5">
+                                <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">เพิ่มเพื่อนเข้ากลุ่ม</p>
+                                {invitableFriends.length === 0 ? (
+                                  <p className="text-[10px] text-[var(--ink-soft)]">เพื่อนทุกคนอยู่ในกลุ่มหรือถูกเชิญแล้ว</p>
+                                ) : (
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {invitableFriends.map((fr) => (
+                                      <button
+                                        key={fr.code}
+                                        onClick={async () => {
+                                          await socialApiPost({ action: "addGroupMember", code: socialProfile.code, roomId: grp.id, memberCode: fr.code });
+                                          showToast(`ส่งคำเชิญเข้ากลุ่มถึง ${fr.displayName || fr.name} แล้ว`);
+                                          syncSocialData(true);
+                                        }}
+                                        className="rounded-full bg-[#6B4E9E] px-2.5 py-1 text-[10px] font-extrabold text-white"
+                                      >
+                                        + เชิญ {fr.displayName || fr.name}
+                                      </button>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          )}
+
+                          <div className="grid grid-cols-3 gap-1.5">
+                            <button
+                              onClick={() => { setSocialTab("chats"); setActiveRoomId(grp.id); loadRoomMessages(grp.id); }}
+                              className="rounded-xl bg-[var(--lav)] py-2 text-[10px] font-extrabold text-[#6B4E9E] active:scale-95"
+                            >
+                              แชทในกลุ่ม
+                            </button>
+                            <button
+                              onClick={() => {
+                                setNewGoalRoomId(grp.id);
+                                setNewGoalMembers((grp.members || []).filter((m) => m !== socialProfile.code));
+                                setCreateGoalOpen(true);
+                                setSocialTab("goals");
+                              }}
+                              className="rounded-xl bg-[var(--sage)] py-2 text-[10px] font-extrabold text-[#2F5E3F] active:scale-95"
+                            >
+                              + เป้าหมายกลุ่ม
+                            </button>
+                            <button
+                              onClick={() => setOpenActivityGroupId(isActOpen ? null : grp.id)}
+                              className="rounded-xl bg-[var(--cream)] py-2 text-[10px] font-extrabold text-amber-900 active:scale-95"
+                            >
+                              กิจกรรม ({(grp.activities || []).length})
+                            </button>
+                          </div>
+
+                          {isActOpen && (
+                            <div className="rounded-2xl bg-[var(--bg)] p-3 space-y-1.5 border border-[var(--line)]">
+                              <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">กิจกรรมของสมาชิกในกลุ่ม</p>
+                              {(!grp.activities || grp.activities.length === 0) ? (
+                                <p className="text-[10px] text-[var(--ink-soft)]">ยังไม่มีกิจกรรม</p>
+                              ) : (
+                                grp.activities.slice(0, 12).map((act) => (
+                                  <div key={act.id} className="flex items-start justify-between gap-2 text-[10px] font-semibold text-[var(--ink)]">
+                                    <span>• {act.text}</span>
+                                    <span className="shrink-0 text-[var(--ink-soft)]">{act.time}</span>
+                                  </div>
+                                ))
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {socialTab === "notifications" && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between px-1">
+                  <p className="text-xs font-extrabold">การแจ้งเตือนทั้งหมด ({socialNotifications.length})</p>
+                  {unreadNotifCount > 0 && (
+                    <button onClick={handleMarkAllNotifsRead} className="rounded-full bg-[var(--soft)] px-3 py-1 text-[10px] font-extrabold text-[var(--pink-deep)]">
+                      อ่านทั้งหมด
+                    </button>
+                  )}
+                </div>
+
+                {socialNotifications.length === 0 ? (
+                  <div className="rounded-[1.5rem] bg-white p-8 text-center text-xs font-bold text-[var(--ink-soft)] shadow-sm border border-[var(--line)]">
+                    ยังไม่มีการแจ้งเตือนใหม่ (ข้อความใหม่, เพื่อนเพิ่มเข้ามา, คำเชิญกลุ่ม/เป้าหมาย, สมาชิกออมเงินเพิ่ม และเป้าหมายใกล้สำเร็จ จะแสดงที่นี่)
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {socialNotifications.map((ntf) => {
+                      const meta = notifMeta(ntf.type);
+                      return (
+                        <button
+                          key={ntf.id}
+                          onClick={() => handleOpenNotification(ntf)}
+                          className={`flex w-full items-start justify-between gap-2 rounded-[1.4rem] bg-white p-3.5 text-left shadow-sm border transition ${ntf.read ? "border-[var(--line)] opacity-75" : "border-[var(--pink-deep)]/45"}`}
+                        >
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {!ntf.read && <span className="h-2 w-2 rounded-full bg-[var(--pink-deep)] shrink-0" />}
+                              <span className={`rounded-full px-2 py-0.5 text-[9px] font-extrabold ${meta.cls}`}>{meta.badge}</span>
+                              <p className="truncate text-xs font-extrabold">{ntf.title}</p>
+                            </div>
+                            {ntf.body && <p className="text-[11px] text-[var(--ink-soft)]">{ntf.body}</p>}
+                          </div>
+                          <span className="text-[10px] text-[var(--ink-soft)] shrink-0">{ntf.time || ""}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {qrShowOpen && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+                <div className="pop-in w-full max-w-xs rounded-[2rem] bg-white p-5 shadow-xl space-y-3 text-center">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-extrabold text-sm text-[var(--pink-deep)]">QR Code ของฉัน</h2>
+                    <button onClick={() => setQrShowOpen(false)}><Icons.X size={18} /></button>
+                  </div>
+                  <div className="flex flex-col items-center gap-2">
+                    <CharacterAvatar ch={socialProfile.character} size={56} />
+                    <p className="text-sm font-extrabold">{displayNameNow} {socialProfile.username ? <span className="text-[var(--pink-deep)]">@{socialProfile.username}</span> : ""}</p>
+                    <div className="rounded-2xl bg-[var(--bg)] p-3 border border-[var(--line)]">
+                      <img src={qrImgUrl} alt="Friend QR Code" className="h-44 w-44 rounded-xl object-contain" />
+                    </div>
+                    <p className="text-[11px] font-bold text-[var(--ink-soft)]">รหัสเพื่อน: <span className="text-[var(--pink-deep)]">{socialProfile.code}</span></p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button onClick={() => { navigator.clipboard?.writeText(socialProfile.username ? `@${socialProfile.username}` : socialProfile.code); showToast("คัดลอก Username/รหัสแล้ว"); }} className="rounded-full bg-[var(--soft)] py-2 text-[11px] font-extrabold text-[var(--pink-deep)]">คัดลอกชื่อ</button>
+                    <button onClick={() => { navigator.clipboard?.writeText(shareInviteUrl); showToast("คัดลอกลิงก์ QR แล้ว!"); }} className="rounded-full bg-[var(--sage-deep)] py-2 text-[11px] font-extrabold text-white">แชร์ลิงก์ QR</button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {qrScanOpen && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+                <div className="pop-in w-full max-w-sm rounded-[2rem] bg-[var(--bg)] p-5 shadow-xl space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-extrabold text-sm text-[#2F5E3F]">เพิ่มเพื่อนด้วย QR Code</h2>
+                    <button onClick={() => setQrScanOpen(false)}><Icons.X size={18} /></button>
+                  </div>
+                  {qrCameraActive ? (
+                    <div className="overflow-hidden rounded-2xl bg-black aspect-square relative">
+                      <video ref={qrVideoRef} playsInline muted className="h-full w-full object-cover" />
+                      <div className="pointer-events-none absolute inset-8 rounded-2xl border-2 border-white/80" />
+                    </div>
+                  ) : (
+                    <button
+                      onClick={startQrCamera}
+                      className="w-full rounded-2xl bg-white py-4 text-xs font-extrabold text-[#2F5E3F] border border-dashed border-[var(--sage-deep)] shadow-sm"
+                    >
+                      📷 เปิดกล้องสแกน QR Code
+                    </button>
+                  )}
+                  <div className="space-y-1.5">
+                    <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">หรือวางลิงก์ QR / @username / รหัสเพื่อน:</p>
+                    <div className="flex gap-2">
+                      <input
+                        value={qrPasteInput}
+                        onChange={(e) => setQrPasteInput(e.target.value)}
+                        placeholder="วางลิงก์ QR หรือ @username"
+                        className="min-w-0 flex-1 rounded-xl bg-white px-3 py-2 text-xs font-bold outline-none"
+                      />
+                      <button
+                        onClick={async () => {
+                          const ok = await handleAddFriendByQuery(qrPasteInput);
+                          if (ok) setQrScanOpen(false);
+                        }}
+                        className="rounded-xl bg-[var(--sage-deep)] px-3.5 py-2 text-xs font-extrabold text-white"
+                      >
+                        เพิ่ม
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {inviteGoalModal && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+                <div className="pop-in w-full max-w-sm rounded-[2rem] bg-[var(--bg)] p-5 shadow-xl space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-extrabold text-sm">เชิญเพื่อนเข้าเป้าหมาย · {inviteGoalModal.title}</h2>
+                    <button onClick={() => setInviteGoalModal(null)}><Icons.X size={18} /></button>
+                  </div>
+                  <div className="space-y-2 max-h-60 overflow-y-auto">
+                    {socialFriends.filter((f) => !(inviteGoalModal.members || []).includes(f.code) && !(inviteGoalModal.pendingInvites || []).includes(f.code)).length === 0 ? (
+                      <p className="rounded-xl bg-white p-4 text-center text-xs font-bold text-[var(--ink-soft)]">เพื่อนทุกคนเข้าร่วมหรือถูกเชิญในเป้าหมายนี้แล้ว</p>
+                    ) : (
+                      socialFriends
+                        .filter((f) => !(inviteGoalModal.members || []).includes(f.code) && !(inviteGoalModal.pendingInvites || []).includes(f.code))
+                        .map((fr) => (
+                          <div key={fr.code} className="flex items-center justify-between rounded-xl bg-white p-2.5">
+                            <div className="flex items-center gap-2">
+                              <CharacterAvatar ch={fr.character} size={34} />
+                              <span className="text-xs font-extrabold">{fr.displayName || fr.name}</span>
+                            </div>
+                            <button
+                              onClick={async () => {
+                                await socialApiPost({ action: "inviteGoalMember", code: socialProfile.code, goalId: inviteGoalModal.id, memberCode: fr.code });
+                                showToast(`ส่งคำเชิญถึง ${fr.displayName || fr.name} แล้ว!`);
+                                setInviteGoalModal(null);
+                                syncSocialData(true);
+                              }}
+                              className="rounded-full bg-[var(--sage-deep)] px-3 py-1 text-[10px] font-extrabold text-white"
+                            >
+                              เชิญเลย
+                            </button>
+                          </div>
+                        ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
             {depositGoalModal && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
                 <div className="pop-in w-full max-w-sm rounded-[2rem] bg-[var(--bg)] p-5 shadow-xl space-y-3">
@@ -5353,13 +6637,13 @@
                     <button onClick={() => setDepositGoalModal(null)}><Icons.X size={18} /></button>
                   </div>
                   <input type="number" value={depositAmt} onChange={(e) => setDepositAmt(e.target.value)} placeholder="จำนวนเงินที่ออมเพิ่ม (฿)" className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm font-bold outline-none" />
-                  <input value={depositNote} onChange={(e) => setDepositNote(e.target.value)} placeholder="โน้ตสั้นๆ (ถ้ามี เช่น ออมสัปดาห์ที่ 1)" className="w-full rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold outline-none" />
+                  <input value={depositNote} onChange={(e) => setDepositNote(e.target.value)} placeholder="โน้ตสั้นๆ (เช่น ออมสัปดาห์ที่ 1)" className="w-full rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold outline-none" />
                   <label className="flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold cursor-pointer">
                     <input type="checkbox" checked={depositLogPersonal} onChange={(e) => setDepositLogPersonal(e.target.checked)} className="h-4 w-4 accent-[var(--pink-deep)]" />
                     <span>บันทึกลงรายจ่ายในไดอารี่ของฉันอัตโนมัติ</span>
                   </label>
                   <button onClick={handleContributeGoal} className="w-full rounded-full bg-[var(--sage-deep)] py-3 text-sm font-extrabold text-white shadow-md active:scale-95">
-                    ยืนยันออมเพิ่ม
+                    ยืนยันเพิ่มยอดเงินออม
                   </button>
                 </div>
               </div>
@@ -5732,8 +7016,8 @@
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--sage)] text-[#2F5E3F]"><Icons.Users size={18} /></span>
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-extrabold">เพื่อน · ห้องแชต · ออมเงินร่วมกัน</p>
-                    <p className="truncate text-[11px] text-[var(--ink-soft)]">แอดเพื่อนในแอป แชตกลุ่ม และตั้งเป้าเก็บเงินด้วยกัน</p>
+                    <p className="truncate text-xs font-extrabold">Friends</p>
+                    <p className="truncate text-[11px] text-[var(--ink-soft)]">พื้นที่เชื่อมต่อและจัดการการเงินร่วมกับเพื่อน</p>
                   </div>
                 </div>
                 <span className="rounded-full bg-[var(--soft)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--pink-deep)] shrink-0">เปิด</span>
@@ -9674,7 +10958,7 @@
         : page === "debts" ? "เรียกเก็บเงิน"
         : page === "budget" ? "จัดสรรเงินและบัญชี"
         : page === "stats" ? "ภาพรวม"
-        : page === "social" ? "เพื่อน & ออมร่วมกัน"
+        : page === "social" ? "Friends"
         : page === "settings" ? "ตั้งค่าและธีม"
         : "รายการทั้งหมด";
 
@@ -9859,6 +11143,10 @@
         );
       }
 
+      if (!onboardingDone) {
+        return renderOnboarding();
+      }
+
       return (
         <div className="min-h-screen overflow-x-clip bg-[var(--bg)]" style={{ paddingTop: "var(--safe-top)" }}>
           <div className="mx-auto w-full max-w-md px-4 pb-28 pt-4">
@@ -9878,14 +11166,14 @@
                   <div className="flex items-center gap-1.5">
                     <button onClick={() => openCalcFor("", "", null)} title="เครื่องคิดเลข" className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-xs font-extrabold text-[var(--pink-deep)] shadow-sm">±</button>
                     <button
-                      onClick={() => setChatInboxOpen(true)}
-                      title="กล่องข้อความแชต"
+                      onClick={() => { setChatInboxOpen(true); syncSocialData(true); }}
+                      title="กล่องข้อความและการแจ้งเตือน"
                       className="relative flex h-9 items-center justify-center gap-1 rounded-full bg-[var(--lav)] px-2.5 text-[10px] font-extrabold text-[#6B4E9E] shadow-sm"
                     >
-                      <span>แชต</span>
-                      {chatAlerts.filter((a) => !a.read).length > 0 && (
+                      <span>แชท</span>
+                      {socialNotifications.filter((a) => !a.read).length > 0 && (
                         <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--pink-deep)] px-1 text-[9px] font-extrabold text-white">
-                          {chatAlerts.filter((a) => !a.read).length}
+                          {socialNotifications.filter((a) => !a.read).length}
                         </span>
                       )}
                     </button>
@@ -10426,45 +11714,44 @@
               <div className="pop-in w-full max-w-md max-h-[82vh] flex flex-col rounded-[2rem] bg-[var(--bg)] p-5 shadow-xl space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="font-extrabold text-sm text-[#6B4E9E]">กล่องข้อความแชต</h2>
-                    <p className="text-[10px] font-semibold text-[var(--ink-soft)]">แจ้งเตือนข้อความใหม่จากเพื่อนในห้องแชต</p>
+                    <h2 className="font-extrabold text-sm text-[#6B4E9E]">กล่องข้อความ & การแจ้งเตือน</h2>
+                    <p className="text-[10px] font-semibold text-[var(--ink-soft)]">ข้อความใหม่, เพื่อน, กลุ่มเพื่อน และเป้าหมายออมร่วมกัน</p>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    {chatAlerts.length > 0 && (
-                      <button onClick={() => setChatAlerts((p) => p.map((x) => ({ ...x, read: true })))} className="rounded-full bg-white px-2.5 py-1 text-[10px] font-extrabold text-[#6B4E9E] shadow-sm">อ่านทั้งหมด</button>
+                    {socialNotifications.some((x) => !x.read) && (
+                      <button onClick={handleMarkAllNotifsRead} className="rounded-full bg-white px-2.5 py-1 text-[10px] font-extrabold text-[#6B4E9E] shadow-sm">อ่านทั้งหมด</button>
                     )}
                     <button onClick={() => setChatInboxOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm"><Icons.X size={16} /></button>
                   </div>
                 </div>
                 <div className="flex-1 overflow-y-auto space-y-2">
-                  {chatAlerts.length === 0 ? (
-                    <div className="rounded-2xl bg-white p-8 text-center text-xs font-bold text-[var(--ink-soft)]">ยังไม่มีการแจ้งเตือนข้อความใหม่</div>
+                  {socialNotifications.length === 0 ? (
+                    <div className="rounded-2xl bg-white p-8 text-center text-xs font-bold text-[var(--ink-soft)]">ยังไม่มีการแจ้งเตือนใหม่</div>
                   ) : (
-                    chatAlerts.map((al) => (
+                    socialNotifications.map((ntf) => (
                       <button
-                        key={al.id}
-                        onClick={() => {
-                          setChatAlerts((p) => p.map((x) => x.id === al.id ? { ...x, read: true } : x));
-                          setChatInboxOpen(false);
-                          setSocialTab("chats");
-                          setActiveRoomId(al.roomId);
-                          loadRoomMessages(al.roomId);
-                          navigateTo("social");
-                        }}
-                        className={`flex w-full items-start justify-between gap-2 rounded-2xl bg-white p-3 text-left shadow-sm border ${al.read ? "border-[var(--line)] opacity-75" : "border-[#6B4E9E]/40"}`}
+                        key={ntf.id}
+                        onClick={() => handleOpenNotification(ntf)}
+                        className={`flex w-full items-start justify-between gap-2 rounded-2xl bg-white p-3 text-left shadow-sm border ${ntf.read ? "border-[var(--line)] opacity-75" : "border-[#6B4E9E]/45"}`}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
-                            {!al.read && <span className="h-2 w-2 rounded-full bg-[var(--pink-deep)] shrink-0" />}
-                            <p className="truncate text-xs font-extrabold">{al.senderName} · <span className="text-[#6B4E9E]">{al.roomName}</span></p>
+                            {!ntf.read && <span className="h-2 w-2 rounded-full bg-[var(--pink-deep)] shrink-0" />}
+                            <p className="truncate text-xs font-extrabold">{ntf.title}</p>
                           </div>
-                          <p className="truncate text-[11px] text-[var(--ink-soft)] mt-0.5">{al.text}</p>
+                          {ntf.body && <p className="truncate text-[11px] text-[var(--ink-soft)] mt-0.5">{ntf.body}</p>}
                         </div>
-                        <span className="text-[10px] text-[var(--ink-soft)] shrink-0">{al.time}</span>
+                        <span className="text-[10px] text-[var(--ink-soft)] shrink-0">{ntf.time || ""}</span>
                       </button>
                     ))
                   )}
                 </div>
+                <button
+                  onClick={() => { setChatInboxOpen(false); setSocialTab("notifications"); navigateTo("social"); }}
+                  className="w-full rounded-full bg-[var(--lav)] py-2.5 text-xs font-extrabold text-[#6B4E9E]"
+                >
+                  เปิดหน้า Friends ทั้งหมด
+                </button>
               </div>
             </div>
           )}
