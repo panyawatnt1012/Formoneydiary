@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#FFFCFA" />
-  <title>MY MONEY DIARY · v30</title>
+  <title>MY MONEY DIARY · v31</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='32' fill='%23F3DDE5'/%3E%3Ccircle cx='60' cy='60' r='42' fill='%23FFFCFA'/%3E%3Ccircle cx='60' cy='60' r='14' fill='%23F7D08A'/%3E%3Ccircle cx='60' cy='38' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='81' cy='53' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='73' cy='77' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='47' cy='77' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='39' cy='53' r='12' fill='%23F2A7BB'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='44' fill='%23F3DDE5'/%3E%3Ccircle cx='90' cy='90' r='64' fill='%23FFFCFA'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23F7D08A'/%3E%3Ccircle cx='90' cy='56' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='122' cy='79' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='110' cy='116' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='70' cy='116' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='58' cy='79' r='18' fill='%23F2A7BB'/%3E%3C/svg%3E" />
@@ -3134,10 +3134,31 @@
       const [newGoalDeadline, setNewGoalDeadline] = useState("");
       const [newGoalMembers, setNewGoalMembers] = useState([]);
       const [newGoalRoomId, setNewGoalRoomId] = useState("");
+      const [newGoalMode, setNewGoalMode] = useState("flexible");
+      const [newGoalBank, setNewGoalBank] = useState("");
+      const [newGoalAccount, setNewGoalAccount] = useState("");
+      const [newGoalQr, setNewGoalQr] = useState("");
+      const [editGoalAcctModal, setEditGoalAcctModal] = useState(null);
+      const [editGoalBank, setEditGoalBank] = useState("");
+      const [editGoalAccount, setEditGoalAccount] = useState("");
+      const [editGoalQr, setEditGoalQr] = useState("");
+      const [editGoalMode, setEditGoalMode] = useState("flexible");
       const [depositGoalModal, setDepositGoalModal] = useState(null);
       const [depositAmt, setDepositAmt] = useState("");
       const [depositNote, setDepositNote] = useState("");
+      const [depositDate, setDepositDate] = useState(() => todayStr());
+      const [depositAcct, setDepositAcct] = useState("");
+      const [depositCat, setDepositCat] = useState("");
+      const [depositSlipImg, setDepositSlipImg] = useState("");
       const [depositLogPersonal, setDepositLogPersonal] = useState(true);
+      const [chatBillOpen, setChatBillOpen] = useState(false);
+      const [chatBillTitle, setChatBillTitle] = useState("");
+      const [chatBillTotal, setChatBillTotal] = useState("");
+      const [chatBillSplit, setChatBillSplit] = useState(true);
+      const [chatBillIncludeMe, setChatBillIncludeMe] = useState(true);
+      const [chatBillDue, setChatBillDue] = useState(() => todayStr());
+      const [chatBillNote, setChatBillNote] = useState("");
+      const [pushSubActive, setPushSubActive] = useState(false);
       const [expandedGoalHistoryId, setExpandedGoalHistoryId] = useState(null);
       const [inviteGoalModal, setInviteGoalModal] = useState(null);
 
@@ -3296,6 +3317,53 @@
         }
       };
 
+      const b64uToUint8 = (base64String) => {
+        const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+        const base64 = (base64String + padding).split("-").join("+").split("_").join("/");
+        const rawData = window.atob(base64);
+        const outputArray = new Uint8Array(rawData.length);
+        for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+        return outputArray;
+      };
+
+      const syncWebPushSubscription = async (codeOverride) => {
+        const myCode = String(codeOverride || socialProfile?.code || "").trim().toUpperCase();
+        if (!myCode || !("serviceWorker" in navigator)) return false;
+        try {
+          if ("caches" in window) {
+            const c = await caches.open("mmd-push-meta-v1");
+            await c.put("/_mmd_user_code", new Response(myCode, { headers: { "Content-Type": "text/plain" } }));
+          }
+        } catch {}
+        if (typeof Notification === "undefined" || Notification.permission !== "granted") return false;
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          if (!reg || !reg.pushManager) return false;
+          const kResp = await fetch("/api/social?action=vapidPublicKey", { cache: "no-store" });
+          if (!kResp.ok) return false;
+          const kData = await kResp.json();
+          if (!kData?.publicKey) return false;
+          let sub = await reg.pushManager.getSubscription();
+          if (!sub) {
+            sub = await reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: b64uToUint8(kData.publicKey)
+            });
+          }
+          if (sub) {
+            const saved = await socialApiPost({ action: "savePushSub", code: myCode, subscription: sub.toJSON() });
+            if (saved?.ok) { setPushSubActive(true); return true; }
+          }
+        } catch {}
+        return false;
+      };
+
+      useEffect(() => {
+        if (socialProfile?.code && typeof Notification !== "undefined" && Notification.permission === "granted") {
+          syncWebPushSubscription(socialProfile.code);
+        }
+      }, [socialProfile?.code]);
+
       const requestMobileNotifPermission = async () => {
         unlockAudioCtx();
         if ("serviceWorker" in navigator) {
@@ -3310,9 +3378,18 @@
           const perm = await Notification.requestPermission();
           setNotifPermission(perm);
           if (perm === "granted") {
+            const subscribed = await syncWebPushSubscription(socialProfile?.code);
             playNotifSound(notifSoundRef.current);
-            showMobileNotification("เปิดแจ้งเตือน MY MONEY DIARY แล้ว!", "เวลามีเพื่อนส่งข้อความหรืออัปเดตไดอารี่จะเด้งแจ้งเตือนทันที", { refType: "notifications" });
-            showScreenBanner({ title: "เปิดแจ้งเตือนหน้าจอมือถือสำเร็จ!", body: "พร้อมรับแจ้งเตือนและเสียงเวลามีข้อความใหม่", refType: "notifications" });
+            showMobileNotification(
+              "เปิดแจ้งเตือน MY MONEY DIARY แล้ว!",
+              subscribed ? "พร้อมเด้งแจ้งเตือนพื้นหลังพร้อมเสียงแม้ปิดแอปอยู่" : "เวลามีเพื่อนส่งข้อความจะเด้งแจ้งเตือนทันที",
+              { refType: "notifications" }
+            );
+            showScreenBanner({
+              title: subscribed ? "เปิดแจ้งเตือนพื้นหลังสำเร็จ!" : "เปิดแจ้งเตือนหน้าจอมือถือสำเร็จ!",
+              body: subscribed ? "แม้พับ/ออกจากแอปก็ยังรับแจ้งเตือนพร้อมเสียงได้" : "พร้อมรับแจ้งเตือนและเสียงเวลามีข้อความใหม่",
+              refType: "notifications"
+            });
           } else if (perm === "denied") {
             showToast("แจ้งเตือนถูกปิดอยู่ กรุณาเปิดสิทธิ์แจ้งเตือนในการตั้งค่าเบราว์เซอร์/มือถือ");
           }
@@ -3878,6 +3955,17 @@
           });
           return { ...d, friends };
         }));
+        if (String(rec.billId || "").includes("__")) {
+          const [loanId, instId] = String(rec.billId).split("__");
+          setCreditorLoans((prev) => prev.map((ln) => {
+            if (ln.id !== loanId) return ln;
+            return {
+              ...ln,
+              installments: (ln.installments || []).map((it) => it.id === instId ? { ...it, paidAmt: round2(toNum(it.paidAmt) + toNum(rec.amount)), paidDate: todayStr() } : it),
+              extras: (ln.extras || []).map((ex) => ex.id === instId ? { ...ex, paidAmt: round2(toNum(ex.paidAmt) + toNum(rec.amount)), paidDate: todayStr() } : ex)
+            };
+          }));
+        }
         // Credit account automatically if not already credited
         const autoTxId = `auto-slip-${rec.billId}-${rec.friendId || rec.friendName}`;
         if (toNum(rec.amount) > 0) {
@@ -7041,6 +7129,10 @@
               title: newGoalTitle.trim(),
               targetAmount: target,
               deadline: newGoalDeadline,
+              savingMode: newGoalMode || "flexible",
+              receiverBank: newGoalBank.trim(),
+              receiverAccount: newGoalAccount.trim(),
+              receiverQr: newGoalQr,
               memberCodes: newGoalMembers,
               roomId: newGoalRoomId,
               time: nowTime,
@@ -7051,10 +7143,14 @@
               setNewGoalTitle("");
               setNewGoalTarget("");
               setNewGoalDeadline("");
+              setNewGoalMode("flexible");
+              setNewGoalBank("");
+              setNewGoalAccount("");
+              setNewGoalQr("");
               setNewGoalMembers([]);
               setNewGoalRoomId("");
               await syncSocialData(true);
-              showToast("Shared savings goal created!");
+              showToast("สร้างเป้าหมายออมเงินร่วมกันเรียบร้อย!");
             } else {
               showToast(res?.error || "Could not create goal");
             }
@@ -7070,6 +7166,9 @@
           const nowTime = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
           const targetGoalId = depositGoalModal.id;
           try {
+            const chosenCat = depositCat || settings.expCats.find((c) => c.name.includes("ออม") || c.name.includes("เก็บ"))?.name || settings.expCats[0]?.name || "ออมเงิน";
+            const chosenAcct = depositAcct || settings.accounts.find((a) => !a.isCredit)?.name || settings.accounts[0]?.name || "เงินสด";
+            const chosenDate = depositDate || todayStr();
             const res = await socialApiPost({
               action: "contributeGoal",
               goalId: targetGoalId,
@@ -7077,8 +7176,9 @@
               userName: displayNameNow,
               amount: amt,
               note: depositNote.trim(),
+              slipImg: depositSlipImg,
               time: nowTime,
-              date: todayStr()
+              date: chosenDate
             });
             if (res?.ok) {
               if (depositLogPersonal) {
@@ -7086,18 +7186,20 @@
                   id: uid(),
                   type: "expense",
                   amount: amt,
-                  category: settings.expCats.find((c) => c.name.includes("ออม") || c.name.includes("เก็บ"))?.name || settings.expCats[0]?.name || "ออมเงิน",
-                  account: settings.accounts.find((a) => !a.isCredit)?.name || settings.accounts[0]?.name || "เงินสด",
-                  date: todayStr(),
-                  note: `Shared Goal: ${depositGoalModal.title}${depositNote.trim() ? ` (${depositNote.trim()})` : ""}`
+                  category: chosenCat,
+                  account: chosenAcct,
+                  date: chosenDate,
+                  note: `ออมร่วมกัน: ${depositGoalModal.title}${depositNote.trim() ? ` (${depositNote.trim()})` : ""}`
                 }, ...prev]);
               }
+              const isPending = depositGoalModal.createdBy !== socialProfile.code;
               setDepositGoalModal(null);
               setDepositAmt("");
               setDepositNote("");
+              setDepositSlipImg("");
               setPiggyAnimGoalId(targetGoalId);
               setTimeout(() => setPiggyAnimGoalId(null), 1600);
-              showToast(`Saved ${fmt(amt)} to "${depositGoalModal.title}"!`);
+              showToast(isPending ? `ส่งรายการออม ${fmt(amt)} ให้ผู้ดูแลตรวจสอบแล้ว!` : `บันทึกเงินออม ${fmt(amt)} ใน "${depositGoalModal.title}" แล้ว!`);
               await syncSocialData(true);
             } else {
               showToast(res?.error || "Failed to record savings");
@@ -7323,12 +7425,26 @@
                 </div>
               </div>
 
-              {socialGoals.length > 0 && (
-                <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+              <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+                <button
+                  onClick={() => {
+                    setChatBillTitle("");
+                    setChatBillTotal("");
+                    setChatBillSplit(!activeRoom.direct);
+                    setChatBillIncludeMe(true);
+                    setChatBillDue(todayStr());
+                    setChatBillNote("");
+                    setChatBillOpen(true);
+                  }}
+                  className="shrink-0 flex items-center gap-1 rounded-full bg-[var(--pink-deep)] px-3 py-1.5 text-[10px] font-extrabold text-white shadow-sm active:scale-95"
+                >
+                  💸 เรียกเก็บเงิน
+                </button>
+                {socialGoals.length > 0 && (
                   <button
                     onClick={() => {
                       const g = roomGoals[0] || socialGoals[0];
-                      const sv = (g.contributions || []).reduce((s, c) => s + toNum(c.amount), 0);
+                      const sv = (g.contributions || []).filter((c) => !c.status || c.status === "approved").reduce((s, c) => s + toNum(c.amount), 0);
                       const pc = g.targetAmount > 0 ? Math.min(100, Math.round((sv / g.targetAmount) * 100)) : 0;
                       handleSendChat({
                         msgType: "goal_share",
@@ -7338,10 +7454,10 @@
                     }}
                     className="shrink-0 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[10px] font-extrabold text-[#2F5E3F] border border-[var(--line)] shadow-sm"
                   >
-                    <GameIcon name="piggy" size={14} /> Share Goal Progress
+                    <GameIcon name="piggy" size={14} /> แชร์เป้าหมายออม
                   </button>
-                </div>
-              )}
+                )}
+              </div>
 
               <div className="rounded-[1.4rem] bg-[var(--sage)]/45 border border-[var(--sage-deep)]/25 p-3 space-y-2">
                 <div className="flex items-center justify-between">
@@ -7431,6 +7547,57 @@
                                 >
                                   เปิดไดอารี่ร่วม →
                                 </button>
+                              </div>
+                            )}
+                            {m.msgType === "bill_request" && m.meta && (
+                              <div className={`rounded-xl p-2.5 space-y-1.5 ${isMe ? "bg-white/20 text-white" : "bg-[#FFF5F8] text-[var(--ink)] border border-[var(--pink-deep)]/25"}`}>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[11px] font-extrabold">💸 เรียกเก็บเงิน</span>
+                                  <span className="text-xs font-extrabold">{fmt(toNum(m.meta.perPerson || m.meta.total))}</span>
+                                </div>
+                                <p className="text-[11px] font-bold">{m.meta.title || "รายการเรียกเก็บเงิน"}</p>
+                                {m.meta.dueDate && <p className="text-[10px] opacity-85">ครบกำหนด: {m.meta.dueDate}</p>}
+                                {(m.meta.accountNo || m.meta.bank) && (
+                                  <div className={`flex items-center justify-between gap-1.5 rounded-lg px-2 py-1 text-[10px] font-bold ${isMe ? "bg-white/20" : "bg-white"}`}>
+                                    <span className="truncate">{m.meta.bank ? `${m.meta.bank} ` : ""}{m.meta.accountNo || ""}</span>
+                                    {m.meta.accountNo && (
+                                      <button
+                                        onClick={() => { navigator.clipboard?.writeText(m.meta.accountNo); showToast("คัดลอกเลขบัญชีแล้ว!"); }}
+                                        className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-extrabold ${isMe ? "bg-white text-[var(--pink-deep)]" : "bg-[var(--soft)] text-[var(--pink-deep)]"}`}
+                                      >
+                                        คัดลอก
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                                <div className="flex flex-wrap gap-1 pt-0.5">
+                                  {m.meta.shareUrl && (
+                                    <a
+                                      href={m.meta.shareUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-extrabold ${isMe ? "bg-white text-[var(--pink-deep)]" : "bg-[var(--pink-deep)] text-white"}`}
+                                    >
+                                      📎 เปิดลิงก์แนบสลิป
+                                    </a>
+                                  )}
+                                  <label className={`inline-flex cursor-pointer items-center rounded-full px-2.5 py-1 text-[10px] font-extrabold ${isMe ? "bg-white/30 text-white" : "bg-[var(--sage)] text-[#2F5E3F]"}`}>
+                                    📷 ส่งสลิปในแชท
+                                    <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+                                      const f = e.target.files?.[0];
+                                      if (f) {
+                                        compressImageUpload(f, 520, (img) => {
+                                          handleSendChat({
+                                            roomId: activeRoom.id,
+                                            text: `แนบสลิปโอนแล้วครับ/ค่ะ · ${m.meta.title || "เรียกเก็บเงิน"} (${fmt(toNum(m.meta.perPerson || m.meta.total))})`,
+                                            img
+                                          });
+                                        });
+                                      }
+                                      e.target.value = "";
+                                    }} />
+                                  </label>
+                                </div>
                               </div>
                             )}
                           </div>
@@ -7875,6 +8042,42 @@
                       <input type="number" value={newGoalTarget} onChange={(e) => setNewGoalTarget(e.target.value)} placeholder="Target Amount" className="w-full rounded-xl bg-[var(--bg)] px-3 py-2 text-xs font-bold outline-none" />
                       <input type="date" value={newGoalDeadline} onChange={(e) => setNewGoalDeadline(e.target.value)} className="w-full rounded-xl bg-[var(--bg)] px-2.5 py-1.5 text-xs font-bold outline-none" />
                     </div>
+                    <div className="space-y-1.5">
+                      <p className="text-[10px] font-bold text-[var(--ink-soft)]">รูปแบบการออม:</p>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {[["flexible", "ตามสะดวก"], ["equal", "แบ่งเท่ากัน"], ["custom", "กำหนดเอง"]].map(([mk, ml]) => (
+                          <button
+                            key={mk}
+                            type="button"
+                            onClick={() => setNewGoalMode(mk)}
+                            className={`rounded-xl py-1.5 text-[10px] font-extrabold border ${newGoalMode === mk ? "bg-[var(--sage-deep)] text-white border-[var(--sage-deep)]" : "bg-[var(--bg)] text-[var(--ink)] border-[var(--line)]"}`}
+                          >
+                            {ml}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="rounded-2xl bg-[var(--soft)]/55 p-3 space-y-2 border border-[var(--line)]">
+                      <p className="text-[10px] font-extrabold text-[var(--pink-deep)]">🏦 บัญชี / พร้อมเพย์สำหรับออมร่วมกัน</p>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <input value={newGoalBank} onChange={(e) => setNewGoalBank(e.target.value)} placeholder="ธนาคาร / พร้อมเพย์" className="rounded-xl bg-white px-2.5 py-2 text-[11px] font-bold outline-none" />
+                        <input value={newGoalAccount} onChange={(e) => setNewGoalAccount(e.target.value)} placeholder="เลขบัญชี / เบอร์" className="rounded-xl bg-white px-2.5 py-2 text-[11px] font-bold outline-none" />
+                      </div>
+                      <label className="flex cursor-pointer items-center justify-center gap-1 rounded-xl bg-white py-1.5 text-[10px] font-extrabold text-[var(--pink-deep)] border border-dashed border-[var(--pink-deep)]/40">
+                        <span>{newGoalQr ? "เปลี่ยนรูป QR Code" : "📷 แนบรูป QR Code รับเงิน (ไม่บังคับ)"}</span>
+                        <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) compressImageUpload(f, 480, (img) => setNewGoalQr(img));
+                          e.target.value = "";
+                        }} />
+                      </label>
+                      {newGoalQr && (
+                        <div className="flex items-center justify-between gap-2 rounded-xl bg-white p-1.5">
+                          <img src={newGoalQr} alt="qr" className="h-12 w-12 rounded-lg object-contain border border-[var(--line)]" />
+                          <button type="button" onClick={() => setNewGoalQr("")} className="rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-extrabold text-rose-500">ลบรูป QR</button>
+                        </div>
+                      )}
+                    </div>
                     <p className="text-[10px] font-bold text-[var(--ink-soft)]">Invite friends:</p>
                     <div className="flex flex-wrap gap-1.5">
                       {socialFriends.length === 0 ? (
@@ -7912,7 +8115,9 @@
                 ) : (
                   socialGoals.map((g) => {
                     const contribs = Array.isArray(g.contributions) ? g.contributions : [];
-                    const savedTotal = contribs.reduce((s, c) => s + toNum(c.amount), 0);
+                    const approvedContribs = contribs.filter((c) => !c.status || c.status === "approved");
+                    const savedTotal = approvedContribs.reduce((s, c) => s + toNum(c.amount), 0);
+                    const pendingCount = contribs.filter((c) => c.status === "pending").length;
                     const pct = g.targetAmount > 0 ? Math.min(100, Math.round((savedTotal / g.targetAmount) * 100)) : 0;
                     const byMember = {};
                     (g.memberProfiles || []).forEach((mp) => {
@@ -7936,7 +8141,19 @@
                             </p>
                             {dlText && <p className="text-[10px] font-bold text-amber-800 mt-0.5">{dlText}</p>}
                           </div>
-                          <div className="flex gap-1 shrink-0">
+                          <div className="flex flex-wrap justify-end gap-1 shrink-0">
+                            <button
+                              onClick={() => {
+                                setEditGoalAcctModal(g);
+                                setEditGoalBank(g.receiverBank || "");
+                                setEditGoalAccount(g.receiverAccount || "");
+                                setEditGoalQr(g.receiverQr || "");
+                                setEditGoalMode(g.savingMode || "flexible");
+                              }}
+                              className="rounded-full bg-[var(--soft)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--pink-deep)]"
+                            >
+                              🏦 บัญชี/QR
+                            </button>
                             <button
                               onClick={() => setInviteGoalModal(g)}
                               className="rounded-full bg-[var(--sage)] px-2.5 py-1 text-[10px] font-extrabold text-[#2F5E3F]"
@@ -8006,12 +8223,45 @@
                           </p>
                         )}
 
+                        {(g.receiverBank || g.receiverAccount || g.receiverQr) && (
+                          <div className="rounded-2xl bg-[var(--bg)] p-2.5 border border-[var(--line)] flex items-center justify-between gap-2">
+                            <div className="min-w-0 flex-1 space-y-0.5">
+                              <p className="text-[10px] font-extrabold text-[var(--pink-deep)]">🏦 บัญชีออมร่วมกัน</p>
+                              <p className="truncate text-[11px] font-extrabold text-[var(--ink)]">{g.receiverBank || "บัญชีรับโอน"}{g.receiverAccount ? ` · ${g.receiverAccount}` : ""}</p>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {g.receiverQr && (
+                                <button onClick={() => setSdZoomImg(g.receiverQr)} className="h-9 w-9 overflow-hidden rounded-lg border border-white bg-white shadow-sm" title="ดู QR Code">
+                                  <img src={g.receiverQr} alt="qr" className="h-full w-full object-contain" />
+                                </button>
+                              )}
+                              {g.receiverAccount && (
+                                <button onClick={() => { navigator.clipboard?.writeText(g.receiverAccount); showToast("คัดลอกเลขบัญชีแล้ว!"); }} className="rounded-full bg-white px-2.5 py-1 text-[10px] font-extrabold text-[var(--pink-deep)] border border-[var(--line)]">
+                                  คัดลอก
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                        {pendingCount > 0 && (
+                          <p className="rounded-xl bg-amber-50 px-3 py-1.5 text-[10px] font-extrabold text-amber-800 border border-amber-200/70">
+                            ⏳ มีรายการรอตรวจสอบ {pendingCount} รายการ
+                          </p>
+                        )}
                         <div className="grid grid-cols-2 gap-2">
                           <button
-                            onClick={() => { setDepositGoalModal(g); setDepositAmt(""); setDepositNote(""); }}
+                            onClick={() => {
+                              setDepositGoalModal(g);
+                              setDepositAmt("");
+                              setDepositNote("");
+                              setDepositDate(todayStr());
+                              setDepositSlipImg("");
+                              setDepositCat(settings.expCats.find((c) => c.name.includes("ออม") || c.name.includes("เก็บ"))?.name || settings.expCats[0]?.name || "ออมเงิน");
+                              setDepositAcct(settings.accounts.find((a) => !a.isCredit)?.name || settings.accounts[0]?.name || "เงินสด");
+                            }}
                             className="rounded-full bg-[var(--sage-deep)] py-2.5 text-xs font-extrabold text-white shadow-sm active:scale-95"
                           >
-                            + Add Savings
+                            + ออมเงินเพิ่ม
                           </button>
                           <button
                             onClick={() => {
@@ -8045,9 +8295,45 @@
                               )}
                             </div>
                             {(histExpanded ? contribs : contribs.slice(0, 3)).map((c) => (
-                              <div key={c.id} className="flex items-center justify-between text-[10px] font-semibold text-[var(--ink-soft)]">
-                                <span className="truncate">{c.userName}{c.note ? ` · ${c.note}` : ""} ({c.date || ""} {c.time || ""})</span>
-                                <span className="font-extrabold text-[#2F5E3F] shrink-0">+{fmt(c.amount)}</span>
+                              <div key={c.id} className="flex flex-wrap items-center justify-between gap-1.5 rounded-xl bg-[var(--bg)] px-2.5 py-1.5 text-[10px] font-semibold text-[var(--ink-soft)]">
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate text-[var(--ink)] font-bold">
+                                    {c.userName}{c.note ? ` · ${c.note}` : ""}
+                                    {c.status === "pending" && <span className="ml-1 rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] text-amber-800">รอตรวจ</span>}
+                                    {c.status === "rejected" && <span className="ml-1 rounded-full bg-rose-100 px-1.5 py-0.5 text-[9px] text-rose-600">ปฏิเสธ</span>}
+                                  </p>
+                                  <p className="text-[9px]">{c.date || ""} {c.time || ""}</p>
+                                </div>
+                                <div className="flex items-center gap-1 shrink-0">
+                                  {c.slipImg && (
+                                    <button onClick={() => setSdZoomImg(c.slipImg)} className="rounded-full bg-white px-2 py-0.5 text-[9px] font-extrabold text-[var(--pink-deep)] border border-[var(--line)]">สลิป</button>
+                                  )}
+                                  {c.status === "pending" && g.createdBy === socialProfile.code && (
+                                    <>
+                                      <button
+                                        onClick={async () => {
+                                          await socialApiPost({ action: "verifyGoalContribution", code: socialProfile.code, goalId: g.id, depId: c.id, decision: "approved" });
+                                          showToast("ยืนยันรายการออมแล้ว!");
+                                          syncSocialData(true);
+                                        }}
+                                        className="rounded-full bg-[var(--sage-deep)] px-2 py-0.5 text-[9px] font-extrabold text-white"
+                                      >
+                                        ✓
+                                      </button>
+                                      <button
+                                        onClick={async () => {
+                                          await socialApiPost({ action: "verifyGoalContribution", code: socialProfile.code, goalId: g.id, depId: c.id, decision: "rejected" });
+                                          showToast("ปฏิเสธรายการออมแล้ว");
+                                          syncSocialData(true);
+                                        }}
+                                        className="rounded-full bg-rose-500 px-2 py-0.5 text-[9px] font-extrabold text-white"
+                                      >
+                                        ✕
+                                      </button>
+                                    </>
+                                  )}
+                                  <span className={`font-extrabold ${c.status === "rejected" ? "line-through opacity-50" : "text-[#2F5E3F]"}`}>+{fmt(c.amount)}</span>
+                                </div>
                               </div>
                             ))}
                           </div>
@@ -8585,6 +8871,9 @@
                         playNotifSound(notifSoundRef.current);
                         showScreenBanner({ title: "ทดสอบแจ้งเตือนแชท 💬", body: "เสียงและแถบแจ้งเตือนหน้าจอพร้อมใช้งานแล้ว!", refType: "notifications" });
                         showMobileNotification("ทดสอบแจ้งเตือน MY MONEY DIARY", "เสียงและแจ้งเตือนหน้าจอมือถือพร้อมทำงานแล้ว!", { refType: "notifications" });
+                        if (socialProfile?.code) {
+                          socialApiPost({ action: "testPush", code: socialProfile.code }).catch(() => {});
+                        }
                       }}
                       className="rounded-full bg-[var(--soft)] py-2 text-[11px] font-extrabold text-[var(--pink-deep)] active:scale-95"
                     >
@@ -8756,19 +9045,217 @@
 
             {depositGoalModal && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-                <div className="pop-in w-full max-w-sm rounded-[2rem] bg-[var(--bg)] p-5 shadow-xl space-y-3">
+                <div className="pop-in w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-[2rem] bg-[var(--bg)] p-5 shadow-xl space-y-3">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-extrabold text-sm">Add Savings · {depositGoalModal.title}</h2>
+                    <h2 className="font-extrabold text-sm text-[#2F5E3F]">🐷 ออมเงินเพิ่ม · {depositGoalModal.title}</h2>
                     <button onClick={() => setDepositGoalModal(null)}><Icons.X size={18} /></button>
                   </div>
-                  <input type="number" value={depositAmt} onChange={(e) => setDepositAmt(e.target.value)} placeholder="Amount to save" className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm font-bold outline-none" />
-                  <input value={depositNote} onChange={(e) => setDepositNote(e.target.value)} placeholder="Short note (optional)" className="w-full rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold outline-none" />
-                  <label className="flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold cursor-pointer">
-                    <input type="checkbox" checked={depositLogPersonal} onChange={(e) => setDepositLogPersonal(e.target.checked)} className="h-4 w-4 accent-[var(--pink-deep)]" />
-                    <span>Auto-log to my private Money Diary expenses</span>
+
+                  {(depositGoalModal.receiverBank || depositGoalModal.receiverAccount || depositGoalModal.receiverQr) && (
+                    <div className="rounded-2xl bg-white p-3 border border-[var(--line)] space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-extrabold text-[var(--pink-deep)]">🏦 โอนเข้าบัญชีออมร่วมกัน</p>
+                          <p className="text-xs font-extrabold text-[var(--ink)]">{depositGoalModal.receiverBank || "บัญชีรับโอน"}</p>
+                          {depositGoalModal.receiverAccount && <p className="text-xs font-bold text-[#2F5E3F]">{depositGoalModal.receiverAccount}</p>}
+                        </div>
+                        {depositGoalModal.receiverAccount && (
+                          <button onClick={() => { navigator.clipboard?.writeText(depositGoalModal.receiverAccount); showToast("คัดลอกเลขบัญชีแล้ว!"); }} className="shrink-0 rounded-full bg-[var(--soft)] px-3 py-1 text-[10px] font-extrabold text-[var(--pink-deep)]">คัดลอก</button>
+                        )}
+                      </div>
+                      {depositGoalModal.receiverQr && (
+                        <img src={depositGoalModal.receiverQr} alt="QR" className="mx-auto max-h-40 rounded-xl border border-[var(--line)] object-contain p-1 bg-white" />
+                      )}
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-2">
+                    <input type="number" value={depositAmt} onChange={(e) => setDepositAmt(e.target.value)} placeholder="จำนวนเงินที่ออม (฿)" className="min-w-0 flex-1 rounded-xl bg-white px-3.5 py-2.5 text-base font-extrabold outline-none border border-[var(--line)]" />
+                    <button type="button" onClick={() => openCalcFor(depositAmt, "ยอดออมเงิน", (v) => setDepositAmt(String(v)))} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--soft)] text-sm font-extrabold text-[var(--pink-deep)]">±</button>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {[100, 300, 500, 1000].map((v) => (
+                      <button key={v} type="button" onClick={() => setDepositAmt(String(v))} className="rounded-full bg-white px-3 py-1 text-[10px] font-extrabold text-[var(--ink)] border border-[var(--line)]">+{v.toLocaleString()}</button>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-bold text-[var(--ink-soft)]">วันที่</p>
+                      <input type="date" value={depositDate} onChange={(e) => setDepositDate(e.target.value)} className="w-full rounded-xl bg-white px-2.5 py-1.5 text-xs font-bold outline-none border border-[var(--line)]" style={{ minHeight: "38px" }} />
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-bold text-[var(--ink-soft)]">หักจากบัญชี</p>
+                      <select value={depositAcct} onChange={(e) => setDepositAcct(e.target.value)} className="w-full rounded-xl bg-white px-2.5 py-2 text-xs font-bold outline-none border border-[var(--line)]">
+                        {settings.accounts.map((a) => <option key={a.name} value={a.name}>{a.name}</option>)}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-bold text-[var(--ink-soft)]">หมวดหมู่</p>
+                    <select value={depositCat} onChange={(e) => setDepositCat(e.target.value)} className="w-full rounded-xl bg-white px-3 py-2 text-xs font-bold outline-none border border-[var(--line)]">
+                      {settings.expCats.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+                    </select>
+                  </div>
+
+                  <input value={depositNote} onChange={(e) => setDepositNote(e.target.value)} placeholder="บันทึกช่วยจำ (ไม่บังคับ)" className="w-full rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold outline-none border border-[var(--line)]" />
+
+                  <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-white py-2 text-xs font-extrabold text-[var(--pink-deep)] border border-dashed border-[var(--pink-deep)]/40">
+                    <span>📷 {depositSlipImg ? "เปลี่ยนรูปสลิปโอนเงิน" : "แนบรูปสลิปการโอนเงิน (ไม่บังคับ)"}</span>
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) compressImageUpload(f, 520, (img) => setDepositSlipImg(img));
+                      e.target.value = "";
+                    }} />
                   </label>
+                  {depositSlipImg && (
+                    <div className="relative">
+                      <img src={depositSlipImg} alt="slip" className="max-h-36 w-full rounded-xl object-contain border border-[var(--line)] bg-white" />
+                      <button type="button" onClick={() => setDepositSlipImg("")} className="absolute right-1.5 top-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white">ลบรูป</button>
+                    </div>
+                  )}
+
+                  <label className="flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold cursor-pointer border border-[var(--line)]">
+                    <input type="checkbox" checked={depositLogPersonal} onChange={(e) => setDepositLogPersonal(e.target.checked)} className="h-4 w-4 accent-[var(--pink-deep)]" />
+                    <span>บันทึกเป็นรายจ่ายในไดอารี่ส่วนตัวอัตโนมัติ</span>
+                  </label>
+
                   <button onClick={handleContributeGoal} className="w-full rounded-full bg-[var(--sage-deep)] py-3 text-sm font-extrabold text-white shadow-md active:scale-95">
-                    Confirm Savings
+                    ยืนยันการออมเงิน
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {editGoalAcctModal && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+                <div className="pop-in w-full max-w-sm rounded-[2rem] bg-[var(--bg)] p-5 shadow-xl space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-extrabold text-sm text-[var(--pink-deep)]">🏦 บัญชีออมร่วม · {editGoalAcctModal.title}</h2>
+                    <button onClick={() => setEditGoalAcctModal(null)}><Icons.X size={18} /></button>
+                  </div>
+                  <input value={editGoalBank} onChange={(e) => setEditGoalBank(e.target.value)} placeholder="ธนาคาร / พร้อมเพย์" className="w-full rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold outline-none border border-[var(--line)]" />
+                  <input value={editGoalAccount} onChange={(e) => setEditGoalAccount(e.target.value)} placeholder="เลขบัญชี / เบอร์พร้อมเพย์" className="w-full rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold outline-none border border-[var(--line)]" />
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {[["flexible", "ตามสะดวก"], ["equal", "แบ่งเท่ากัน"], ["custom", "กำหนดเอง"]].map(([mk, ml]) => (
+                      <button key={mk} type="button" onClick={() => setEditGoalMode(mk)} className={`rounded-xl py-1.5 text-[10px] font-extrabold border ${editGoalMode === mk ? "bg-[var(--sage-deep)] text-white border-[var(--sage-deep)]" : "bg-white text-[var(--ink)] border-[var(--line)]"}`}>{ml}</button>
+                    ))}
+                  </div>
+                  <label className="flex cursor-pointer items-center justify-center gap-1 rounded-xl bg-white py-2 text-[11px] font-extrabold text-[var(--pink-deep)] border border-dashed border-[var(--pink-deep)]/40">
+                    <span>📷 {editGoalQr ? "เปลี่ยนรูป QR Code" : "แนบรูป QR Code รับเงิน"}</span>
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) compressImageUpload(f, 480, (img) => setEditGoalQr(img));
+                      e.target.value = "";
+                    }} />
+                  </label>
+                  {editGoalQr && <img src={editGoalQr} alt="qr" className="mx-auto max-h-40 rounded-xl border border-[var(--line)] object-contain bg-white p-1" />}
+                  <button
+                    onClick={async () => {
+                      const res = await socialApiPost({
+                        action: "updateGoalAccount",
+                        code: socialProfile.code,
+                        goalId: editGoalAcctModal.id,
+                        receiverBank: editGoalBank.trim(),
+                        receiverAccount: editGoalAccount.trim(),
+                        receiverQr: editGoalQr,
+                        savingMode: editGoalMode
+                      });
+                      if (res?.ok) {
+                        setEditGoalAcctModal(null);
+                        showToast("อัปเดตบัญชีออมร่วมกันแล้ว!");
+                        syncSocialData(true);
+                      } else {
+                        showToast(res?.error || "บันทึกไม่สำเร็จ");
+                      }
+                    }}
+                    className="w-full rounded-full bg-[var(--pink-deep)] py-3 text-sm font-extrabold text-white shadow-md active:scale-95"
+                  >
+                    บันทึกข้อมูลบัญชี/QR
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {chatBillOpen && activeRoom && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+                <div className="pop-in w-full max-w-sm rounded-[2rem] bg-[var(--bg)] p-5 shadow-xl space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-extrabold text-sm text-[var(--pink-deep)]">💸 เรียกเก็บเงินในแชท</h2>
+                    <button onClick={() => setChatBillOpen(false)}><Icons.X size={18} /></button>
+                  </div>
+                  <input value={chatBillTitle} onChange={(e) => setChatBillTitle(e.target.value)} placeholder="ชื่อรายการ เช่น ค่าข้าว, ค่าทริป" className="w-full rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold outline-none border border-[var(--line)]" />
+                  <div className="flex items-center gap-2">
+                    <input type="number" value={chatBillTotal} onChange={(e) => setChatBillTotal(e.target.value)} placeholder="ยอดเงินรวม (฿)" className="min-w-0 flex-1 rounded-xl bg-white px-3.5 py-2.5 text-sm font-extrabold outline-none border border-[var(--line)]" />
+                    <button type="button" onClick={() => openCalcFor(chatBillTotal, "ยอดเรียกเก็บเงิน", (v) => setChatBillTotal(String(v)))} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--soft)] text-sm font-extrabold text-[var(--pink-deep)]">±</button>
+                  </div>
+                  {!activeRoom.direct && (
+                    <div className="space-y-1.5 rounded-xl bg-white p-2.5 border border-[var(--line)]">
+                      <label className="flex items-center gap-2 text-xs font-bold">
+                        <input type="checkbox" checked={chatBillSplit} onChange={(e) => setChatBillSplit(e.target.checked)} className="h-4 w-4 accent-[var(--pink-deep)]" />
+                        <span>หารเท่ากันกับสมาชิกในกลุ่ม ({(activeRoom.members || []).length} คน)</span>
+                      </label>
+                      {chatBillSplit && (
+                        <label className="flex items-center gap-2 text-[11px] font-semibold text-[var(--ink-soft)] pl-6">
+                          <input type="checkbox" checked={chatBillIncludeMe} onChange={(e) => setChatBillIncludeMe(e.target.checked)} className="h-3.5 w-3.5 accent-[var(--pink-deep)]" />
+                          <span>รวมตัวฉันด้วยในการหาร</span>
+                        </label>
+                      )}
+                    </div>
+                  )}
+                  <input type="date" value={chatBillDue} onChange={(e) => setChatBillDue(e.target.value)} className="w-full rounded-xl bg-white px-3 py-2 text-xs font-bold outline-none border border-[var(--line)]" style={{ minHeight: "38px" }} />
+                  <input value={chatBillNote} onChange={(e) => setChatBillNote(e.target.value)} placeholder="หมายเหตุ (ไม่บังคับ)" className="w-full rounded-xl bg-white px-3.5 py-2 text-xs font-bold outline-none border border-[var(--line)]" />
+                  <p className="text-[10px] font-semibold text-[var(--ink-soft)]">
+                    จะแนบเลขบัญชีรับโอนจากหน้าเรียกเก็บเงินและสร้างลิงก์แนบสลิปให้อัตโนมัติ
+                  </p>
+                  <button
+                    onClick={async () => {
+                      const tot = round2(parseFloat(chatBillTotal) || 0);
+                      if (!chatBillTitle.trim() || tot <= 0) { showToast("ใส่ชื่อรายการและยอดเงินก่อนนะ"); return; }
+                      const otherMembers = (activeRoom.memberProfiles || []).filter((m) => m.code !== socialProfile.code);
+                      const divisor = !activeRoom.direct && chatBillSplit
+                        ? Math.max(1, chatBillIncludeMe ? (otherMembers.length + 1) : otherMembers.length)
+                        : 1;
+                      const perPerson = round2(tot / divisor);
+                      const billObj = {
+                        id: uid(),
+                        title: chatBillTitle.trim(),
+                        dueDate: chatBillDue || todayStr(),
+                        items: [{ name: chatBillTitle.trim(), amount: tot }],
+                        friends: otherMembers.map((m) => ({
+                          id: m.code,
+                          name: m.displayName || m.name || m.code,
+                          baseShare: perPerson,
+                          deduct: 0,
+                          deductNote: "",
+                          amount: perPerson,
+                          settled: false
+                        }))
+                      };
+                      const { url: shareUrl } = buildBillingShareUrl(billObj);
+                      await handleSendChat({
+                        roomId: activeRoom.id,
+                        msgType: "bill_request",
+                        text: `เรียกเก็บเงิน "${chatBillTitle.trim()}" ยอดคนละ ${fmt(perPerson)}${chatBillNote.trim() ? ` · ${chatBillNote.trim()}` : ""}`,
+                        meta: {
+                          billId: billObj.id,
+                          title: chatBillTitle.trim(),
+                          total: tot,
+                          perPerson,
+                          dueDate: chatBillDue || todayStr(),
+                          bank: billingAccount.bank || "",
+                          accountNo: billingAccount.accountNo || billingAccount.promptPay || "",
+                          shareUrl
+                        }
+                      });
+                      setChatBillOpen(false);
+                      showToast("ส่งใบเรียกเก็บเงินเข้าแชทแล้ว!");
+                    }}
+                    className="w-full rounded-full bg-[var(--pink-deep)] py-3 text-sm font-extrabold text-white shadow-md active:scale-95"
+                  >
+                    ส่งเรียกเก็บเงินเข้าแชท
                   </button>
                 </div>
               </div>
@@ -11652,7 +12139,23 @@
                               เงินต้น {fmt(loan.principal)} · ดอกเบี้ย {fmt(loan.interest)} · รวม {fmt(grandDue)}
                             </p>
                           </div>
-                          <div className="flex items-center gap-1 shrink-0">
+                          <div className="flex flex-wrap items-center justify-end gap-1 shrink-0">
+                            <button
+                              onClick={() => {
+                                const billObj = {
+                                  id: loan.id,
+                                  title: `${loan.title} (${loan.debtorName})`,
+                                  dueDate: (loan.installments.find((x) => toNum(x.dueAmt) > toNum(x.paidAmt))?.dueDate) || todayStr(),
+                                  items: [{ name: `${loan.title} · คงเหลือรวม`, amount: grandRem }],
+                                  friends: [{ id: loan.id, name: loan.debtorName, baseShare: grandRem, deduct: 0, deductNote: "", amount: grandRem, settled: grandRem <= 0 }]
+                                };
+                                const { url, payload } = buildBillingShareUrl(billObj);
+                                setBillShareModal({ url, title: billObj.title, billObj: payload });
+                              }}
+                              className="rounded-full bg-[var(--pink-deep)] px-2.5 py-1 text-[10px] font-extrabold text-white shadow-sm"
+                            >
+                              ส่งลิงก์แนบสลิป
+                            </button>
                             <button onClick={() => exportCreditorLoanCSV(loan)} className="rounded-full bg-[var(--sage)] px-2 py-1 text-[10px] font-extrabold text-[#3E6B4C]">CSV</button>
                             <button onClick={() => setCreditorLoans((p) => p.filter((x) => x.id !== loan.id))} className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--soft)] text-[var(--pink-deep)]"><Icons.Trash size={12} /></button>
                           </div>
@@ -11695,6 +12198,23 @@
                                             <span className={`text-[9px] font-extrabold ${isOver ? "text-[#C93B5B]" : "text-[var(--ink-soft)]"}`}>
                                               {isOver ? "เกินกำหนด!" : toNum(it.paidAmt) > 0 ? "บางส่วน" : "ยังไม่จ่าย"}
                                             </span>
+                                            <button
+                                              onClick={() => {
+                                                const billObj = {
+                                                  id: `${loan.id}__${it.id}`,
+                                                  title: `${loan.title} งวดที่ ${it.no}`,
+                                                  dueDate: it.dueDate || todayStr(),
+                                                  items: [{ name: `${loan.title} งวดที่ ${it.no}`, amount: rem }],
+                                                  friends: [{ id: it.id, name: loan.debtorName, baseShare: rem, deduct: 0, deductNote: "", amount: rem, settled: false }]
+                                                };
+                                                const { url, payload } = buildBillingShareUrl(billObj);
+                                                setBillShareModal({ url, title: `${loan.debtorName} · ${billObj.title}`, billObj: payload });
+                                              }}
+                                              className="rounded-full bg-[var(--soft)] px-1.5 py-0.5 text-[9px] font-extrabold text-[var(--pink-deep)]"
+                                              title="ส่งลิงก์แนบสลิปงวดนี้"
+                                            >
+                                              ลิงก์สลิป
+                                            </button>
                                             <button
                                               onClick={() => {
                                                 setLoanPayTarget({ loanId: loan.id, kind: "inst", itemId: it.id, defaultAmt: rem, label: `${loan.debtorName} · ${loan.title} งวดที่ ${it.no}` });
