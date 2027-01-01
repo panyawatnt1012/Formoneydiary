@@ -17,6 +17,8 @@ const NOTIFS_KEY = "mmd_social_notifs_v1";
 const HOMES_KEY = "mmd_social_homes_v1";
 const CITY_KEY = "mmd_social_city_v1";
 const CLUBHOUSES_KEY = "mmd_social_clubhouses_v1";
+const USERDATA_KEY = "mmd_user_data_v1";
+const SHARED_DIARY_KEY = "mmd_shared_diary_v1";
 const MAX_MSGS = 150;
 const MAX_NOTIFS = 100;
 const MAX_ACTIVITIES = 60;
@@ -80,7 +82,7 @@ function getMem() {
       notifs: {},
       homes: {},
       city: {},
-      clubhouses: {},
+      clubhouses: {}, userData: {}, sharedDiaries: {},
     };
   }
   return globalThis.__mmdSocialStore;
@@ -220,7 +222,8 @@ function sanitizePublicUser(u, fallbackCode) {
 
 async function pushNotif(redis, targetCode, notif, mem) {
   if (!targetCode) return;
-  const existing = (await hgetJson(redis, NOTIFS_KEY, targetCode, mem.notifs)) || [];
+  const store = mem || getMem();
+  const existing = (await hgetJson(redis, NOTIFS_KEY, targetCode, store.notifs)) || [];
   const item = {
     id: makeId("ntf"),
     type: notif.type || "info",
@@ -236,7 +239,7 @@ async function pushNotif(redis, targetCode, notif, mem) {
     read: false,
   };
   const next = [item, ...existing].slice(0, MAX_NOTIFS);
-  await hsetJson(redis, NOTIFS_KEY, targetCode, next, mem.notifs);
+  await hsetJson(redis, NOTIFS_KEY, targetCode, next, store.notifs);
 }
 
 function addRoomActivity(room, text, actorName, actorCode) {
@@ -791,7 +794,7 @@ export default async function handler(req, res) {
           await pushNotif(redis, friendCode, {
             type: "friend",
             title: `${myName} ตอบรับคำขอเป็นเพื่อนแล้ว!`,
-            body: "ตอนนี้คุณเป็นเพื่อนกันแล้ว ชวนกันเดินเล่นหรือเยี่ยมบ้านได้เลย",
+            body: "ชวนเพื่อนคุยหรือสร้างเป้าหมายการออมร่วมกันเลย!",
             refType: "friends",
             refId: code,
             fromCode: code,
@@ -843,7 +846,7 @@ export default async function handler(req, res) {
         await pushNotif(redis, requesterCode, {
           type: "friend",
           title: `${myName} ตอบรับคำขอเป็นเพื่อนแล้ว!`,
-          body: "ชวนเพื่อนคุย เยี่ยมบ้าน หรือสร้างเป้าหมายออมร่วมกันได้เลย",
+          body: "ชวนเพื่อนคุยหรือสร้างเป้าหมายการออมร่วมกันเลย!",
           refType: "friends",
           refId: code,
           fromCode: code,
@@ -1351,6 +1354,143 @@ export default async function handler(req, res) {
         const updated = list.map((n) => (body.all || n.id === notifId ? { ...n, read: true } : n));
         await hsetJson(redis, NOTIFS_KEY, code, updated, mem.notifs);
         return res.status(200).json({ ok: true, storage, notifications: updated });
+      }
+
+      
+      if (action === "loginByUsername") {
+        const q = String(body.username || body.code || "").trim().toLowerCase();
+        if (!q) return res.status(400).json({ ok: false, error: "Missing username or code" });
+        const allUsers = (await hgetAllJson(redis, USERS_KEY, mem.users)) || {};
+        const found = Object.values(allUsers).find(
+          (u) => u && (String(u.code || "").toLowerCase() === q || String(u.username || "").toLowerCase() === q)
+        );
+        if (!found) return res.status(404).json({ ok: false, error: "ไม่พบบัญชีผู้ใช้นี้" });
+        const userData = (await hgetJson(redis, USERDATA_KEY, found.code, mem.userData)) || null;
+        return res.status(200).json({ ok: true, storage, user: found, userData });
+      }
+
+      if (action === "saveUserData") {
+        const code = normCode(body.code);
+        if (!code) return res.status(400).json({ ok: false, error: "Missing code" });
+        const payload = {
+          ...(body.data || {}),
+          updatedAt: Date.now(),
+        };
+        await hsetJson(redis, USERDATA_KEY, code, payload, mem.userData);
+        return res.status(200).json({ ok: true, storage, updatedAt: payload.updatedAt });
+      }
+
+      if (action === "loadUserData") {
+        const code = normCode(body.code);
+        if (!code) return res.status(400).json({ ok: false, error: "Missing code" });
+        const data = (await hgetJson(redis, USERDATA_KEY, code, mem.userData)) || null;
+        return res.status(200).json({ ok: true, storage, data });
+      }
+
+      if (action === "sendBillSplit") {
+        const code = normCode(body.code);
+        const friendCodes = Array.isArray(body.friendCodes) ? body.friendCodes.map(normCode).filter(Boolean) : [];
+        const title = String(body.title || "หารค่าใช้จ่าย").slice(0, 80);
+        const perPerson = Number(body.perPerson || 0);
+        const total = Number(body.total || 0);
+        if (!code || friendCodes.length === 0) return res.status(400).json({ ok: false, error: "Missing code or friends" });
+        const me = await hgetJson(redis, USERS_KEY, code, mem.users);
+        const myName = userDisplay(me, code);
+        for (const fc of friendCodes) {
+          if (fc === code) continue;
+          await pushNotif(redis, fc, {
+            type: "bill_split",
+            title: `${myName} ชวนหารค่า "${title}"`,
+            body: `ยอดหารคนละ ฿${perPerson.toLocaleString()} (รวม ฿${total.toLocaleString()})`,
+            fromCode: code,
+            fromName: myName,
+            billTitle: title,
+            perPerson,
+            total,
+          });
+        }
+        return res.status(200).json({ ok: true, storage, notified: friendCodes.length });
+      }
+
+      if (action === "shareDiaryPage") {
+        const code = normCode(body.code);
+        const friendCodes = Array.isArray(body.friendCodes) ? body.friendCodes.map(normCode).filter(Boolean) : [];
+        const page = body.page || {};
+        if (!code || friendCodes.length === 0) return res.status(400).json({ ok: false, error: "Missing code or friends" });
+        const me = await hgetJson(redis, USERS_KEY, code, mem.users);
+        const myName = userDisplay(me, code);
+        const shareId = String(body.shareId || `sd_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
+        const existing = (await hgetJson(redis, SHARED_DIARY_KEY, shareId, mem.sharedDiaries)) || null;
+        const members = Array.from(new Set([code, ...friendCodes, ...((existing && existing.members) || [])]));
+        const record = {
+          id: shareId,
+          ownerCode: existing ? existing.ownerCode : code,
+          ownerName: existing ? existing.ownerName : myName,
+          title: String(page.title || "หน้าไดอารี่ที่แชร์").slice(0, 100),
+          date: String(page.date || ""),
+          content: String(page.content || ""),
+          members,
+          entries: existing && Array.isArray(existing.entries) ? existing.entries : [
+            { id: `e_${Date.now()}`, authorCode: code, authorName: myName, text: String(page.content || ""), createdAt: Date.now() }
+          ],
+          updatedAt: Date.now(),
+        };
+        await hsetJson(redis, SHARED_DIARY_KEY, shareId, record, mem.sharedDiaries);
+        for (const fc of friendCodes) {
+          if (fc === code) continue;
+          await pushNotif(redis, fc, {
+            type: "diary_share",
+            title: `${myName} แชร์หน้าไดอารี่ "${record.title}"`,
+            body: "แตะเพื่อเปิดอ่านและเขียนร่วมกันได้เลย!",
+            fromCode: code,
+            fromName: myName,
+            shareId,
+          });
+        }
+        return res.status(200).json({ ok: true, storage, sharedDiary: record });
+      }
+
+      if (action === "getSharedDiaries") {
+        const code = normCode(body.code);
+        if (!code) return res.status(400).json({ ok: false, error: "Missing code" });
+        const all = (await hgetAllJson(redis, SHARED_DIARY_KEY, mem.sharedDiaries)) || {};
+        const list = Object.values(all)
+          .filter((d) => d && Array.isArray(d.members) && d.members.includes(code))
+          .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        return res.status(200).json({ ok: true, storage, sharedDiaries: list });
+      }
+
+      if (action === "updateSharedDiary") {
+        const code = normCode(body.code);
+        const shareId = String(body.shareId || "");
+        const text = String(body.text || "").trim();
+        if (!code || !shareId || !text) return res.status(400).json({ ok: false, error: "Missing fields" });
+        const record = await hgetJson(redis, SHARED_DIARY_KEY, shareId, mem.sharedDiaries);
+        if (!record) return res.status(404).json({ ok: false, error: "Shared diary not found" });
+        const me = await hgetJson(redis, USERS_KEY, code, mem.users);
+        const myName = userDisplay(me, code);
+        const entry = {
+          id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          authorCode: code,
+          authorName: myName,
+          text,
+          createdAt: Date.now(),
+        };
+        record.entries = [...(record.entries || []), entry];
+        record.updatedAt = Date.now();
+        await hsetJson(redis, SHARED_DIARY_KEY, shareId, record, mem.sharedDiaries);
+        for (const mc of (record.members || [])) {
+          if (mc === code) continue;
+          await pushNotif(redis, mc, {
+            type: "diary_share",
+            title: `${myName} เขียนเพิ่มในไดอารี่ "${record.title}"`,
+            body: text.slice(0, 60),
+            fromCode: code,
+            fromName: myName,
+            shareId,
+          });
+        }
+        return res.status(200).json({ ok: true, storage, sharedDiary: record });
       }
 
       return res.status(400).json({ ok: false, error: "Unknown action" });
