@@ -7524,7 +7524,7 @@
                 <button
                   onClick={() => {
                     if (socialDrawer) { setSocialDrawer(null); setActiveRoomId(null); }
-                    else if (socialWorldView === "visit" || socialWorldView === "clubhouse") setSocialDrawer(null); setSocialWorldView("home");
+                    else if (socialWorldView === "visit" || socialWorldView === "clubhouse") { setSocialDrawer(null); setSocialWorldView("home"); }
                     else navigateTo("home");
                   }}
                   title="กลับหน้าหลักไดอารี่"
@@ -7957,8 +7957,8 @@
             <div className="z-30 px-3 pt-2 pb-3 bg-gradient-to-t from-black/25 via-black/10 to-transparent" style={{ paddingBottom: "max(0.75rem, var(--safe-bottom))" }}>
               <div className="mx-auto grid max-w-md grid-cols-5 gap-2">
                 {[
-                  { id: "home", icon: "🏡", label: "บ้านฉัน", bg: "#FFB703", active: !socialDrawer && (socialWorldView === "home" || socialWorldView === "visit"), onClick: () => { setSocialDrawer(null); setSocialDrawer(null); setSocialWorldView("home"); } },
-                  { id: "city", icon: "🌍", label: "เมือง", bg: "#4CC9F0", active: !socialDrawer && socialWorldView === "city", onClick: () => { setSocialDrawer(null); setSocialDrawer(null); setSocialWorldView("city"); } },
+                  { id: "home", icon: "🏡", label: "บ้านฉัน", bg: "#FFB703", active: !socialDrawer && (socialWorldView === "home" || socialWorldView === "visit"), onClick: () => { setSocialDrawer(null); setSocialWorldView("home"); } },
+                  { id: "city", icon: "🌍", label: "เมือง", bg: "#4CC9F0", active: !socialDrawer && socialWorldView === "city", onClick: () => { setSocialDrawer(null); setSocialWorldView("city"); } },
                   { id: "friends", icon: "👥", label: "เพื่อน", bg: "#FF7597", badge: socialIncomingReqs.length + socialGroupInvites.length, active: socialDrawer === "friends" || socialDrawer === "groups", onClick: () => { setSocialDrawer("friends"); setSocialTab("friends"); setActiveRoomId(null); } },
                   { id: "chats", icon: "💬", label: "แชท", bg: "#9B72CF", active: socialDrawer === "chats", onClick: () => { setSocialDrawer("chats"); setSocialTab("chats"); } },
                   { id: "goals", icon: "🐷", label: "ออมร่วม", bg: "#52B788", badge: socialGoalInvites.length, active: socialDrawer === "goals", onClick: () => { setSocialDrawer("goals"); setSocialTab("goals"); setActiveRoomId(null); } }
