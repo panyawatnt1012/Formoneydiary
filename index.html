@@ -12449,7 +12449,7 @@
                             <button
                               onClick={() => {
                                 const billObj = {
-                                  id: loan.id,
+                                  id: `${loan.id}__all`,
                                   title: `${loan.title} (${loan.debtorName})`,
                                   dueDate: (loan.installments.find((x) => toNum(x.dueAmt) > toNum(x.paidAmt))?.dueDate) || todayStr(),
                                   items: [{ name: `${loan.title} · คงเหลือรวม`, amount: grandRem }],
