@@ -1699,11 +1699,24 @@
       // === SOCIAL: FRIENDS, CHAT ROOMS & SHARED SAVINGS GOALS ===
       const SOCIAL_AVATARS = ["🐱", "🐶", "🐰", "🐻", "🦊", "🐼", "🐷", "🐥", "🌸", "⭐", "🍓", "🎀"];
       const CHAR_BASES = [
-        { id: "cat", label: "แมว", ear: "cat" },
-        { id: "bunny", label: "กระต่าย", ear: "bunny" },
-        { id: "bear", label: "หมี", ear: "bear" },
-        { id: "fox", label: "จิ้งจอก", ear: "fox" }
+        { id: "cat", label: "แมว" },
+        { id: "bunny", label: "กระต่าย" },
+        { id: "bear", label: "หมี" },
+        { id: "fox", label: "จิ้งจอก" }
       ];
+      const CHAR_HAIRS = [
+        { id: "bob", label: "บ๊อบ" },
+        { id: "long", label: "ยาวสลวย" },
+        { id: "twintail", label: "แกละคู่" },
+        { id: "short", label: "สั้นน่ารัก" }
+      ];
+      const CHAR_EXPRESSIONS = [
+        { id: "happy", label: "ยิ้มหวาน" },
+        { id: "wink", label: "ขยิบตา" },
+        { id: "sparkle", label: "ตาวิ้ง" },
+        { id: "catgrin", label: "ยิ้มแมว" }
+      ];
+      const CHAR_BGS = ["#FFF7FA", "#FFF8E3", "#EAF6FF", "#F2FBF4", "#F4ECFF"];
       const CHAR_SKIN_COLORS = ["#FFF0E6", "#FCE0D0", "#F4C9AD", "#E5B494", "#FFF7DC", "#FCE8F0"];
       const CHAR_HAIR_COLORS = ["#514A4C", "#8C5A3C", "#D98A6C", "#F2A7BB", "#7D9EC0", "#6B8E7B"];
       const CHAR_OUTFITS = [
@@ -1717,34 +1730,52 @@
         { id: "ribbon", label: "โบว์" },
         { id: "crown", label: "มงกุฎ" },
         { id: "flower", label: "ดอกไม้" },
+        { id: "glasses", label: "แว่นกลม" },
         { id: "none", label: "ไม่มี" }
       ];
       const CharacterAvatar = ({ ch, size = 56 }) => {
-        const c = ch || { base: "cat", skin: "#FFF0E6", hair: "#514A4C", outfit: "#F2A7BB", acc: "ribbon" };
+        const c = ch || { base: "cat", hairStyle: "bob", expr: "happy", bg: "#FFF7FA", skin: "#FFF0E6", hair: "#514A4C", outfit: "#F2A7BB", acc: "ribbon" };
         const ear = c.base === "bunny"
-          ? <><ellipse cx="22" cy="18" rx="6" ry="16" fill={c.hair} /><ellipse cx="42" cy="18" rx="6" ry="16" fill={c.hair} /><ellipse cx="22" cy="19" rx="3" ry="11" fill="#F8C8D8" /><ellipse cx="42" cy="19" rx="3" ry="11" fill="#F8C8D8" /></>
+          ? <><ellipse cx="22" cy="17" rx="5.5" ry="15" fill={c.hair} /><ellipse cx="42" cy="17" rx="5.5" ry="15" fill={c.hair} /><ellipse cx="22" cy="18" rx="2.6" ry="10" fill="#F8C8D8" /><ellipse cx="42" cy="18" rx="2.6" ry="10" fill="#F8C8D8" /></>
           : c.base === "bear"
-          ? <><circle cx="19" cy="24" r="9" fill={c.hair} /><circle cx="45" cy="24" r="9" fill={c.hair} /><circle cx="19" cy="24" r="4.5" fill={c.skin} /><circle cx="45" cy="24" r="4.5" fill={c.skin} /></>
+          ? <><circle cx="19" cy="24" r="8.5" fill={c.hair} /><circle cx="45" cy="24" r="8.5" fill={c.hair} /><circle cx="19" cy="24" r="4" fill={c.skin} /><circle cx="45" cy="24" r="4" fill={c.skin} /></>
           : c.base === "fox"
           ? <><polygon points="13,31 21,11 30,27" fill={c.hair} /><polygon points="51,31 43,11 34,27" fill={c.hair} /></>
           : <><polygon points="15,31 20,13 29,27" fill={c.hair} /><polygon points="49,31 44,13 35,27" fill={c.hair} /></>;
+        const backHair = c.hairStyle === "long"
+          ? <path d="M16 32 C14 48, 16 58, 22 60 L42 60 C48 58, 50 48, 48 32 Z" fill={c.hair} />
+          : c.hairStyle === "twintail"
+          ? <><circle cx="15" cy="36" r="7.5" fill={c.hair} /><circle cx="49" cy="36" r="7.5" fill={c.hair} /></>
+          : null;
+        const eyes = c.expr === "wink"
+          ? <><circle cx="26" cy="37" r="2.3" fill="#3D3537" /><path d="M35 37 Q38 34 41 37" fill="none" stroke="#3D3537" strokeWidth="2.1" strokeLinecap="round" /></>
+          : c.expr === "sparkle"
+          ? <><circle cx="26" cy="37" r="3.4" fill="#3D3537" /><circle cx="25" cy="35.8" r="1.3" fill="#FFF" /><circle cx="38" cy="37" r="3.4" fill="#3D3537" /><circle cx="37" cy="35.8" r="1.3" fill="#FFF" /></>
+          : c.expr === "catgrin"
+          ? <><path d="M23 37 Q26 34 29 37" fill="none" stroke="#3D3537" strokeWidth="2" strokeLinecap="round" /><path d="M35 37 Q38 34 41 37" fill="none" stroke="#3D3537" strokeWidth="2" strokeLinecap="round" /></>
+          : <><circle cx="26" cy="37" r="2.2" fill="#3D3537" /><circle cx="38" cy="37" r="2.2" fill="#3D3537" /></>;
+        const mouth = c.expr === "catgrin"
+          ? <path d="M27 42 Q29.5 45 32 42 Q34.5 45 37 42" fill="none" stroke="#514A4C" strokeWidth="1.7" strokeLinecap="round" />
+          : <path d="M29 42 Q32 45.5 35 42" fill="none" stroke="#514A4C" strokeWidth="1.8" strokeLinecap="round" />;
         const acc = c.acc === "crown"
           ? <polygon points="24,14 28,6 32,12 36,6 40,14" fill="#F7C948" stroke="#D99B1E" strokeWidth="1" />
           : c.acc === "flower"
           ? <circle cx="44" cy="22" r="5" fill="#FF8FAB" stroke="#FFF" strokeWidth="1.5" />
+          : c.acc === "glasses"
+          ? <><circle cx="26" cy="37" r="5.2" fill="none" stroke="#514A4C" strokeWidth="1.5" /><circle cx="38" cy="37" r="5.2" fill="none" stroke="#514A4C" strokeWidth="1.5" /><line x1="31.2" y1="37" x2="32.8" y2="37" stroke="#514A4C" strokeWidth="1.5" /></>
           : c.acc === "ribbon"
           ? <><polygon points="32,20 23,15 24,25" fill="#FF7597" /><polygon points="32,20 41,15 40,25" fill="#FF7597" /><circle cx="32" cy="20" r="3" fill="#FFE3EC" /></>
           : null;
         return (
-          <svg width={size} height={size} viewBox="0 0 64 64" className="rounded-2xl bg-[#FFF7FA] border border-[var(--line)] shrink-0">
+          <svg width={size} height={size} viewBox="0 0 64 64" className="rounded-2xl border border-[var(--line)] shrink-0" style={{ background: c.bg || "#FFF7FA" }}>
+            {backHair}
             {ear}
             <circle cx="32" cy="36" r="17" fill={c.skin} />
             <path d="M16 33 C17 20, 47 20, 48 33 C45 27, 19 27, 16 33 Z" fill={c.hair} />
-            <circle cx="26" cy="37" r="2.2" fill="#3D3537" />
-            <circle cx="38" cy="37" r="2.2" fill="#3D3537" />
+            {eyes}
             <ellipse cx="21" cy="41" rx="3" ry="1.8" fill="#F5A9BC" opacity="0.75" />
             <ellipse cx="43" cy="41" rx="3" ry="1.8" fill="#F5A9BC" opacity="0.75" />
-            <path d="M29 42 Q32 45 35 42" fill="none" stroke="#514A4C" strokeWidth="1.8" strokeLinecap="round" />
+            {mouth}
             <path d="M18 59 C20 50, 44 50, 46 59 Z" fill={c.outfit || "#F2A7BB"} />
             {acc}
           </svg>
@@ -1795,6 +1826,17 @@
       const [depositNote, setDepositNote] = useState("");
       const [depositLogPersonal, setDepositLogPersonal] = useState(true);
       const chatEndRef = useRef(null);
+      const [chatInboxOpen, setChatInboxOpen] = useState(false);
+      const [chatAlerts, setChatAlerts] = useState(() => {
+        try { return JSON.parse(localStorage.getItem("mmd_chat_alerts_v1") || "[]"); } catch { return []; }
+      });
+      const lastSeenMsgByRoomRef = useRef({});
+      const chatCacheRef = useRef((() => {
+        try { return JSON.parse(localStorage.getItem("mmd_chat_cache_v1") || "{}"); } catch { return {}; }
+      })());
+      useEffect(() => {
+        try { localStorage.setItem("mmd_chat_alerts_v1", JSON.stringify(chatAlerts.slice(0, 60))); } catch {}
+      }, [chatAlerts]);
 
       useEffect(() => {
         try { localStorage.setItem("mmd_social_profile_v1", JSON.stringify(socialProfile)); } catch {}
@@ -1829,7 +1871,36 @@
             if (data?.storage) setSocialStorage(data.storage);
             if (Array.isArray(data?.friends)) setSocialFriends(data.friends);
             if (Array.isArray(data?.incomingRequests)) setSocialIncomingReqs(data.incomingRequests);
-            if (Array.isArray(data?.rooms)) setSocialRooms(data.rooms);
+            if (Array.isArray(data?.rooms)) {
+              setSocialRooms(data.rooms);
+              const newAlerts = [];
+              data.rooms.forEach((r) => {
+                const prevId = lastSeenMsgByRoomRef.current[r.id];
+                if (r.lastMsgId && r.lastMsgId !== prevId) {
+                  lastSeenMsgByRoomRef.current[r.id] = r.lastMsgId;
+                  if (prevId && r.lastMsgSenderCode && r.lastMsgSenderCode !== socialProfile.code) {
+                    const alertRec = {
+                      id: `alert-${r.lastMsgId}`,
+                      roomId: r.id,
+                      roomName: r.name || "ห้องแชต",
+                      senderName: r.lastMsgSenderName || "เพื่อน",
+                      text: r.lastMsgText || "ส่งข้อความใหม่",
+                      time: r.lastMsgTime || new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }),
+                      read: activeRoomId === r.id
+                    };
+                    newAlerts.push(alertRec);
+                  }
+                }
+              });
+              if (newAlerts.length > 0) {
+                setChatAlerts((prev) => {
+                  const seen = new Set(prev.map((x) => x.id));
+                  const added = newAlerts.filter((x) => !seen.has(x.id));
+                  if (added.length > 0) showToast(`💬 ${added[0].senderName}: ${added[0].text}`);
+                  return [...added, ...prev].slice(0, 60);
+                });
+              }
+            }
             if (Array.isArray(data?.goals)) setSocialGoals(data.goals);
           }
         } catch {}
@@ -1838,11 +1909,21 @@
 
       const loadRoomMessages = async (rid) => {
         if (!rid) return;
+        const cached = Array.isArray(chatCacheRef.current[rid]) ? chatCacheRef.current[rid] : [];
+        if (cached.length > 0) setRoomMessages(cached);
         try {
           const resp = await fetch(`/api/social?action=messages&roomId=${encodeURIComponent(rid)}`, { cache: "no-store" });
           if (resp.ok) {
             const data = await resp.json();
-            if (Array.isArray(data?.messages)) setRoomMessages(data.messages);
+            if (Array.isArray(data?.messages)) {
+              const map = new Map();
+              cached.forEach((m) => { if (m?.id) map.set(m.id, m); });
+              data.messages.forEach((m) => { if (m?.id) map.set(m.id, m); });
+              const merged = Array.from(map.values()).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+              chatCacheRef.current[rid] = merged;
+              try { localStorage.setItem("mmd_chat_cache_v1", JSON.stringify(chatCacheRef.current)); } catch {}
+              setRoomMessages(merged);
+            }
           }
         } catch {}
       };
@@ -2273,7 +2354,44 @@
         };
         fetchCloudSlips();
         const pollTimer = setInterval(fetchCloudSlips, 15000);
-        return () => clearInterval(pollTimer);
+        const pollSocialAlerts = () => {
+          if (!socialProfile?.code) return;
+          fetch(`/api/social?action=sync&code=${encodeURIComponent(socialProfile.code)}`, { cache: "no-store" })
+            .then((r) => r.ok ? r.json() : null)
+            .then((data) => {
+              if (!data || !Array.isArray(data.rooms)) return;
+              setSocialRooms(data.rooms);
+              const added = [];
+              data.rooms.forEach((r) => {
+                const prevId = lastSeenMsgByRoomRef.current[r.id];
+                if (r.lastMsgId && r.lastMsgId !== prevId) {
+                  lastSeenMsgByRoomRef.current[r.id] = r.lastMsgId;
+                  if (prevId && r.lastMsgSenderCode && r.lastMsgSenderCode !== socialProfile.code) {
+                    added.push({
+                      id: `alert-${r.lastMsgId}`,
+                      roomId: r.id,
+                      roomName: r.name || "ห้องแชต",
+                      senderName: r.lastMsgSenderName || "เพื่อน",
+                      text: r.lastMsgText || "ส่งข้อความใหม่",
+                      time: r.lastMsgTime || new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }),
+                      read: false
+                    });
+                  }
+                }
+              });
+              if (added.length > 0) {
+                setChatAlerts((prev) => {
+                  const seen = new Set(prev.map((x) => x.id));
+                  const fresh = added.filter((x) => !seen.has(x.id));
+                  if (fresh.length > 0) showToast(`💬 ${fresh[0].senderName}: ${fresh[0].text}`);
+                  return [...fresh, ...prev].slice(0, 60);
+                });
+              }
+            })
+            .catch(() => {});
+        };
+        const socialTimer = setInterval(pollSocialAlerts, 12000);
+        return () => { clearInterval(pollTimer); clearInterval(socialTimer); };
       }, [publicBillView, billingAccount.syncDbUrl]);
 
       const openCalcFor = (initVal = "", label = "", onApply = null) => {
@@ -4859,7 +4977,26 @@
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">สีผม/หู</p>
+                                      <div className="space-y-1">
+                    <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">ทรงผม & สีหน้า</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {CHAR_HAIRS.map((h) => (
+                        <button key={h.id} onClick={() => setSocialCharDraft((d) => ({ ...d, hairStyle: h.id }))} className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${socialCharDraft.hairStyle === h.id ? "bg-[var(--pink-deep)] text-white" : "bg-white text-[var(--ink)]"}`}>{h.label}</button>
+                      ))}
+                      {CHAR_EXPRESSIONS.map((ex) => (
+                        <button key={ex.id} onClick={() => setSocialCharDraft((d) => ({ ...d, expr: ex.id }))} className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${(socialCharDraft.expr || "happy") === ex.id ? "bg-[#6B4E9E] text-white" : "bg-white text-[var(--ink)]"}`}>{ex.label}</button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">ฉากหลังตัวละคร</p>
+                    <div className="flex gap-1.5">
+                      {CHAR_BGS.map((bg) => (
+                        <button key={bg} onClick={() => setSocialCharDraft((d) => ({ ...d, bg }))} className={`h-6 w-6 rounded-full border ${(socialCharDraft.bg || "#FFF7FA") === bg ? "ring-2 ring-[var(--pink-deep)] scale-110" : "border-black/10"}`} style={{ background: bg }} />
+                      ))}
+                    </div>
+                  </div>
+<p className="text-[10px] font-extrabold text-[var(--ink-soft)]">สีผม/หู</p>
                     <div className="flex gap-1.5">
                       {CHAR_HAIR_COLORS.map((col) => (
                         <button key={col} onClick={() => setSocialCharDraft((d) => ({ ...d, hair: col }))} className={`h-6 w-6 rounded-full border ${socialCharDraft.hair === col ? "ring-2 ring-[var(--pink-deep)] scale-110" : "border-black/10"}`} style={{ background: col }} />
@@ -9741,6 +9878,18 @@
                   <div className="flex items-center gap-1.5">
                     <button onClick={() => openCalcFor("", "", null)} title="เครื่องคิดเลข" className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-xs font-extrabold text-[var(--pink-deep)] shadow-sm">±</button>
                     <button
+                      onClick={() => setChatInboxOpen(true)}
+                      title="กล่องข้อความแชต"
+                      className="relative flex h-9 items-center justify-center gap-1 rounded-full bg-[var(--lav)] px-2.5 text-[10px] font-extrabold text-[#6B4E9E] shadow-sm"
+                    >
+                      <span>แชต</span>
+                      {chatAlerts.filter((a) => !a.read).length > 0 && (
+                        <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--pink-deep)] px-1 text-[9px] font-extrabold text-white">
+                          {chatAlerts.filter((a) => !a.read).length}
+                        </span>
+                      )}
+                    </button>
+                    <button
                       onClick={() => setSlipInboxOpen(true)}
                       title="กล่องข้อความสลิปโอนเงิน"
                       className="relative flex h-9 items-center justify-center gap-1 rounded-full bg-[var(--soft)] px-2.5 text-[10px] font-extrabold text-[var(--pink-deep)] shadow-sm"
@@ -10272,7 +10421,55 @@
           )}
 
           {/* Monthly Bill Modal */}
-          {slipInboxOpen && (
+                    {chatInboxOpen && (
+            <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-3">
+              <div className="pop-in w-full max-w-md max-h-[82vh] flex flex-col rounded-[2rem] bg-[var(--bg)] p-5 shadow-xl space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="font-extrabold text-sm text-[#6B4E9E]">กล่องข้อความแชต</h2>
+                    <p className="text-[10px] font-semibold text-[var(--ink-soft)]">แจ้งเตือนข้อความใหม่จากเพื่อนในห้องแชต</p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {chatAlerts.length > 0 && (
+                      <button onClick={() => setChatAlerts((p) => p.map((x) => ({ ...x, read: true })))} className="rounded-full bg-white px-2.5 py-1 text-[10px] font-extrabold text-[#6B4E9E] shadow-sm">อ่านทั้งหมด</button>
+                    )}
+                    <button onClick={() => setChatInboxOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm"><Icons.X size={16} /></button>
+                  </div>
+                </div>
+                <div className="flex-1 overflow-y-auto space-y-2">
+                  {chatAlerts.length === 0 ? (
+                    <div className="rounded-2xl bg-white p-8 text-center text-xs font-bold text-[var(--ink-soft)]">ยังไม่มีการแจ้งเตือนข้อความใหม่</div>
+                  ) : (
+                    chatAlerts.map((al) => (
+                      <button
+                        key={al.id}
+                        onClick={() => {
+                          setChatAlerts((p) => p.map((x) => x.id === al.id ? { ...x, read: true } : x));
+                          setChatInboxOpen(false);
+                          setSocialTab("chats");
+                          setActiveRoomId(al.roomId);
+                          loadRoomMessages(al.roomId);
+                          navigateTo("social");
+                        }}
+                        className={`flex w-full items-start justify-between gap-2 rounded-2xl bg-white p-3 text-left shadow-sm border ${al.read ? "border-[var(--line)] opacity-75" : "border-[#6B4E9E]/40"}`}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            {!al.read && <span className="h-2 w-2 rounded-full bg-[var(--pink-deep)] shrink-0" />}
+                            <p className="truncate text-xs font-extrabold">{al.senderName} · <span className="text-[#6B4E9E]">{al.roomName}</span></p>
+                          </div>
+                          <p className="truncate text-[11px] text-[var(--ink-soft)] mt-0.5">{al.text}</p>
+                        </div>
+                        <span className="text-[10px] text-[var(--ink-soft)] shrink-0">{al.time}</span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+{slipInboxOpen && (
             <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-3">
               <div className="pop-in w-full max-w-md max-h-[85vh] flex flex-col rounded-[2rem] bg-[var(--bg)] p-5 shadow-xl space-y-3">
                 <div className="flex items-center justify-between">
