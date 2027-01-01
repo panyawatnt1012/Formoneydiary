@@ -1698,14 +1698,75 @@
 
       // === SOCIAL: FRIENDS, CHAT ROOMS & SHARED SAVINGS GOALS ===
       const SOCIAL_AVATARS = ["🐱", "🐶", "🐰", "🐻", "🦊", "🐼", "🐷", "🐥", "🌸", "⭐", "🍓", "🎀"];
+      const CHAR_BASES = [
+        { id: "cat", label: "แมว", ear: "cat" },
+        { id: "bunny", label: "กระต่าย", ear: "bunny" },
+        { id: "bear", label: "หมี", ear: "bear" },
+        { id: "fox", label: "จิ้งจอก", ear: "fox" }
+      ];
+      const CHAR_SKIN_COLORS = ["#FFF0E6", "#FCE0D0", "#F4C9AD", "#E5B494", "#FFF7DC", "#FCE8F0"];
+      const CHAR_HAIR_COLORS = ["#514A4C", "#8C5A3C", "#D98A6C", "#F2A7BB", "#7D9EC0", "#6B8E7B"];
+      const CHAR_OUTFITS = [
+        { id: "pink", label: "ชมพูหวาน", color: "#F2A7BB" },
+        { id: "mint", label: "มิ้นต์สดใส", color: "#88C49E" },
+        { id: "butter", label: "เนยละมุน", color: "#F7D08A" },
+        { id: "sky", label: "ฟ้าพาสเทล", color: "#9CC2E8" },
+        { id: "lav", label: "ม่วงละมุน", color: "#C4AEE6" }
+      ];
+      const CHAR_ACC = [
+        { id: "ribbon", label: "โบว์" },
+        { id: "crown", label: "มงกุฎ" },
+        { id: "flower", label: "ดอกไม้" },
+        { id: "none", label: "ไม่มี" }
+      ];
+      const CharacterAvatar = ({ ch, size = 56 }) => {
+        const c = ch || { base: "cat", skin: "#FFF0E6", hair: "#514A4C", outfit: "#F2A7BB", acc: "ribbon" };
+        const ear = c.base === "bunny"
+          ? <><ellipse cx="22" cy="18" rx="6" ry="16" fill={c.hair} /><ellipse cx="42" cy="18" rx="6" ry="16" fill={c.hair} /><ellipse cx="22" cy="19" rx="3" ry="11" fill="#F8C8D8" /><ellipse cx="42" cy="19" rx="3" ry="11" fill="#F8C8D8" /></>
+          : c.base === "bear"
+          ? <><circle cx="19" cy="24" r="9" fill={c.hair} /><circle cx="45" cy="24" r="9" fill={c.hair} /><circle cx="19" cy="24" r="4.5" fill={c.skin} /><circle cx="45" cy="24" r="4.5" fill={c.skin} /></>
+          : c.base === "fox"
+          ? <><polygon points="13,31 21,11 30,27" fill={c.hair} /><polygon points="51,31 43,11 34,27" fill={c.hair} /></>
+          : <><polygon points="15,31 20,13 29,27" fill={c.hair} /><polygon points="49,31 44,13 35,27" fill={c.hair} /></>;
+        const acc = c.acc === "crown"
+          ? <polygon points="24,14 28,6 32,12 36,6 40,14" fill="#F7C948" stroke="#D99B1E" strokeWidth="1" />
+          : c.acc === "flower"
+          ? <circle cx="44" cy="22" r="5" fill="#FF8FAB" stroke="#FFF" strokeWidth="1.5" />
+          : c.acc === "ribbon"
+          ? <><polygon points="32,20 23,15 24,25" fill="#FF7597" /><polygon points="32,20 41,15 40,25" fill="#FF7597" /><circle cx="32" cy="20" r="3" fill="#FFE3EC" /></>
+          : null;
+        return (
+          <svg width={size} height={size} viewBox="0 0 64 64" className="rounded-2xl bg-[#FFF7FA] border border-[var(--line)] shrink-0">
+            {ear}
+            <circle cx="32" cy="36" r="17" fill={c.skin} />
+            <path d="M16 33 C17 20, 47 20, 48 33 C45 27, 19 27, 16 33 Z" fill={c.hair} />
+            <circle cx="26" cy="37" r="2.2" fill="#3D3537" />
+            <circle cx="38" cy="37" r="2.2" fill="#3D3537" />
+            <ellipse cx="21" cy="41" rx="3" ry="1.8" fill="#F5A9BC" opacity="0.75" />
+            <ellipse cx="43" cy="41" rx="3" ry="1.8" fill="#F5A9BC" opacity="0.75" />
+            <path d="M29 42 Q32 45 35 42" fill="none" stroke="#514A4C" strokeWidth="1.8" strokeLinecap="round" />
+            <path d="M18 59 C20 50, 44 50, 46 59 Z" fill={c.outfit || "#F2A7BB"} />
+            {acc}
+          </svg>
+        );
+      };
       const [socialProfile, setSocialProfile] = useState(() => {
         try {
           const saved = JSON.parse(localStorage.getItem("mmd_social_profile_v1") || "null");
           if (saved && saved.code) return saved;
         } catch {}
         const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
-        return { code: `MMD-${rand}`, name: "ฉันเอง", avatar: "🐱" };
+        return {
+          code: `MMD-${rand}`,
+          name: "ฉันเอง",
+          avatar: "🐱",
+          bio: "",
+          character: { base: "cat", skin: "#FFF0E6", hair: "#514A4C", outfit: "#F2A7BB", acc: "ribbon" }
+        };
       });
+      const [socialIncomingReqs, setSocialIncomingReqs] = useState([]);
+      const [socialBioDraft, setSocialBioDraft] = useState("");
+      const [socialCharDraft, setSocialCharDraft] = useState(socialProfile.character || { base: "cat", skin: "#FFF0E6", hair: "#514A4C", outfit: "#F2A7BB", acc: "ribbon" });
       const [socialTab, setSocialTab] = useState("friends"); // friends | chats | goals
       const [socialFriends, setSocialFriends] = useState([]);
       const [socialRooms, setSocialRooms] = useState([]);
@@ -1758,13 +1819,16 @@
             action: "register",
             code: socialProfile.code,
             name: socialProfile.name || "ผู้ใช้",
-            avatar: socialProfile.avatar || "🐱"
+            avatar: socialProfile.avatar || "🐱",
+            bio: socialProfile.bio || "",
+            character: socialProfile.character || null
           });
           const resp = await fetch(`/api/social?action=sync&code=${encodeURIComponent(socialProfile.code)}`, { cache: "no-store" });
           if (resp.ok) {
             const data = await resp.json();
             if (data?.storage) setSocialStorage(data.storage);
             if (Array.isArray(data?.friends)) setSocialFriends(data.friends);
+            if (Array.isArray(data?.incomingRequests)) setSocialIncomingReqs(data.incomingRequests);
             if (Array.isArray(data?.rooms)) setSocialRooms(data.rooms);
             if (Array.isArray(data?.goals)) setSocialGoals(data.goals);
           }
@@ -4466,15 +4530,21 @@
       const renderSocial = () => {
         const handleSaveProfile = async () => {
           const nextName = socialNameDraft.trim() || "ฉันเอง";
-          const next = { ...socialProfile, name: nextName, avatar: socialAvatarDraft || "🐱" };
+          const next = {
+            ...socialProfile,
+            name: nextName,
+            avatar: socialAvatarDraft || "🐱",
+            bio: socialBioDraft.trim(),
+            character: socialCharDraft
+          };
           setSocialProfile(next);
           setSocialEditProfile(false);
           try {
-            await socialApiPost({ action: "register", code: next.code, name: next.name, avatar: next.avatar });
-            showToast("บันทึกโปรไฟล์เพื่อนแล้ว");
+            await socialApiPost({ action: "register", code: next.code, name: next.name, avatar: next.avatar, bio: next.bio, character: next.character });
+            showToast("บันทึกตัวละครและโปรไฟล์แล้ว");
             syncSocialData(true);
           } catch {
-            showToast("บันทึกโปรไฟล์ในเครื่องแล้ว");
+            showToast("บันทึกในเครื่องแล้ว");
           }
         };
 
@@ -4485,7 +4555,9 @@
             await socialApiPost({ action: "register", code: socialProfile.code, name: socialProfile.name, avatar: socialProfile.avatar });
             const res = await socialApiPost({ action: "addFriend", code: socialProfile.code, friendCode: fc });
             if (res?.ok) {
-              showToast(`เป็นเพื่อนกับ ${res.friend?.name || fc} แล้ว!`);
+              if (res.accepted) showToast(`ตอบรับและเป็นเพื่อนกับ ${res.friend?.name || fc} แล้ว!`);
+              else if (res.alreadyFriend) showToast(`เป็นเพื่อนกับ ${res.friend?.name || fc} อยู่แล้ว`);
+              else showToast(`ส่งคำขอเป็นเพื่อนถึง ${res.friend?.name || fc} แล้ว (รอเพื่อนกดรับ)`);
               setAddFriendCode("");
               syncSocialData(true);
             } else {
@@ -4735,17 +4807,24 @@
             <div className="rounded-[1.6rem] bg-white p-4 shadow-sm border border-[var(--line)] space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--soft)] text-2xl">{socialProfile.avatar || "🐱"}</span>
+                  <CharacterAvatar ch={socialProfile.character} size={52} />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <p className="truncate text-sm font-extrabold">{socialProfile.name}</p>
                       <button
-                        onClick={() => { setSocialNameDraft(socialProfile.name); setSocialAvatarDraft(socialProfile.avatar || "🐱"); setSocialEditProfile((v) => !v); }}
+                        onClick={() => {
+                          setSocialNameDraft(socialProfile.name);
+                          setSocialAvatarDraft(socialProfile.avatar || "🐱");
+                          setSocialBioDraft(socialProfile.bio || "");
+                          setSocialCharDraft(socialProfile.character || { base: "cat", skin: "#FFF0E6", hair: "#514A4C", outfit: "#F2A7BB", acc: "ribbon" });
+                          setSocialEditProfile((v) => !v);
+                        }}
                         className="rounded-full bg-[var(--bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--pink-deep)]"
                       >
-                        แก้ไข
+                        แต่งตัวละคร
                       </button>
                     </div>
+                    {socialProfile.bio && <p className="truncate text-[10px] font-medium text-[var(--ink-soft)]">{socialProfile.bio}</p>}
                     <p className="text-[11px] font-bold text-[var(--ink-soft)]">รหัสเพื่อน: <span className="text-[var(--pink-deep)] tracking-wide">{socialProfile.code}</span></p>
                   </div>
                 </div>
@@ -4755,16 +4834,52 @@
               </div>
 
               {socialEditProfile && (
-                <div className="rounded-2xl bg-[var(--bg)] p-3 space-y-2.5 border border-[var(--line)]">
-                  <input value={socialNameDraft} onChange={(e) => setSocialNameDraft(e.target.value)} placeholder="ชื่อเล่นที่ให้เพื่อนเห็น" className="w-full rounded-xl bg-white px-3 py-2 text-xs font-bold outline-none" />
-                  <div className="flex flex-wrap gap-1.5">
-                    {SOCIAL_AVATARS.map((av) => (
-                      <button key={av} onClick={() => setSocialAvatarDraft(av)} className={`flex h-8 w-8 items-center justify-center rounded-xl text-base ${socialAvatarDraft === av ? "bg-[var(--pink-deep)]/20 ring-2 ring-[var(--pink-deep)]" : "bg-white"}`}>{av}</button>
-                    ))}
+                <div className="rounded-2xl bg-[var(--bg)] p-3.5 space-y-3 border border-[var(--line)]">
+                  <div className="flex items-center gap-3">
+                    <CharacterAvatar ch={socialCharDraft} size={68} />
+                    <div className="flex-1 space-y-1.5">
+                      <input value={socialNameDraft} onChange={(e) => setSocialNameDraft(e.target.value)} placeholder="ชื่อตัวละคร / ชื่อเล่น" className="w-full rounded-xl bg-white px-3 py-2 text-xs font-bold outline-none" />
+                      <input value={socialBioDraft} onChange={(e) => setSocialBioDraft(e.target.value)} placeholder="สเตตัสสั้นๆ (เช่น สายออมทริป)" className="w-full rounded-xl bg-white px-3 py-1.5 text-[11px] font-semibold outline-none" />
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">หูตัวละคร</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {CHAR_BASES.map((b) => (
+                        <button key={b.id} onClick={() => setSocialCharDraft((d) => ({ ...d, base: b.id }))} className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${socialCharDraft.base === b.id ? "bg-[var(--pink-deep)] text-white" : "bg-white text-[var(--ink)]"}`}>{b.label}</button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">สีผิว</p>
+                    <div className="flex gap-1.5">
+                      {CHAR_SKIN_COLORS.map((col) => (
+                        <button key={col} onClick={() => setSocialCharDraft((d) => ({ ...d, skin: col }))} className={`h-6 w-6 rounded-full border ${socialCharDraft.skin === col ? "ring-2 ring-[var(--pink-deep)] scale-110" : "border-black/10"}`} style={{ background: col }} />
+                      ))}
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">สีผม/หู</p>
+                    <div className="flex gap-1.5">
+                      {CHAR_HAIR_COLORS.map((col) => (
+                        <button key={col} onClick={() => setSocialCharDraft((d) => ({ ...d, hair: col }))} className={`h-6 w-6 rounded-full border ${socialCharDraft.hair === col ? "ring-2 ring-[var(--pink-deep)] scale-110" : "border-black/10"}`} style={{ background: col }} />
+                      ))}
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-extrabold text-[var(--ink-soft)]">ชุด & เครื่องประดับ</p>
+                    <div className="flex flex-wrap gap-1.5 items-center">
+                      {CHAR_OUTFITS.map((o) => (
+                        <button key={o.id} onClick={() => setSocialCharDraft((d) => ({ ...d, outfit: o.color }))} className={`h-6 w-6 rounded-full border ${socialCharDraft.outfit === o.color ? "ring-2 ring-[var(--pink-deep)] scale-110" : "border-black/10"}`} style={{ background: o.color }} title={o.label} />
+                      ))}
+                      {CHAR_ACC.map((a) => (
+                        <button key={a.id} onClick={() => setSocialCharDraft((d) => ({ ...d, acc: a.id }))} className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${socialCharDraft.acc === a.id ? "bg-[var(--sage-deep)] text-white" : "bg-white text-[var(--ink)]"}`}>{a.label}</button>
+                      ))}
+                    </div>
                   </div>
                   <div className="flex justify-end gap-1.5">
                     <button onClick={() => setSocialEditProfile(false)} className="rounded-full bg-white px-3 py-1.5 text-[11px] font-bold text-[var(--ink-soft)]">ยกเลิก</button>
-                    <button onClick={handleSaveProfile} className="rounded-full bg-[var(--pink-deep)] px-3.5 py-1.5 text-[11px] font-extrabold text-white">บันทึก</button>
+                    <button onClick={handleSaveProfile} className="rounded-full bg-[var(--pink-deep)] px-3.5 py-1.5 text-[11px] font-extrabold text-white">บันทึกตัวละคร</button>
                   </div>
                 </div>
               )}
@@ -4811,6 +4926,43 @@
             {/* TAB 1: FRIENDS */}
             {socialTab === "friends" && (
               <div className="space-y-3">
+                {socialIncomingReqs.length > 0 && (
+                  <div className="rounded-[1.5rem] bg-[var(--cream)] p-3.5 shadow-sm border border-amber-200 space-y-2">
+                    <p className="text-xs font-extrabold text-amber-900">คำขอเป็นเพื่อน ({socialIncomingReqs.length})</p>
+                    {socialIncomingReqs.map((req) => (
+                      <div key={req.code} className="flex items-center justify-between gap-2 rounded-2xl bg-white p-2.5 shadow-sm">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <CharacterAvatar ch={req.character} size={38} />
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-extrabold">{req.name}</p>
+                            <p className="text-[10px] text-[var(--ink-soft)]">{req.code}</p>
+                          </div>
+                        </div>
+                        <div className="flex gap-1.5 shrink-0">
+                          <button
+                            onClick={async () => {
+                              await socialApiPost({ action: "acceptFriend", code: socialProfile.code, requesterCode: req.code });
+                              showToast(`เป็นเพื่อนกับ ${req.name} แล้ว!`);
+                              syncSocialData(true);
+                            }}
+                            className="rounded-full bg-[var(--sage-deep)] px-3 py-1 text-[10px] font-extrabold text-white"
+                          >
+                            รับเพื่อน
+                          </button>
+                          <button
+                            onClick={async () => {
+                              await socialApiPost({ action: "rejectFriend", code: socialProfile.code, requesterCode: req.code });
+                              syncSocialData(true);
+                            }}
+                            className="rounded-full bg-[var(--bg)] px-2.5 py-1 text-[10px] font-bold text-[var(--ink-soft)]"
+                          >
+                            ปฏิเสธ
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 <div className="rounded-[1.5rem] bg-white p-3.5 shadow-sm border border-[var(--line)] space-y-2">
                   <p className="text-xs font-extrabold">เพิ่มเพื่อนด้วยรหัสเพื่อน</p>
                   <div className="flex gap-2">
@@ -4833,7 +4985,7 @@
                     {socialFriends.map((fr) => (
                       <div key={fr.code} className="flex items-center justify-between gap-2 rounded-[1.4rem] bg-white p-3 shadow-sm border border-[var(--line)]">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--soft)] text-xl">{fr.avatar || "🐱"}</span>
+                          <CharacterAvatar ch={fr.character} size={42} />
                           <div className="min-w-0">
                             <p className="truncate text-xs font-extrabold">{fr.name}</p>
                             <p className="text-[10px] font-bold text-[var(--ink-soft)]">{fr.code}</p>
