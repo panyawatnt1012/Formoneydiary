@@ -7,6 +7,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 
 const USERS_KEY = "mmd_social_users_v1";
 const FRIENDS_KEY = "mmd_social_friends_v1";
@@ -21,6 +22,8 @@ const USERDATA_KEY = "mmd_user_data_v1";
 const SHARED_DIARY_KEY = "mmd_shared_diary_v1";
 const TRIPS_KEY = "mmd_social_trips_v1";
 const DEBTS_KEY = "mmd_social_debts_v1";
+const PUSH_SUBS_KEY = "mmd_social_push_subs_v1";
+const VAPID_KEY_STORE = "mmd_social_vapid_v1";
 const MAX_MSGS = 150;
 const MAX_NOTIFS = 100;
 const MAX_ACTIVITIES = 60;
@@ -117,6 +120,8 @@ function getMem() {
       sharedDiaries: src.sharedDiaries || {},
       trips: src.trips || {},
       debts: src.debts || {},
+      pushSubs: src.pushSubs || {},
+      vapid: src.vapid || {},
     };
   }
   return globalThis.__mmdSocialStore;
@@ -254,6 +259,112 @@ function sanitizePublicUser(u, fallbackCode) {
   };
 }
 
+function bufToB64u(buf) {
+  return Buffer.from(buf).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function b64uToBuf(str) {
+  let s = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  return Buffer.from(s, "base64");
+}
+
+async function getOrCreateVapidKeys(redis, mem) {
+  const store = mem || getMem();
+  const envPub = String(process.env.VAPID_PUBLIC_KEY || "").trim();
+  const envPriv = String(process.env.VAPID_PRIVATE_KEY || "").trim();
+  if (envPub && envPriv) {
+    return { publicKey: envPub, privateKeyPem: envPriv.replace(/\\n/g, "\n") };
+  }
+  const cached = await hgetJson(redis, VAPID_KEY_STORE, "default", store.vapid);
+  if (cached && cached.publicKey && cached.privateKeyPem) {
+    return cached;
+  }
+  const { publicKey, privateKey } = crypto.generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+  const jwk = publicKey.export({ format: "jwk" });
+  const rawPub = Buffer.concat([Buffer.from([0x04]), b64uToBuf(jwk.x), b64uToBuf(jwk.y)]);
+  const pair = {
+    publicKey: bufToB64u(rawPub),
+    privateKeyPem: privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
+    createdAt: Date.now(),
+  };
+  await hsetJson(redis, VAPID_KEY_STORE, "default", pair, store.vapid);
+  return pair;
+}
+
+function buildVapidAuthHeader(endpoint, vapid) {
+  const origin = new URL(endpoint).origin;
+  const header = bufToB64u(Buffer.from(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const payload = bufToB64u(
+    Buffer.from(
+      JSON.stringify({
+        aud: origin,
+        exp: Math.floor(Date.now() / 1000) + 12 * 3600,
+        sub: "mailto:notify@formoneydiary.vercel.app",
+      })
+    )
+  );
+  const unsigned = `${header}.${payload}`;
+  const sig = crypto.sign("sha256", Buffer.from(unsigned), {
+    key: vapid.privateKeyPem,
+    dsaEncoding: "ieee-p1363",
+  });
+  const jwt = `${unsigned}.${bufToB64u(sig)}`;
+  return `vapid t=${jwt}, k=${vapid.publicKey}`;
+}
+
+async function sendWebPushToUser(redis, targetCode, mem) {
+  if (!targetCode) return { sent: 0, failed: 0 };
+  const store = mem || getMem();
+  const subs = (await hgetJson(redis, PUSH_SUBS_KEY, targetCode, store.pushSubs)) || [];
+  if (!Array.isArray(subs) || subs.length === 0) return { sent: 0, failed: 0 };
+  let vapid;
+  try {
+    vapid = await getOrCreateVapidKeys(redis, store);
+  } catch {
+    return { sent: 0, failed: subs.length };
+  }
+  let sent = 0;
+  let failed = 0;
+  const alive = [];
+  for (const sub of subs) {
+    if (!sub || !sub.endpoint) continue;
+    try {
+      const auth = buildVapidAuthHeader(sub.endpoint, vapid);
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 5500) : null;
+      try {
+        const resp = await fetch(sub.endpoint, {
+          method: "POST",
+          headers: {
+            Authorization: auth,
+            TTL: "86400",
+            Urgency: "high",
+            "Content-Length": "0",
+          },
+          ...(controller ? { signal: controller.signal } : {}),
+        });
+        if (resp.status === 404 || resp.status === 410) {
+          failed += 1;
+        } else {
+          alive.push(sub);
+          if (resp.ok || resp.status === 201 || resp.status === 202) sent += 1;
+          else failed += 1;
+        }
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    } catch {
+      alive.push(sub);
+      failed += 1;
+    }
+  }
+  if (alive.length !== subs.length) {
+    await hsetJson(redis, PUSH_SUBS_KEY, targetCode, alive, store.pushSubs);
+  }
+  return { sent, failed };
+}
+
 async function pushNotif(redis, targetCode, notif, mem) {
   if (!targetCode) return;
   const store = mem || getMem();
@@ -274,6 +385,9 @@ async function pushNotif(redis, targetCode, notif, mem) {
   };
   const next = [item, ...existing].slice(0, MAX_NOTIFS);
   await hsetJson(redis, NOTIFS_KEY, targetCode, next, store.notifs);
+  try {
+    await sendWebPushToUser(redis, targetCode, store);
+  } catch {}
 }
 
 function addRoomActivity(room, text, actorName, actorCode) {
@@ -349,7 +463,20 @@ module.exports = async function handler(req, res) {
       const action = String(rawAction || "sync");
 
       if (action === "ping" || (!rawAction && !req.query?.code && !req.query?.roomId)) {
-        return res.status(200).json({ ok: true, status: "online", storage, version: "v29.1" });
+        return res.status(200).json({ ok: true, status: "online", storage, version: "v31" });
+      }
+
+      if (action === "vapidPublicKey") {
+        const vapid = await getOrCreateVapidKeys(redis, mem);
+        return res.status(200).json({ ok: true, storage, publicKey: vapid.publicKey });
+      }
+
+      if (action === "latestNotif") {
+        const code = normCode(req.query?.code);
+        if (!code) return res.status(400).json({ ok: false, error: "Missing code" });
+        const list = (await hgetJson(redis, NOTIFS_KEY, code, mem.notifs)) || [];
+        const latest = list.find((n) => n && !n.read) || list[0] || null;
+        return res.status(200).json({ ok: true, storage, notif: latest });
       }
 
       if (action === "messages") {
@@ -2096,6 +2223,19 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ ok: true, storage, sharedDiary: diary, entry });
       }
 
+      if (action === "deleteSharedDiary") {
+        const code = normCode(body.code);
+        const diaryId = String(body.diaryId || "");
+        if (!code || !diaryId) return res.status(400).json({ ok: false, error: "Missing params" });
+        const diary = await hgetJson(redis, SHARED_DIARY_KEY, diaryId, mem.sharedDiaries);
+        if (!diary) return res.status(404).json({ ok: false, error: "ไม่พบไดอารี่นี้" });
+        if (diary.ownerCode !== code) {
+          return res.status(403).json({ ok: false, error: "เฉพาะเจ้าของไดอารี่เท่านั้นที่ลบเล่มนี้ได้" });
+        }
+        await hdelField(redis, SHARED_DIARY_KEY, diaryId, mem.sharedDiaries);
+        return res.status(200).json({ ok: true, storage, deletedId: diaryId });
+      }
+
       if (action === "deleteSharedDiaryEntry") {
         const code = normCode(body.code);
         const diaryId = String(body.diaryId || "");
@@ -2206,6 +2346,55 @@ module.exports = async function handler(req, res) {
         diary.updatedAt = Date.now();
         await hsetJson(redis, SHARED_DIARY_KEY, diaryId, diary, mem.sharedDiaries);
         return res.status(200).json({ ok: true, storage, sharedDiary: diary });
+      }
+
+      if (action === "savePushSub") {
+        const code = normCode(body.code);
+        const sub = body.subscription;
+        if (!code || !sub || !sub.endpoint) {
+          return res.status(400).json({ ok: false, error: "Missing push subscription" });
+        }
+        const existing = (await hgetJson(redis, PUSH_SUBS_KEY, code, mem.pushSubs)) || [];
+        const cleaned = (Array.isArray(existing) ? existing : []).filter((x) => x && x.endpoint && x.endpoint !== sub.endpoint);
+        cleaned.unshift({
+          endpoint: String(sub.endpoint),
+          keys: sub.keys || null,
+          updatedAt: Date.now(),
+        });
+        const nextSubs = cleaned.slice(0, 6);
+        await hsetJson(redis, PUSH_SUBS_KEY, code, nextSubs, mem.pushSubs);
+        return res.status(200).json({ ok: true, storage, count: nextSubs.length });
+      }
+
+      if (action === "testPush") {
+        const code = normCode(body.code);
+        if (!code) return res.status(400).json({ ok: false, error: "Missing code" });
+        await pushNotif(redis, code, {
+          type: "message",
+          title: "🔔 ทดสอบแจ้งเตือน MY MONEY DIARY",
+          body: "แจ้งเตือนพื้นหลังพร้อมเสียงบนมือถือทำงานแล้ว!",
+          refType: "notifications",
+          refId: code,
+          fromCode: code,
+        }, mem);
+        const subs = (await hgetJson(redis, PUSH_SUBS_KEY, code, mem.pushSubs)) || [];
+        return res.status(200).json({ ok: true, storage, subsCount: subs.length });
+      }
+
+      if (action === "updateGoalAccount") {
+        const code = normCode(body.code);
+        const goalId = String(body.goalId || "");
+        if (!code || !goalId) return res.status(400).json({ ok: false, error: "Missing params" });
+        const goal = await hgetJson(redis, GOALS_KEY, goalId, mem.goals);
+        if (!goal) return res.status(404).json({ ok: false, error: "ไม่พบเป้าหมายนี้" });
+        if (!(goal.members || []).includes(code)) return res.status(403).json({ ok: false, error: "ไม่มีสิทธิ์แก้ไขเป้าหมายนี้" });
+        if (typeof body.receiverBank === "string") goal.receiverBank = body.receiverBank.trim().slice(0, 80);
+        if (typeof body.receiverAccount === "string") goal.receiverAccount = body.receiverAccount.trim().slice(0, 80);
+        if (typeof body.receiverQr === "string") goal.receiverQr = body.receiverQr;
+        if (typeof body.savingMode === "string") goal.savingMode = body.savingMode.slice(0, 24);
+        if (body.customTargets && typeof body.customTargets === "object") goal.customTargets = body.customTargets;
+        await hsetJson(redis, GOALS_KEY, goalId, goal, mem.goals);
+        return res.status(200).json({ ok: true, storage, goal });
       }
 
       return res.status(400).json({ ok: false, error: "Unknown action" });
