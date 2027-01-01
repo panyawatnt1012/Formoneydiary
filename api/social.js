@@ -1,4 +1,4 @@
-// Vercel Serverless Function: /api/social
+// Vercel Serverless Function: /api/social (v32 Complete)
 // Zero npm dependencies — supports Avatar Profiles, Online Presence, Virtual City,
 // Personal Isometric Homes, Group Clubhouses, Friends, Private & Group Chats (with stickers & invites),
 // Shared Savings Goals with Virtual Rewards, Gifts, and 10-type Notifications.
