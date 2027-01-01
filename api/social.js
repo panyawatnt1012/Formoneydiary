@@ -36,9 +36,27 @@ async function redisCmd(cfg, args) {
   return data.result;
 }
 
+import fs from "fs";
+import path from "path";
+
+const TMP_STORE_FILE = path.join("/tmp", "mmd_social_fallback_v1.json");
+
 function getMem() {
   if (!globalThis.__mmdSocialStore) {
-    globalThis.__mmdSocialStore = {
+    let loaded = null;
+    try {
+      if (fs.existsSync(TMP_STORE_FILE)) {
+        loaded = JSON.parse(fs.readFileSync(TMP_STORE_FILE, "utf-8"));
+      }
+    } catch {}
+    globalThis.__mmdSocialStore = loaded && typeof loaded === "object" ? {
+      users: loaded.users || {},
+      friends: loaded.friends || {},
+      reqs: loaded.reqs || {},
+      rooms: loaded.rooms || {},
+      msgs: loaded.msgs || {},
+      goals: loaded.goals || {},
+    } : {
       users: {},
       friends: {},
       reqs: {},
@@ -48,6 +66,13 @@ function getMem() {
     };
   }
   return globalThis.__mmdSocialStore;
+}
+
+function flushMem() {
+  try {
+    const mem = getMem();
+    fs.writeFileSync(TMP_STORE_FILE, JSON.stringify(mem), "utf-8");
+  } catch {}
 }
 
 async function hgetJson(redis, key, field, memBucket) {
@@ -64,6 +89,7 @@ async function hsetJson(redis, key, field, value, memBucket) {
     await redisCmd(redis, ["HSET", key, field, JSON.stringify(value)]);
   } else {
     memBucket[field] = value;
+    flushMem();
   }
 }
 
@@ -72,6 +98,7 @@ async function hdelField(redis, key, field, memBucket) {
     await redisCmd(redis, ["HDEL", key, field]);
   } else {
     delete memBucket[field];
+    flushMem();
   }
 }
 
@@ -115,6 +142,7 @@ async function pushRoomMessage(redis, roomId, msg, mem) {
     if (mem.msgs[roomId].length > MAX_MSGS) {
       mem.msgs[roomId] = mem.msgs[roomId].slice(-MAX_MSGS);
     }
+    flushMem();
   }
 }
 
@@ -169,13 +197,23 @@ export default async function handler(req, res) {
         }));
 
       const allRooms = await hgetAllJson(redis, ROOMS_KEY, mem.rooms);
-      const rooms = Object.values(allRooms)
-        .filter((r) => Array.isArray(r?.members) && r.members.includes(code))
-        .map((r) => ({
+      const rawRooms = Object.values(allRooms)
+        .filter((r) => Array.isArray(r?.members) && r.members.includes(code));
+      const rooms = [];
+      for (const r of rawRooms) {
+        const msgs = await getRoomMessages(redis, r.id, mem);
+        const lastMsg = msgs.length > 0 ? msgs[msgs.length - 1] : null;
+        rooms.push({
           ...r,
+          lastMsgId: lastMsg?.id || "",
+          lastMsgSenderCode: lastMsg?.senderCode || "",
+          lastMsgSenderName: lastMsg?.senderName || "",
+          lastMsgText: lastMsg?.text || (lastMsg?.img ? "ส่งรูปภาพ" : ""),
+          lastMsgTime: lastMsg?.time || "",
           memberProfiles: r.members.map((mc) => allUsers[mc] || { code: mc, name: mc, avatar: "🐱" }),
-        }))
-        .sort((a, b) => (b.lastAt || b.createdAt || 0) - (a.lastAt || a.createdAt || 0));
+        });
+      }
+      rooms.sort((a, b) => (b.lastAt || b.createdAt || 0) - (a.lastAt || a.createdAt || 0));
 
       const allGoals = await hgetAllJson(redis, GOALS_KEY, mem.goals);
       const goals = Object.values(allGoals)
