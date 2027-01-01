@@ -1,3 +1,4 @@
+// Vercel Serverless Function: /api/slips (v32 Complete)
 // Vercel Serverless Function: /api/slips
 // Zero npm dependencies — Per-owner slip inbox with Redis/Vercel KV + /tmp fallback
 // Also pushes real-time notification directly to the bill owner's social notifications!
