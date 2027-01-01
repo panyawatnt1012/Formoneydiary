@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#FFFCFA" />
-  <title>MY MONEY DIARY · v25</title>
+  <title>MY MONEY DIARY · v27</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='32' fill='%23F3DDE5'/%3E%3Ccircle cx='60' cy='60' r='42' fill='%23FFFCFA'/%3E%3Ccircle cx='60' cy='60' r='14' fill='%23F7D08A'/%3E%3Ccircle cx='60' cy='38' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='81' cy='53' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='73' cy='77' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='47' cy='77' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='39' cy='53' r='12' fill='%23F2A7BB'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='44' fill='%23F3DDE5'/%3E%3Ccircle cx='90' cy='90' r='64' fill='%23FFFCFA'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23F7D08A'/%3E%3Ccircle cx='90' cy='56' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='122' cy='79' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='110' cy='116' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='70' cy='116' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='58' cy='79' r='18' fill='%23F2A7BB'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2385,188 +2385,189 @@
 
       // === DETAILED OUTFITS ===
       const renderOutfitSvg = (outfitStyle, outfit) => {
+        const shade = "rgba(70,45,55,0.12)";
+        const hi = "rgba(255,255,255,0.38)";
         switch (outfitStyle) {
           case "sailor_pink":
             return (
-              <g>
-                <path d="M51 110 L89 110 L93 135 L47 135 Z" fill="#FFFFFF" stroke="#E8D8DE" strokeWidth="1.2" />
-                <path d="M51 110 L70 123 L89 110 Z" fill="#FF8FB3" stroke="#FFFFFF" strokeWidth="1.2" />
-                <polygon points="70,122 64,132 76,132" fill="#FFD166" stroke="#E0A82E" strokeWidth="0.9" />
-                <path d="M47 134 L93 134 L100 154 Q70 160 40 154 Z" fill="#FF8FB3" stroke="#E06D94" strokeWidth="1.2" />
-                <line x1="43" y1="150" x2="97" y2="150" stroke="#FFFFFF" strokeWidth="1.6" />
+              <g strokeLinejoin="round" strokeLinecap="round">
+                <path d="M56 110 C49 111, 44 117, 42 127 C45 129, 49 128, 51 124 L50 135 Q70 138 90 135 L89 124 C91 128, 95 129, 98 127 C96 117, 91 111, 84 110 Q70 113 56 110 Z" fill="#FFFFFF" stroke="#E5CDD6" strokeWidth="1.15" />
+                <path d="M54 110 C60 116, 65 122, 70 125 C75 122, 80 116, 86 110 Q70 114 54 110 Z" fill="#FF98B9" stroke="#E47198" strokeWidth="1.05" />
+                <path d="M57 112 C62 117, 66 121, 70 123 C74 121, 78 117, 83 112" fill="none" stroke="#FFFFFF" strokeWidth="1.15" opacity="0.9" />
+                <path d="M70 124 C65 122, 62 126, 64 131 L70 128 L76 131 C78 126, 75 122, 70 124 Z" fill="#FFD46B" stroke="#D9A334" strokeWidth="0.95" />
+                <circle cx="70" cy="125.5" r="2.2" fill="#FFE8A3" stroke="#D9A334" strokeWidth="0.8" />
+                <path d="M50 134 Q70 137 90 134 C94 142, 98 148, 100 155 C90 159, 80 158, 70 159 C60 158, 50 159, 40 155 C42 148, 46 142, 50 134 Z" fill="#FF95B8" stroke="#DE6A92" strokeWidth="1.15" />
+                <path d="M57 136 C56 144, 54 151, 52 157 M70 137 L70 158 M83 136 C84 144, 86 151, 88 157" stroke="#DE6A92" strokeWidth="0.95" opacity="0.55" />
+                <path d="M43 151 Q70 156 97 151" fill="none" stroke="#FFFFFF" strokeWidth="1.6" opacity="0.92" />
               </g>
             );
           case "sailor_white":
             return (
-              <g>
-                <path d="M50 110 L90 110 L100 155 Q70 162 40 155 Z" fill="#FFFFFF" stroke="#BDD4EC" strokeWidth="1.4" />
-                <path d="M50 110 L70 124 L90 110 Z" fill="#E3F2FF" stroke="#5E8EC7" strokeWidth="1.4" />
-                <circle cx="70" cy="123" r="3.5" fill="#6BB7E8" />
-                <path d="M64 123 L70 127 L76 123" fill="none" stroke="#6BB7E8" strokeWidth="2.4" strokeLinecap="round" />
-                <line x1="42" y1="150" x2="98" y2="150" stroke="#5E8EC7" strokeWidth="2" />
+              <g strokeLinejoin="round" strokeLinecap="round">
+                <path d="M56 110 C48 112, 43 118, 41 128 C44 130, 48 129, 50 125 C48 136, 44 146, 40 155 C54 161, 86 161, 100 155 C96 146, 92 136, 90 125 C92 129, 96 130, 99 128 C97 118, 92 112, 84 110 Q70 113 56 110 Z" fill="#FFFFFF" stroke="#B7CFE8" strokeWidth="1.2" />
+                <path d="M54 110 C60 117, 65 123, 70 126 C75 123, 80 117, 86 110 Q70 114 54 110 Z" fill="#E3F2FF" stroke="#5B8EC6" strokeWidth="1.2" />
+                <path d="M64 123 C67 128, 73 128, 76 123" fill="none" stroke="#5B8EC6" strokeWidth="2.1" />
+                <circle cx="70" cy="124.5" r="3" fill="#73BCEB" stroke="#FFFFFF" strokeWidth="0.9" />
+                <path d="M44 150 Q70 156 96 150" fill="none" stroke="#5B8EC6" strokeWidth="1.9" />
+                <path d="M46 153.5 Q70 159 94 153.5" fill="none" stroke="#A7CEEE" strokeWidth="1" />
               </g>
             );
           case "sailor_navy":
             return (
-              <g>
-                <path d="M49 110 L91 110 L100 155 Q70 162 40 155 Z" fill="#2A3E6E" stroke="#1E2C52" strokeWidth="1.3" />
-                <path d="M49 110 L70 124 L91 110 Z" fill="#2A3E6E" stroke="#FFFFFF" strokeWidth="1.8" />
-                <circle cx="66" cy="131" r="1.6" fill="#FFD452" />
-                <circle cx="74" cy="131" r="1.6" fill="#FFD452" />
-                <circle cx="66" cy="138" r="1.6" fill="#FFD452" />
-                <circle cx="74" cy="138" r="1.6" fill="#FFD452" />
-                <line x1="42" y1="150" x2="98" y2="150" stroke="#FFFFFF" strokeWidth="1.5" />
+              <g strokeLinejoin="round" strokeLinecap="round">
+                <path d="M56 110 C48 112, 43 118, 41 128 C44 130, 48 129, 50 125 C48 136, 44 146, 40 155 C54 161, 86 161, 100 155 C96 146, 92 136, 90 125 C92 129, 96 130, 99 128 C97 118, 92 112, 84 110 Q70 113 56 110 Z" fill="#2B4070" stroke="#1D2B4F" strokeWidth="1.2" />
+                <path d="M54 110 C60 117, 65 123, 70 126 C75 123, 80 117, 86 110" fill="#23345E" stroke="#FFFFFF" strokeWidth="1.6" />
+                <circle cx="65.5" cy="132" r="1.5" fill="#FFD452" />
+                <circle cx="74.5" cy="132" r="1.5" fill="#FFD452" />
+                <circle cx="65.5" cy="139" r="1.5" fill="#FFD452" />
+                <circle cx="74.5" cy="139" r="1.5" fill="#FFD452" />
+                <path d="M44 150 Q70 156 96 150" fill="none" stroke="#FFFFFF" strokeWidth="1.5" />
+                <path d="M56 140 C55 146, 53 152, 51 157 M84 140 C85 146, 87 152, 89 157" stroke={hi} strokeWidth="0.9" opacity="0.35" />
               </g>
             );
           case "vest_plaid":
             return (
-              <g>
-                <path d="M50 110 L90 110 L92 136 L48 136 Z" fill="#FFFDF7" stroke="#E8DFD5" strokeWidth="1.2" />
-                <path d="M55 111 L85 111 L87 136 L53 136 Z" fill="#FFF4E6" stroke="#EED6C4" strokeWidth="1.2" />
-                <path d="M62 111 L70 122 L78 111" fill="none" stroke="#F59CB8" strokeWidth="2" />
-                <line x1="55" y1="130" x2="85" y2="130" stroke="#F59CB8" strokeWidth="2.4" strokeDasharray="3 3" />
-                <path d="M48 135 L92 135 L99 154 Q70 160 41 154 Z" fill="#6F7480" stroke="#4D525E" strokeWidth="1.2" />
-                <line x1="58" y1="136" x2="55" y2="155" stroke="#FFFFFF" strokeWidth="1.2" opacity="0.5" />
-                <line x1="70" y1="136" x2="70" y2="156" stroke="#FFFFFF" strokeWidth="1.2" opacity="0.5" />
-                <line x1="82" y1="136" x2="85" y2="155" stroke="#FFFFFF" strokeWidth="1.2" opacity="0.5" />
-                <line x1="45" y1="146" x2="95" y2="146" stroke="#FFFFFF" strokeWidth="1.2" opacity="0.5" />
+              <g strokeLinejoin="round" strokeLinecap="round">
+                <path d="M55 110 C48 112, 43 118, 42 129 C45 131, 49 130, 51 126 L51 136 L89 136 L89 126 C91 130, 95 131, 98 129 C97 118, 92 112, 85 110 Z" fill="#FFFDF8" stroke="#E5DBD0" strokeWidth="1.1" />
+                <path d="M56 111 L63 111 C65 117, 68 121, 70 123 C72 121, 75 117, 77 111 L84 111 C87 119, 88 127, 87 136 Q70 139 53 136 C52 127, 53 119, 56 111 Z" fill="#FFF2E2" stroke="#E5CBB4" strokeWidth="1.15" />
+                <path d="M62 111 C65 118, 68 122, 70 124 C72 122, 75 118, 78 111" fill="none" stroke="#F08EAE" strokeWidth="1.8" />
+                <path d="M54 131 Q70 134 86 131" fill="none" stroke="#F08EAE" strokeWidth="2" strokeDasharray="3 3" />
+                <path d="M50 135 Q70 138 90 135 C94 143, 98 149, 99 155 C86 160, 54 160, 41 155 C42 149, 46 143, 50 135 Z" fill="#6F7482" stroke="#4D525F" strokeWidth="1.15" />
+                <path d="M58 137 L55 156 M70 137 L70 158 M82 137 L85 156" stroke="#FFFFFF" strokeWidth="1.1" opacity="0.45" />
+                <path d="M45 147 Q70 151 95 147" fill="none" stroke="#FFFFFF" strokeWidth="1.1" opacity="0.45" />
               </g>
             );
           case "red_blazer":
             return (
-              <g>
-                <path d="M49 110 L91 110 L94 138 L46 138 Z" fill="#C93B4B" stroke="#962332" strokeWidth="1.3" />
-                <polygon points="62,110 70,126 78,110" fill="#FFFFFF" />
-                <polygon points="68,114 72,114 71,123 69,123" fill="#FFD452" />
-                <path d="M48 137 L92 137 L98 155 Q70 160 42 155 Z" fill="#2F6F4E" stroke="#1E4D35" strokeWidth="1.2" />
-                <line x1="44" y1="147" x2="96" y2="147" stroke="#C93B4B" strokeWidth="1.4" opacity="0.7" />
-                <line x1="62" y1="138" x2="60" y2="156" stroke="#FFD452" strokeWidth="1" opacity="0.6" />
-                <line x1="78" y1="138" x2="80" y2="156" stroke="#FFD452" strokeWidth="1" opacity="0.6" />
+              <g strokeLinejoin="round" strokeLinecap="round">
+                <path d="M55 110 C48 112, 43 118, 42 131 C45 133, 49 132, 50 128 L49 138 Q70 141 91 138 L90 128 C91 132, 95 133, 98 131 C97 118, 92 112, 85 110 Z" fill="#C93B4B" stroke="#962332" strokeWidth="1.2" />
+                <path d="M62 110 C65 118, 68 123, 70 126 C72 123, 75 118, 78 110 Z" fill="#FFFFFF" />
+                <path d="M68 114 L72 114 L71.5 123 L70 125 L68.5 123 Z" fill="#FFD452" stroke="#CFA028" strokeWidth="0.7" />
+                <path d="M50 137 Q70 140 90 137 C94 144, 97 150, 98 155 C84 160, 56 160, 42 155 C43 150, 46 144, 50 137 Z" fill="#2F6F4E" stroke="#1E4D35" strokeWidth="1.15" />
+                <path d="M45 147 Q70 151 95 147" fill="none" stroke="#C93B4B" strokeWidth="1.3" opacity="0.75" />
+                <path d="M61 139 L59 157 M79 139 L81 157" stroke="#FFD452" strokeWidth="0.95" opacity="0.6" />
               </g>
             );
           case "brown_pinafore":
             return (
-              <g>
-                <path d="M48 110 L92 110 L94 128 L46 128 Z" fill="#FFF3B0" stroke="#E8CE72" strokeWidth="1.2" />
-                <path d="M55 110 L85 110 L98 155 Q70 162 42 155 Z" fill="#6D473A" stroke="#4D2F26" strokeWidth="1.3" />
-                <polygon points="62,111 70,122 78,111" fill="#FFF3B0" />
-                <circle cx="70" cy="121" r="3.6" fill="#C93B4B" />
+              <g strokeLinejoin="round" strokeLinecap="round">
+                <path d="M55 110 C47 112, 42 118, 41 128 C44 131, 50 130, 52 125 L88 125 C90 130, 96 131, 99 128 C98 118, 93 112, 85 110 Z" fill="#FFF2B2" stroke="#E2C76B" strokeWidth="1.1" />
+                <path d="M56 111 L84 111 C88 126, 94 142, 98 155 C84 161, 56 161, 42 155 C46 142, 52 126, 56 111 Z" fill="#6F4A3D" stroke="#4D2F26" strokeWidth="1.2" />
+                <path d="M62 111 C65 117, 68 121, 70 123 C72 121, 75 117, 78 111 Z" fill="#FFF2B2" />
+                <path d="M70 121 C65 119, 63 123, 66 126 L70 124 L74 126 C77 123, 75 119, 70 121 Z" fill="#D14454" stroke="#9E2A38" strokeWidth="0.85" />
+                <path d="M55 134 Q70 137 85 134" fill="none" stroke="#4D2F26" strokeWidth="1" opacity="0.45" />
               </g>
             );
           case "tie_plaid":
             return (
-              <g>
-                <path d="M49 110 L91 110 L93 137 L47 137 Z" fill="#FFFFFF" stroke="#DCD7DE" strokeWidth="1.3" />
-                <polygon points="67,111 73,111 72,132 70,136 68,132" fill="#2A262E" />
-                <path d="M48 136 L92 136 L99 154 Q70 160 41 154 Z" fill="#4E535E" stroke="#2F333B" strokeWidth="1.2" />
-                <line x1="45" y1="146" x2="95" y2="146" stroke="#FFFFFF" strokeWidth="1.3" opacity="0.6" />
-                <line x1="60" y1="137" x2="58" y2="155" stroke="#FFFFFF" strokeWidth="1.3" opacity="0.6" />
-                <line x1="80" y1="137" x2="82" y2="155" stroke="#FFFFFF" strokeWidth="1.3" opacity="0.6" />
+              <g strokeLinejoin="round" strokeLinecap="round">
+                <path d="M55 110 C48 112, 43 118, 42 129 C45 131, 49 130, 51 126 L50 137 Q70 139 90 137 L89 126 C91 130, 95 131, 98 129 C97 118, 92 112, 85 110 Z" fill="#FFFFFF" stroke="#D8D2DA" strokeWidth="1.2" />
+                <path d="M61 110 L70 116 L79 110" fill="none" stroke="#C9C2CC" strokeWidth="1.1" />
+                <path d="M68 113 L72 113 L72.5 131 L70 135.5 L67.5 131 Z" fill="#2B2730" />
+                <path d="M50 136 Q70 139 90 136 C94 143, 98 149, 99 155 C85 160, 55 160, 41 155 C42 149, 46 143, 50 136 Z" fill="#4E535F" stroke="#2F333B" strokeWidth="1.15" />
+                <path d="M45 147 Q70 151 95 147" fill="none" stroke="#FFFFFF" strokeWidth="1.2" opacity="0.55" />
+                <path d="M60 137 L58 156 M80 137 L82 156" stroke="#FFFFFF" strokeWidth="1.2" opacity="0.55" />
               </g>
             );
           case "bear_overalls":
             return (
-              <g>
-                <path d="M49 110 L91 110 L93 138 L47 138 Z" fill="#FFFFFF" stroke="#E0D5CC" strokeWidth="1.2" />
-                <line x1="49" y1="118" x2="91" y2="118" stroke="#8C6A54" strokeWidth="2.4" />
-                <line x1="48" y1="126" x2="92" y2="126" stroke="#8C6A54" strokeWidth="2.4" />
-                <rect x="53" y="122" width="34" height="25" rx="4" fill="#B5835A" stroke="#7A5234" strokeWidth="1.2" />
-                <rect x="55" y="110" width="5.5" height="15" fill="#B5835A" />
-                <rect x="79.5" y="110" width="5.5" height="15" fill="#B5835A" />
-                <rect x="53" y="144" width="14.5" height="16" rx="3.5" fill="#B5835A" stroke="#7A5234" strokeWidth="1.1" />
-                <rect x="72.5" y="144" width="14.5" height="16" rx="3.5" fill="#B5835A" stroke="#7A5234" strokeWidth="1.1" />
-                <circle cx="65" cy="130" r="2.8" fill="#E8C097" />
-                <circle cx="75" cy="130" r="2.8" fill="#E8C097" />
-                <ellipse cx="70" cy="134" rx="7" ry="5.5" fill="#FFF3E6" stroke="#9C6B43" strokeWidth="1" />
-                <circle cx="67.8" cy="133.5" r="1" fill="#4A322D" />
-                <circle cx="72.2" cy="133.5" r="1" fill="#4A322D" />
-                <circle cx="70" cy="135.2" r="1.2" fill="#8C5230" />
+              <g strokeLinejoin="round" strokeLinecap="round">
+                <path d="M55 110 C48 112, 43 118, 42 129 C45 131, 49 130, 51 126 L51 137 L89 137 L89 126 C91 130, 95 131, 98 129 C97 118, 92 112, 85 110 Z" fill="#FFFFFF" stroke="#DFD3C8" strokeWidth="1.15" />
+                <path d="M45 118 Q70 120 95 118 M44 125 Q70 127 96 125" fill="none" stroke="#8F6D56" strokeWidth="2.1" opacity="0.85" />
+                <path d="M56 110 C55 115, 55 119, 55 123 L60.5 123 C60.5 119, 60.5 115, 61 110 Z" fill="#B8865D" stroke="#7A5234" strokeWidth="0.95" />
+                <path d="M79 110 C79.5 115, 79.5 119, 79.5 123 L85 123 C85 119, 85 115, 84 110 Z" fill="#B8865D" stroke="#7A5234" strokeWidth="0.95" />
+                <path d="M54 122 Q70 124 86 122 C88 131, 88 139, 87 146 L86 159 C83 161, 76 161, 73 159 L72 147 Q70 146 68 147 L67 159 C64 161, 57 161, 54 159 L53 146 C52 139, 52 131, 54 122 Z" fill="#B8865D" stroke="#7A5234" strokeWidth="1.15" />
+                <path d="M54 156 L67 156 M73 156 L86 156" stroke="#7A5234" strokeWidth="1" opacity="0.45" />
+                <circle cx="65" cy="130" r="2.7" fill="#E8C097" stroke="#9A6B43" strokeWidth="0.8" />
+                <circle cx="75" cy="130" r="2.7" fill="#E8C097" stroke="#9A6B43" strokeWidth="0.8" />
+                <ellipse cx="70" cy="134.5" rx="7" ry="5.5" fill="#FFF4E8" stroke="#9A6B43" strokeWidth="0.95" />
+                <circle cx="67.7" cy="134" r="1" fill="#4A322D" />
+                <circle cx="72.3" cy="134" r="1" fill="#4A322D" />
+                <ellipse cx="70" cy="135.8" rx="1.4" ry="1" fill="#8C5230" />
               </g>
             );
           case "white_cardigan":
             return (
-              <g>
-                <path d="M48 110 L92 110 L99 154 Q70 160 41 154 Z" fill="#FFFFFF" stroke="#E8DFE4" strokeWidth="1.4" />
-                <rect x="61" y="111" width="18" height="36" fill="#F8F1F4" />
-                <path d="M65 113 L70 119 L75 113" fill="none" stroke="#4A4446" strokeWidth="1.5" />
-                <line x1="61" y1="111" x2="61" y2="152" stroke="#E0D5DC" strokeWidth="1.2" />
-                <line x1="79" y1="111" x2="79" y2="152" stroke="#E0D5DC" strokeWidth="1.2" />
+              <g strokeLinejoin="round" strokeLinecap="round">
+                <path d="M55 110 C47 112, 42 119, 41 132 C44 134, 48 133, 50 128 C48 138, 44 147, 41 154 C54 160, 86 160, 99 154 C96 147, 92 138, 90 128 C92 133, 96 134, 99 132 C98 119, 93 112, 85 110 Z" fill="#FFFFFF" stroke="#E4D9DF" strokeWidth="1.2" />
+                <path d="M61 111 L79 111 L79 151 Q70 154 61 151 Z" fill="#F8EFF3" />
+                <path d="M64 113 Q70 120 76 113" fill="none" stroke="#6E6268" strokeWidth="1.35" />
+                <path d="M61 111 L61 151 M79 111 L79 151" stroke="#DCCED6" strokeWidth="1.15" />
+                <circle cx="58.5" cy="124" r="1.3" fill="#E8B8C8" />
+                <circle cx="58.5" cy="133" r="1.3" fill="#E8B8C8" />
               </g>
             );
           case "pink_shirt_jeans":
             return (
-              <g>
-                <path d="M49 110 L91 110 L93 139 L47 139 Z" fill={outfit} stroke="rgba(0,0,0,0.08)" strokeWidth="1.2" />
-                <polygon points="62,110 70,119 78,110" fill="#FFFFFF" />
-                <line x1="70" y1="119" x2="70" y2="139" stroke="#FFFFFF" strokeWidth="1.4" opacity="0.8" />
-                <rect x="52" y="138" width="16" height="22" rx="4" fill="#9BB8D8" stroke="#6E8EB3" strokeWidth="1.1" />
-                <rect x="72" y="138" width="16" height="22" rx="4" fill="#9BB8D8" stroke="#6E8EB3" strokeWidth="1.1" />
+              <g strokeLinejoin="round" strokeLinecap="round">
+                <path d="M55 110 C48 112, 43 118, 42 130 C45 132, 49 131, 51 127 L50 139 Q70 142 90 139 L89 127 C91 131, 95 132, 98 130 C97 118, 92 112, 85 110 Z" fill={outfit} stroke="rgba(80,40,55,0.16)" strokeWidth="1.15" />
+                <path d="M61 110 C64 115, 67 118, 70 119 C73 118, 76 115, 79 110 Z" fill="#FFFFFF" />
+                <path d="M70 119 L70 140" stroke="#FFFFFF" strokeWidth="1.35" opacity="0.85" />
+                <path d="M52 138 Q70 140 88 138 L87 159 C83 161, 76 161, 73 159 L71.5 147 Q70 146 68.5 147 L67 159 C64 161, 57 161, 53 159 Z" fill="#9BB8D8" stroke="#6E8EB3" strokeWidth="1.1" />
+                <path d="M54 155.5 L66.5 155.5 M73.5 155.5 L86 155.5" stroke="#DDEAF7" strokeWidth="1.1" opacity="0.7" />
               </g>
             );
           case "floral_kimono":
             return (
-              <g>
-                <path d="M47 110 L93 110 L102 158 Q70 165 38 158 Z" fill="#D94A4A" stroke="#9E2430" strokeWidth="1.4" />
-                <path d="M55 110 L76 130 L50 130 Z" fill="#FFF7EE" />
-                <path d="M85 110 L64 130 L90 130 Z" fill="#E85A5A" stroke="#FFD452" strokeWidth="1.2" />
-                <rect x="48" y="129" width="44" height="10" rx="2" fill="#2A2429" stroke="#FFD452" strokeWidth="1.4" />
-                <circle cx="70" cy="134" r="4" fill="#FF85A8" stroke="#FFFFFF" strokeWidth="1.2" />
-                <circle cx="54" cy="148" r="3.5" fill="#FFD1E1" />
-                <circle cx="84" cy="146" r="3.8" fill="#FFF2A6" />
-                <circle cx="68" cy="152" r="3.2" fill="#FFFFFF" />
+              <g strokeLinejoin="round" strokeLinecap="round">
+                <path d="M54 110 C45 112, 40 120, 39 135 C42 138, 47 137, 50 133 C47 143, 43 151, 40 158 C54 164, 86 164, 100 158 C97 151, 93 143, 90 133 C93 137, 98 138, 101 135 C100 120, 95 112, 86 110 Z" fill="#D94B4F" stroke="#9B242F" strokeWidth="1.25" />
+                <path d="M56 110 L75 129 L52 129 Z" fill="#FFF7EE" />
+                <path d="M84 110 L65 129 L88 129 Z" fill="#E85A5E" stroke="#FFD452" strokeWidth="1.15" />
+                <path d="M49 128 Q70 131 91 128 L92 138 Q70 141 48 138 Z" fill="#2A2429" stroke="#FFD452" strokeWidth="1.25" />
+                <circle cx="70" cy="134.5" r="4" fill="#FF89AB" stroke="#FFFFFF" strokeWidth="1.1" />
+                <circle cx="54" cy="148" r="3.4" fill="#FFD1E1" />
+                <circle cx="84" cy="146" r="3.6" fill="#FFF2A6" />
+                <circle cx="68" cy="153" r="3" fill="#FFFFFF" />
+                <path d="M54 140 C52 147, 50 153, 48 159 M86 140 C88 147, 90 153, 92 159" stroke={shade} strokeWidth="1.2" />
               </g>
             );
           case "scarf_street":
             return (
-              <g>
-                <path d="M50 110 L90 110 L92 142 L48 142 Z" fill="#3B3942" stroke="#222026" strokeWidth="1.2" />
-                <rect x="53" y="108" width="34" height="10" rx="5" fill="#A6323B" stroke="#781E26" strokeWidth="1.2" />
-                <rect x="75" y="114" width="8" height="17" rx="3" fill="#B83B45" />
-                <rect x="52" y="140" width="15.5" height="22" rx="4" fill="#26252B" />
-                <rect x="72.5" y="140" width="15.5" height="22" rx="4" fill="#26252B" />
-                <rect x="75" y="149" width="10" height="4" rx="1.5" fill="#E8D0C0" />
+              <g strokeLinejoin="round" strokeLinecap="round">
+                <path d="M55 110 C47 112, 42 119, 41 132 C44 134, 48 133, 50 129 L49 142 Q70 144 91 142 L90 129 C92 133, 96 134, 99 132 C98 119, 93 112, 85 110 Z" fill="#3B3942" stroke="#222026" strokeWidth="1.15" />
+                <path d="M52 111 Q70 118 88 111 C90 116, 88 121, 84 121 Q70 124 56 121 C52 121, 50 116, 52 111 Z" fill="#B53842" stroke="#781E26" strokeWidth="1.1" />
+                <path d="M75 117 C79 117, 83 120, 83 132 C81 134, 77 134, 75 132 Z" fill="#C4414B" stroke="#781E26" strokeWidth="1" />
+                <path d="M52 140 Q70 142 88 140 L87 160 C83 162, 76 162, 73 160 L71.5 148 Q70 147 68.5 148 L67 160 C64 162, 57 162, 53 160 Z" fill="#26252C" stroke="#18171C" strokeWidth="1" />
+                <rect x="75" y="150" width="9.5" height="3.6" rx="1.8" fill="#E8D0C0" />
               </g>
             );
           case "street_tee":
             return (
-              <g>
-                <path d="M47 110 L93 110 L95 142 L45 142 Z" fill="#FFFFFF" stroke="#DCD7DE" strokeWidth="1.3" />
-                <path d="M62 120 L78 120 L74 132 L68 126 L62 132 Z" fill="#2A262E" />
-                <rect x="52" y="141" width="16" height="14" rx="3.5" fill="#F2F0F4" stroke="#D5D0DA" strokeWidth="1.1" />
-                <rect x="72" y="141" width="16" height="14" rx="3.5" fill="#F2F0F4" stroke="#D5D0DA" strokeWidth="1.1" />
+              <g strokeLinejoin="round" strokeLinecap="round">
+                <path d="M54 110 C46 112, 41 119, 40 131 C43 133, 47 132, 49 128 L48 142 Q70 145 92 142 L91 128 C93 132, 97 133, 100 131 C99 119, 94 112, 86 110 Z" fill="#FFFFFF" stroke="#D8D2DC" strokeWidth="1.2" />
+                <path d="M62 110 Q70 116 78 110" fill="none" stroke="#D8D2DC" strokeWidth="1.3" />
+                <path d="M63 121 L77 121 L74 132 L70 127 L66 132 Z" fill="#2A262E" />
+                <path d="M52 141 Q70 143 88 141 L87 154 C83 156, 76 156, 73 154 L71.5 147 Q70 146 68.5 147 L67 154 C64 156, 57 156, 53 154 Z" fill="#F2F0F5" stroke="#D2CCD8" strokeWidth="1.1" />
               </g>
             );
           case "varsity":
             return (
-              <g>
-                <path d="M49 110 L91 110 L93 142 L47 142 Z" fill={outfit} />
-                <rect x="47" y="110" width="11" height="27" rx="4" fill="#FFFFFF" stroke="#E0D8DC" strokeWidth="1" />
-                <rect x="82" y="110" width="11" height="27" rx="4" fill="#FFFFFF" stroke="#E0D8DC" strokeWidth="1" />
-                <line x1="70" y1="112" x2="70" y2="142" stroke="#FFFFFF" strokeWidth="1.8" />
-                <rect x="52" y="141" width="16" height="20" rx="4" fill="#3B4254" />
-                <rect x="72" y="141" width="16" height="20" rx="4" fill="#3B4254" />
+              <g strokeLinejoin="round" strokeLinecap="round">
+                <path d="M55 110 C48 112, 43 119, 41 133 C44 135, 48 134, 50 130 L50 142 Q70 144 90 142 L90 130 C92 134, 96 135, 99 133 C97 119, 92 112, 85 110 Z" fill={outfit} stroke="rgba(0,0,0,0.12)" strokeWidth="1.15" />
+                <path d="M55 110 C48 112, 43 119, 41 133 C44 135, 48 134, 50 130 L54 115 Z" fill="#FFFFFF" stroke="#DFD7DC" strokeWidth="1" />
+                <path d="M85 110 C92 112, 97 119, 99 133 C96 135, 92 134, 90 130 L86 115 Z" fill="#FFFFFF" stroke="#DFD7DC" strokeWidth="1" />
+                <line x1="70" y1="112" x2="70" y2="142" stroke="#FFFFFF" strokeWidth="1.7" />
+                <path d="M52 141 Q70 143 88 141 L87 159 C83 161, 76 161, 73 159 L71.5 148 Q70 147 68.5 148 L67 159 C64 161, 57 161, 53 159 Z" fill="#3B4254" stroke="#282D3B" strokeWidth="1" />
               </g>
             );
           case "suit_formal":
             return (
-              <g>
-                <path d="M49 110 L91 110 L93 143 L47 143 Z" fill={outfit} stroke="rgba(0,0,0,0.14)" strokeWidth="1.2" />
-                <polygon points="62,110 70,128 78,110" fill="#FFFFFF" />
-                <polygon points="68,114 72,114 71,126 69,126" fill="#C84B5B" />
-                <rect x="52" y="142" width="16" height="20" rx="4" fill={outfit} />
-                <rect x="72" y="142" width="16" height="20" rx="4" fill={outfit} />
+              <g strokeLinejoin="round" strokeLinecap="round">
+                <path d="M55 110 C48 112, 43 119, 42 132 C45 134, 49 133, 50 129 L49 143 Q70 146 91 143 L90 129 C91 133, 95 134, 98 132 C97 119, 92 112, 85 110 Z" fill={outfit} stroke="rgba(0,0,0,0.16)" strokeWidth="1.15" />
+                <path d="M62 110 C65 119, 68 124, 70 128 C72 124, 75 119, 78 110 Z" fill="#FFFFFF" />
+                <path d="M68 114 L72 114 L71.5 125 L70 127.5 L68.5 125 Z" fill="#C84B5B" />
+                <path d="M52 142 Q70 144 88 142 L87 160 C83 162, 76 162, 73 160 L71.5 149 Q70 148 68.5 149 L67 160 C64 162, 57 162, 53 160 Z" fill={outfit} stroke="rgba(0,0,0,0.16)" strokeWidth="1" />
               </g>
             );
           default:
             return (
-              <g>
-                <path d="M48 110 L92 110 L95 142 L45 142 Z" fill={outfit} stroke="rgba(0,0,0,0.08)" strokeWidth="1.2" />
-                <path d="M58 110 Q70 120 82 110" fill="none" stroke="#FFFFFF" strokeWidth="2.4" opacity="0.85" />
-                <line x1="65" y1="117" x2="65" y2="127" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
-                <line x1="75" y1="117" x2="75" y2="127" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
-                <rect x="58" y="129" width="24" height="10" rx="4" fill="rgba(255,255,255,0.28)" />
-                <rect x="52" y="141" width="16" height="20" rx="4" fill="#3D4659" />
-                <rect x="72" y="141" width="16" height="20" rx="4" fill="#3D4659" />
+              <g strokeLinejoin="round" strokeLinecap="round">
+                <path d="M54 110 C46 112, 41 119, 40 133 C43 135, 48 134, 50 129 L49 142 Q70 145 91 142 L90 129 C92 134, 97 135, 100 133 C99 119, 94 112, 86 110 Z" fill={outfit} stroke="rgba(80,45,60,0.15)" strokeWidth="1.15" />
+                <path d="M57 110 Q70 120 83 110" fill="none" stroke="#FFFFFF" strokeWidth="2.2" opacity="0.88" />
+                <line x1="65" y1="117" x2="65" y2="127" stroke="#FFFFFF" strokeWidth="1.7" />
+                <line x1="75" y1="117" x2="75" y2="127" stroke="#FFFFFF" strokeWidth="1.7" />
+                <path d="M58 130 Q70 132 82 130 L84 139 Q70 141 56 139 Z" fill="rgba(255,255,255,0.28)" />
+                <path d="M52 141 Q70 143 88 141 L87 159 C83 161, 76 161, 73 159 L71.5 148 Q70 147 68.5 148 L67 159 C64 161, 57 161, 53 159 Z" fill="#3D4659" stroke="#282F3D" strokeWidth="1" />
               </g>
             );
         }
@@ -2708,18 +2709,19 @@
         const eye = c.eyeColor || "#5A382C";
         const bg = noBg ? "transparent" : (c.bg || "#FFEBF2");
         const activePose = pose || c.pose || "stand";
+        const gid = React.useMemo(() => "av_" + Math.random().toString(36).slice(2, 8), []);
 
         const leftArm = activePose === "wave" || activePose === "jump"
-          ? <path d="M52 114 C36 104, 28 92, 34 86 C39 83, 46 92, 54 106" fill={skin} stroke="#E8C7B6" strokeWidth="0.9" />
+          ? <path d="M52 114 C40 105, 31 94, 34 86 C37 82, 44 88, 50 98 C53 103, 55 108, 55 112 Z" fill={skin} stroke="#E4C1B0" strokeWidth="0.85" strokeLinejoin="round" />
           : activePose === "heart"
-            ? <path d="M52 114 C40 120, 44 134, 58 134 C62 134, 62 126, 55 124" fill={skin} stroke="#E8C7B6" strokeWidth="0.9" />
-            : <path d="M52 114 C40 120, 36 134, 42 142 C46 146, 52 142, 54 132" fill={skin} stroke="#E8C7B6" strokeWidth="0.9" />;
+            ? <path d="M52 114 C42 119, 43 132, 56 134 C61 134.5, 62 128, 56 125 C51 123, 51 118, 54 115 Z" fill={skin} stroke="#E4C1B0" strokeWidth="0.85" strokeLinejoin="round" />
+            : <path d="M53 114 C43 119, 38 131, 42 140 C44.5 144.5, 50.5 142.5, 52.5 135 C54 129, 55 122, 55 116 Z" fill={skin} stroke="#E4C1B0" strokeWidth="0.85" strokeLinejoin="round" />;
 
         const rightArm = activePose === "peace" || activePose === "jump"
-          ? <path d="M88 114 C104 104, 112 92, 106 86 C101 83, 94 92, 86 106" fill={skin} stroke="#E8C7B6" strokeWidth="0.9" />
+          ? <path d="M88 114 C100 105, 109 94, 106 86 C103 82, 96 88, 90 98 C87 103, 85 108, 85 112 Z" fill={skin} stroke="#E4C1B0" strokeWidth="0.85" strokeLinejoin="round" />
           : activePose === "heart"
-            ? <path d="M88 114 C100 120, 96 134, 82 134 C78 134, 78 126, 85 124" fill={skin} stroke="#E8C7B6" strokeWidth="0.9" />
-            : <path d="M88 114 C100 120, 104 134, 98 142 C94 146, 88 142, 86 132" fill={skin} stroke="#E8C7B6" strokeWidth="0.9" />;
+            ? <path d="M88 114 C98 119, 97 132, 84 134 C79 134.5, 78 128, 84 125 C89 123, 89 118, 86 115 Z" fill={skin} stroke="#E4C1B0" strokeWidth="0.85" strokeLinejoin="round" />
+            : <path d="M87 114 C97 119, 102 131, 98 140 C95.5 144.5, 89.5 142.5, 87.5 135 C86 129, 85 122, 85 116 Z" fill={skin} stroke="#E4C1B0" strokeWidth="0.85" strokeLinejoin="round" />;
 
         const legsTransform = activePose === "jump" ? "translate(0,-6)" : "";
         const bodyTransform = activePose === "jump" ? "translate(0,-6)" : "";
@@ -2737,24 +2739,42 @@
             className={`shrink-0 ${noBg ? "" : `border border-[var(--line)] ${fullBody ? "rounded-[1.8rem]" : "rounded-2xl"}`} ${className}`}
             style={{ background: bg, overflow: "visible" }}
           >
+            <defs>
+              <radialGradient id={`${gid}_face`} cx="45%" cy="38%" r="65%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.32" />
+                <stop offset="55%" stopColor={skin} stopOpacity="0" />
+                <stop offset="100%" stopColor="#C99684" stopOpacity="0.18" />
+              </radialGradient>
+              <radialGradient id={`${gid}_blush`} cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#FF94B2" stopOpacity="0.48" />
+                <stop offset="100%" stopColor="#FF94B2" stopOpacity="0" />
+              </radialGradient>
+              <linearGradient id={`${gid}_neck`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#C99684" stopOpacity="0.28" />
+                <stop offset="100%" stopColor={skin} stopOpacity="0" />
+              </linearGradient>
+            </defs>
             {!noBg && (
               <>
-                <circle cx="24" cy="24" r="3" fill="#FFFFFF" opacity="0.7" />
-                <circle cx="116" cy="28" r="2.5" fill="#FFFFFF" opacity="0.7" />
-                <circle cx="118" cy="96" r="3" fill="#FFFFFF" opacity="0.55" />
+                <circle cx="24" cy="24" r="3" fill="#FFFFFF" opacity="0.72" />
+                <circle cx="116" cy="28" r="2.5" fill="#FFFFFF" opacity="0.72" />
+                <circle cx="118" cy="96" r="3" fill="#FFFFFF" opacity="0.58" />
               </>
             )}
             {fullBody && (
-              <ellipse cx="70" cy="176" rx="34" ry="8" fill="rgba(81,74,76,0.14)" />
+              <ellipse cx="70" cy="176" rx="32" ry="7.5" fill="rgba(81,74,76,0.13)" />
             )}
             <g className={animClass} transform={bodyTransform}>
               {renderParasolBackSvg(c.acc)}
               {renderBackHairSvg(c.hairStyle, hair)}
               <g>
-                <rect x="64" y="101" width="12" height="11" rx="4" fill={skin} />
+                {/* Smooth tapered neck with soft chin shadow */}
+                <path d="M64.5 99 C64.5 103, 63.5 109, 62 113 L78 113 C76.5 109, 75.5 103, 75.5 99 Z" fill={skin} />
+                <path d="M64.5 99 C64.5 103, 63.5 109, 62 113 L78 113 C76.5 109, 75.5 103, 75.5 99 Z" fill={`url(#${gid}_neck)`} />
+                {/* Smooth tapered legs */}
                 <g transform={legsTransform}>
-                  <rect x="55" y="144" width="11" height="24" rx="5.5" fill={skin} />
-                  <rect x="74" y="144" width="11" height="24" rx="5.5" fill={skin} />
+                  <path d="M55.5 143 C55 152, 56 160, 57.5 167 C58.5 169.5, 63.5 169.5, 64.5 167 C66 160, 66.5 152, 66 143 Z" fill={skin} stroke="#E4C1B0" strokeWidth="0.75" />
+                  <path d="M74 143 C73.5 152, 74 160, 75.5 167 C76.5 169.5, 81.5 169.5, 82.5 167 C84 160, 85 152, 84.5 143 Z" fill={skin} stroke="#E4C1B0" strokeWidth="0.75" />
                   {renderShoesSvg(c.shoes || "brown_loafer", outfit)}
                 </g>
                 {leftArm}
@@ -2764,10 +2784,17 @@
                   <path d="M70 139 C65 135, 62 132.5, 62 129.8 C62 127.8, 63.6 126.4, 65.5 126.4 C67 126.4, 68.5 127.2, 70 128.6 C71.5 127.2, 73 126.4, 74.5 126.4 C76.4 126.4, 78 127.8, 78 129.8 C78 132.5, 75 135, 70 139 Z" fill="#FF7597" stroke="#FFFFFF" strokeWidth="1.2" />
                 )}
               </g>
-              <ellipse cx="70" cy="68" rx="35.5" ry="34.5" fill={skin} stroke="rgba(180,140,120,0.22)" strokeWidth="1" />
-              <ellipse cx="70" cy="54" rx="24" ry="14" fill="#FFFFFF" opacity="0.2" />
-              <circle cx="34.5" cy="74" r="5.5" fill={skin} />
-              <circle cx="105.5" cy="74" r="5.5" fill={skin} />
+              {/* Soft rounded ears with inner detail */}
+              <ellipse cx="35" cy="73" rx="5.2" ry="6.2" fill={skin} stroke="#E4C1B0" strokeWidth="0.8" />
+              <ellipse cx="35.5" cy="73.5" rx="2.4" ry="3.2" fill="#F2BFB2" opacity="0.42" />
+              <ellipse cx="105" cy="73" rx="5.2" ry="6.2" fill={skin} stroke="#E4C1B0" strokeWidth="0.8" />
+              <ellipse cx="104.5" cy="73.5" rx="2.4" ry="3.2" fill="#F2BFB2" opacity="0.42" />
+              {/* Soft anime/chibi contoured face */}
+              <path d="M35.5 65 C35.5 42, 50 32.5, 70 32.5 C90 32.5, 104.5 42, 104.5 65 C104.5 87.5, 91 101.5, 70 102.5 C49 101.5, 35.5 87.5, 35.5 65 Z" fill={skin} stroke="rgba(180,140,120,0.28)" strokeWidth="0.95" />
+              <path d="M35.5 65 C35.5 42, 50 32.5, 70 32.5 C90 32.5, 104.5 42, 104.5 65 C104.5 87.5, 91 101.5, 70 102.5 C49 101.5, 35.5 87.5, 35.5 65 Z" fill={`url(#${gid}_face)`} />
+              {/* Soft rosy cheek glow */}
+              <ellipse cx="48.5" cy="79" rx="7.5" ry="4.5" fill={`url(#${gid}_blush)`} />
+              <ellipse cx="91.5" cy="79" rx="7.5" ry="4.5" fill={`url(#${gid}_blush)`} />
               {renderFrontHairSvg(c.hairStyle, hair)}
               {renderFaceFeaturesSvg(c.face, eye, c.gender)}
               {renderAccSvg(c.acc, outfit, hair)}
@@ -6536,6 +6563,32 @@
           if (!rid || (!textVal && !imgVal && !metaVal)) return;
           setChatSending(true);
           const nowTime = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+          const tempId = `tmp_${Date.now()}`;
+          if (!overridePayload) {
+            setChatInput("");
+            setChatImgDraft("");
+          }
+          setChatStickerOpen(false);
+          if (rid === activeRoomId) {
+            setRoomMessages((prev) => [
+              ...(Array.isArray(prev) ? prev : []),
+              {
+                id: tempId,
+                senderCode: socialProfile.code,
+                senderName: displayNameNow,
+                senderAvatar: socialProfile.avatar || "",
+                senderMood: chatMyMood,
+                msgType: msgTypeVal,
+                meta: metaVal,
+                text: textVal,
+                img: imgVal,
+                time: nowTime,
+                date: todayStr(),
+                optimistic: true,
+              },
+            ]);
+            setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: "smooth" }), 30);
+          }
           try {
             const res = await socialApiPost({
               action: "sendMessage",
@@ -9154,19 +9207,29 @@
                               style={{ fontFamily: diaryCover.font }}
                               className="cursor-text py-1 text-center text-[22px] font-extrabold leading-relaxed flex flex-wrap justify-center items-center"
                             >
-                              {Array.from(diaryCover.title || "My Money Diary").map((ch, idx) => {
-                                if (ch === " ") return <span key={idx} className="inline-block w-2.5" />;
-                                if (ch === "\n") return <span key={idx} className="basis-full h-1" />;
-                                const rot = ((idx % 5) - 2) * 3;
-                                if (diaryCover.titleStyle === "fabric") {
-                                  return <span key={idx} className="patch-letter" style={{ backgroundColor: PATCH_PALETTE[idx % PATCH_PALETTE.length], transform: `rotate(${rot}deg)` }}>{ch}</span>;
-                                }
-                                if (diaryCover.titleStyle === "cutout") {
-                                  const cp = CUTOUT_PALETTE[idx % CUTOUT_PALETTE.length];
-                                  return <span key={idx} className="cutout-letter" style={{ backgroundColor: cp.bg, color: cp.fg, transform: `rotate(${rot}deg)` }}>{ch}</span>;
-                                }
-                                return <span key={idx} className="candy-letter" style={{ color: CANDY_PALETTE[idx % CANDY_PALETTE.length], transform: `rotate(${rot}deg)` }}>{ch}</span>;
-                              })}
+                              {(diaryCover.title || "My Money Diary").split("\n").map((line, lIdx) => (
+                                <span key={`ln-${lIdx}`} className="basis-full flex flex-wrap justify-center items-center gap-x-2 gap-y-1 my-0.5">
+                                  {line.split(/(\s+)/).filter(Boolean).map((word, wIdx) => {
+                                    if (/^\s+$/.test(word)) return null;
+                                    return (
+                                      <span key={`w-${lIdx}-${wIdx}`} className="inline-flex items-center whitespace-nowrap">
+                                        {Array.from(word).map((ch, cIdx) => {
+                                          const idx = lIdx * 17 + wIdx * 7 + cIdx;
+                                          const rot = ((idx % 5) - 2) * 2.5;
+                                          if (diaryCover.titleStyle === "fabric") {
+                                            return <span key={cIdx} className="patch-letter" style={{ backgroundColor: PATCH_PALETTE[idx % PATCH_PALETTE.length], transform: `rotate(${rot}deg)` }}>{ch}</span>;
+                                          }
+                                          if (diaryCover.titleStyle === "cutout") {
+                                            const cp = CUTOUT_PALETTE[idx % CUTOUT_PALETTE.length];
+                                            return <span key={cIdx} className="cutout-letter" style={{ backgroundColor: cp.bg, color: cp.fg, transform: `rotate(${rot}deg)` }}>{ch}</span>;
+                                          }
+                                          return <span key={cIdx} className="candy-letter" style={{ color: CANDY_PALETTE[idx % CANDY_PALETTE.length], transform: `rotate(${rot}deg)` }}>{ch}</span>;
+                                        })}
+                                      </span>
+                                    );
+                                  })}
+                                </span>
+                              ))}
                             </div>
                           )}
                           <textarea
