@@ -463,7 +463,7 @@ module.exports = async function handler(req, res) {
       const action = String(rawAction || "sync");
 
       if (action === "ping" || (!rawAction && !req.query?.code && !req.query?.roomId)) {
-        return res.status(200).json({ ok: true, status: "online", storage, version: "v31" });
+        return res.status(200).json({ ok: true, status: "online", storage, version: "v32" });
       }
 
       if (action === "vapidPublicKey") {
@@ -2171,15 +2171,19 @@ module.exports = async function handler(req, res) {
       if (action === "addSharedDiaryEntry") {
         const code = normCode(body.code);
         const diaryId = String(body.diaryId || "");
-        const text = String(body.text || "").trim().slice(0, 1200);
+        const text = String(body.text || "").trim().slice(0, 1600);
         const images = Array.isArray(body.images) ? body.images.slice(0, 4) : [];
         const video = typeof body.video === "string" ? body.video : "";
         const stickers = Array.isArray(body.stickers) ? body.stickers.slice(0, 12) : [];
         const date = String(body.date || "");
         const location = String(body.location || "").trim().slice(0, 80);
         const pageTheme = String(body.pageTheme || "paper-grid").slice(0, 40);
-        if (!code || !diaryId || (!text && images.length === 0 && !video)) {
-          return res.status(400).json({ ok: false, error: "กรุณาพิมพ์ข้อความหรือแนบรูป/วิดีโอ" });
+        const font = String(body.font || "").slice(0, 60);
+        const templateId = String(body.templateId || "free").slice(0, 32);
+        const calWidget = body.calWidget && typeof body.calWidget === "object" ? body.calWidget : null;
+        const receiptWidget = body.receiptWidget && typeof body.receiptWidget === "object" ? body.receiptWidget : null;
+        if (!code || !diaryId || (!text && images.length === 0 && !video && !calWidget && !receiptWidget && stickers.length === 0)) {
+          return res.status(400).json({ ok: false, error: "กรุณาพิมพ์ข้อความ แนบรูป ปฏิทิน ใบเสร็จ หรือสติกเกอร์ก่อนบันทึก" });
         }
         const diary = await hgetJson(redis, SHARED_DIARY_KEY, diaryId, mem.sharedDiaries);
         if (!diary || !(diary.members || []).includes(code)) return res.status(404).json({ ok: false, error: "ไม่พบไดอารี่นี้" });
@@ -2199,6 +2203,10 @@ module.exports = async function handler(req, res) {
           time: nowTimeStr(),
           location,
           pageTheme,
+          font,
+          templateId,
+          calWidget,
+          receiptWidget,
           reactions: {},
           comments: [],
           createdAt: Date.now(),
