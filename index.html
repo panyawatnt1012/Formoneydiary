@@ -3207,7 +3207,7 @@
       const handleVisitFriendHome = async (targetCode, fallbackUser = null) => {
         if (!targetCode) return;
         if (targetCode === socialProfile.code) {
-          setSocialWorldView("home");
+          setSocialDrawer(null); setSocialWorldView("home");
           return;
         }
         try {
@@ -3217,13 +3217,13 @@
           const owner = d?.owner || fallbackUser || { code: targetCode, displayName: targetCode, character: DEFAULT_CHARACTER };
           setVisitingHome({ owner, home, activeRoomId: home.rooms?.[0]?.id || "living" });
           setVisitGuestNote("");
-          setSocialWorldView("visit");
+          setSocialDrawer(null); setSocialWorldView("visit");
           socialApiPost({ action: "visitHome", visitorCode: socialProfile.code, targetCode }).catch(() => {});
           showToast(`กำลังเยี่ยมบ้านของ ${owner.displayName || owner.name || targetCode} 🏡`);
         } catch {
           const owner = fallbackUser || { code: targetCode, displayName: targetCode, character: DEFAULT_CHARACTER };
           setVisitingHome({ owner, home: DEFAULT_HOME_STATE, activeRoomId: "living" });
-          setSocialWorldView("visit");
+          setSocialDrawer(null); setSocialWorldView("visit");
         }
       };
 
@@ -3280,18 +3280,18 @@
           setActiveRoomId(ntf.refId);
           loadRoomMessages(ntf.refId);
         } else if (ntf.refType === "home") {
-          setSocialWorldView("home");
+          setSocialDrawer(null); setSocialWorldView("home");
           setActiveRoomId(null);
         } else if (ntf.refType === "visit_home" && ntf.refId) {
           handleVisitFriendHome(ntf.refId);
         } else if (ntf.refType === "city") {
           const z = CITY_ZONES.find((cz) => cz.id === ntf.refId) || CITY_ZONES[0];
           setCityPos((p) => ({ ...p, x: z.x, y: z.y, zone: z.id }));
-          setSocialWorldView("city");
+          setSocialDrawer(null); setSocialWorldView("city");
           setActiveRoomId(null);
         } else if (ntf.refType === "clubhouse" && ntf.refId) {
           setActiveClubhouseRoomId(ntf.refId);
-          setSocialWorldView("clubhouse");
+          setSocialDrawer(null); setSocialWorldView("clubhouse");
           setActiveRoomId(null);
         } else if (ntf.refType === "groups") {
           setSocialWorldView("hub");
@@ -6927,116 +6927,194 @@
           return { badge: "แจ้งเตือน", cls: "bg-[var(--bg)] text-[var(--ink-soft)]" };
         };
 
-        // Helper to render Isometric Dollhouse Stage (used for My Home, Visiting Friend's Home, and Group Clubhouse)
-        const renderIsoRoomStage = ({ wallId, floorId, items, avatars, editable, selectedUid, onSelectItem, onCanvasClick }) => {
+        // Helper to render Full-Screen Isometric Dollhouse / City Scene Stage with Direct Drag-and-Drop
+        const renderIsoRoomStage = ({ wallId, floorId, items, avatars, editable, selectedUid, onSelectItem, onMoveItem, onFlipItem, onRemoveItem, onCanvasClick, fullHeight = false, outdoorTheme = null }) => {
           const wallObj = HOME_WALLS.find((w) => w.id === wallId) || HOME_WALLS[0];
           const floorObj = HOME_FLOORS.find((f) => f.id === floorId) || HOME_FLOORS[0];
+          const stageBg = outdoorTheme === "park"
+            ? "linear-gradient(180deg, #CBEFFF 0%, #B4E89B 28%, #98D977 100%)"
+            : outdoorTheme === "plaza"
+              ? "linear-gradient(180deg, #FFEBF3 0%, #E7F5D8 30%, #C5E8A8 100%)"
+              : outdoorTheme === "activity"
+                ? "linear-gradient(180deg, #DFF4FF 0%, #D9F2E6 32%, #B5E6CE 100%)"
+                : "linear-gradient(180deg, #A3DB5B 0%, #8AC63F 100%)";
+
+          const handleStagePointerMove = (e) => {
+            if (!editable || !draggingHomeItemUid || !onMoveItem) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const px = Math.max(10, Math.min(90, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+            const py = Math.max(20, Math.min(88, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
+            onMoveItem(draggingHomeItemUid, px, py);
+          };
+
+          const handleStagePointerUp = () => {
+            if (draggingHomeItemUid) setDraggingHomeItemUid(null);
+          };
+
           return (
             <div
+              onPointerMove={handleStagePointerMove}
+              onPointerUp={handleStagePointerUp}
+              onPointerLeave={handleStagePointerUp}
               onClick={(e) => {
+                if (draggingHomeItemUid) return;
                 if (!onCanvasClick) return;
                 const rect = e.currentTarget.getBoundingClientRect();
                 const px = Math.round(((e.clientX - rect.left) / rect.width) * 100);
                 const py = Math.round(((e.clientY - rect.top) / rect.height) * 100);
-                onCanvasClick(Math.max(12, Math.min(88, px)), Math.max(24, Math.min(86, py)));
+                onCanvasClick(Math.max(10, Math.min(90, px)), Math.max(22, Math.min(88, py)));
               }}
-              className="relative w-full overflow-hidden rounded-[1.8rem] border-2 border-[#E5EED4] shadow-inner select-none cursor-pointer"
-              style={{ height: 335, background: "linear-gradient(180deg, #9BD44E 0%, #8AC63F 100%)" }}
+              className={`relative w-full overflow-hidden select-none cursor-pointer ${fullHeight ? "flex-1 h-full" : "rounded-[1.8rem] border-2 border-[#E5EED4] shadow-inner"}`}
+              style={{ minHeight: fullHeight ? "100%" : 340, background: stageBg, touchAction: editable ? "none" : "manipulation" }}
             >
               {/* Soft isometric garden stepping stones */}
-              <div className="pointer-events-none absolute left-2 bottom-2 flex gap-1.5 opacity-80">
+              <div className="pointer-events-none absolute left-3 bottom-24 flex gap-1.5 opacity-80">
                 {[0, 1, 2, 3, 4].map((st) => (
                   <span key={st} className="h-3 w-5 rounded-md bg-[#E9F1C9] border border-[#C6D98C] -rotate-12" />
                 ))}
               </div>
 
-              {/* Dollhouse Isometric Shell SVG */}
-              <svg viewBox="0 0 400 335" className="pointer-events-none absolute inset-0 h-full w-full">
-                {/* Left Wall */}
-                <polygon points="200,24 22,118 22,226 200,134" fill={wallObj.left} stroke="#FFFFFF" strokeWidth="3" />
-                {/* Right Wall */}
-                <polygon points="200,24 378,118 378,226 200,134" fill={wallObj.right} stroke="#FFFFFF" strokeWidth="3" />
-                {/* Decorative Window on Left Wall */}
-                <polygon points="58,108 148,62 148,136 58,182" fill="#FFFDFD" stroke="#FFFFFF" strokeWidth="4" />
-                <polygon points="64,111 142,71 142,132 64,172" fill="#DCEFFF" />
-                <circle cx="88" cy="112" r="13" fill="#FFB3CE" opacity="0.85" />
-                <circle cx="112" cy="96" r="14" fill="#FFF0F6" opacity="0.9" />
-                <circle cx="128" cy="86" r="10" fill="#FF8EB1" opacity="0.85" />
-                {/* Cute Door on Right Wall */}
-                <polygon points="316,104 358,126 358,204 316,182" fill="#FFD3E2" stroke="#FFFFFF" strokeWidth="2.5" />
-                <polygon points="326,118 348,130 348,154 326,142" fill="#FFF8FA" stroke="#D96C8A" strokeWidth="1.5" />
-                <circle cx="323" cy="158" r="3" fill="#D99B1E" />
-                {/* Floor Diamond */}
-                <polygon points="200,134 378,226 200,318 22,226" fill={floorObj.bg} stroke="#FFFFFF" strokeWidth="3.5" />
-                {/* Floor Plank / Tile Lines */}
-                {[1, 2, 3, 4, 5, 6].map((idx) => (
-                  <g key={idx} stroke={floorObj.line} strokeWidth="1.2">
-                    <line x1={200 - idx * 25} y1={134 + idx * 13} x2={378 - idx * 25} y2={226 + idx * 13} />
-                    <line x1={200 + idx * 25} y1={134 + idx * 13} x2={22 + idx * 25} y2={226 + idx * 13} />
-                  </g>
-                ))}
-              </svg>
+              {outdoorTheme ? (
+                <svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full">
+                  {outdoorTheme === "plaza" && (
+                    <g>
+                      <polygon points="200,90 390,220 200,360 10,220" fill="#FFF7EE" stroke="#F4C7D7" strokeWidth="4" />
+                      <ellipse cx="200" cy="215" rx="48" ry="26" fill="#B8E7FA" stroke="#7AC8EC" strokeWidth="3" />
+                      <ellipse cx="200" cy="205" rx="22" ry="12" fill="#E3F6FF" stroke="#85D2F5" strokeWidth="2" />
+                      <circle cx="200" cy="192" r="9" fill="#FFFFFF" stroke="#85D2F5" strokeWidth="2" />
+                      <circle cx="70" cy="120" r="24" fill="#FFB8D2" opacity="0.88" />
+                      <circle cx="330" cy="125" r="22" fill="#FFC8DD" opacity="0.88" />
+                    </g>
+                  )}
+                  {outdoorTheme === "park" && (
+                    <g>
+                      <ellipse cx="200" cy="235" rx="150" ry="95" fill="#C9F0A6" stroke="#FFFFFF" strokeWidth="3" />
+                      <ellipse cx="210" cy="195" rx="64" ry="30" fill="#A9E2FA" stroke="#FFFFFF" strokeWidth="3" />
+                      <circle cx="80" cy="145" r="32" fill="#FFB8D2" opacity="0.92" />
+                      <circle cx="115" cy="125" r="26" fill="#FFC8DD" opacity="0.92" />
+                      <circle cx="325" cy="150" r="30" fill="#FFB8D2" opacity="0.92" />
+                      <circle cx="290" cy="128" r="24" fill="#FFE0EC" opacity="0.9" />
+                    </g>
+                  )}
+                  {outdoorTheme === "activity" && (
+                    <g>
+                      <polygon points="200,95 385,220 200,355 15,220" fill="#FFFDF5" stroke="#FFE082" strokeWidth="4" />
+                      <ellipse cx="200" cy="200" rx="58" ry="28" fill="#FFF3C4" stroke="#FFD452" strokeWidth="2.5" />
+                      <polygon points="200,126 220,168 200,206 180,168" fill="#FFE066" stroke="#F59F00" strokeWidth="2.5" />
+                      <polygon points="200,126 220,168 200,174" fill="#FFF9DB" opacity="0.7" />
+                    </g>
+                  )}
+                </svg>
+              ) : (
+                <svg viewBox="0 0 400 420" preserveAspectRatio="xMidYMid meet" className="pointer-events-none absolute inset-0 h-full w-full">
+                  <polygon points="200,32 18,130 18,248 200,152" fill={wallObj.left} stroke="#FFFFFF" strokeWidth="3.5" />
+                  <polygon points="200,32 382,130 382,248 200,152" fill={wallObj.right} stroke="#FFFFFF" strokeWidth="3.5" />
+                  <polygon points="56,122 148,72 148,150 56,200" fill="#FFFDFD" stroke="#FFFFFF" strokeWidth="4.5" />
+                  <polygon points="62,125 142,81 142,146 62,190" fill="#DCEFFF" />
+                  <circle cx="88" cy="126" r="14" fill="#FFB3CE" opacity="0.85" />
+                  <circle cx="114" cy="110" r="15" fill="#FFF0F6" opacity="0.9" />
+                  <circle cx="130" cy="100" r="11" fill="#FF8EB1" opacity="0.85" />
+                  <polygon points="316,116 360,140 360,224 316,200" fill="#FFD3E2" stroke="#FFFFFF" strokeWidth="2.8" />
+                  <polygon points="326,132 350,144 350,170 326,158" fill="#FFF8FA" stroke="#D96C8A" strokeWidth="1.5" />
+                  <circle cx="323" cy="176" r="3.2" fill="#D99B1E" />
+                  <polygon points="200,152 382,248 200,348 18,248" fill={floorObj.bg} stroke="#FFFFFF" strokeWidth="4" />
+                  {[1, 2, 3, 4, 5, 6].map((idx) => (
+                    <g key={idx} stroke={floorObj.line} strokeWidth="1.2">
+                      <line x1={200 - idx * 25} y1={152 + idx * 14} x2={382 - idx * 25} y2={248 + idx * 14} />
+                      <line x1={200 + idx * 25} y1={152 + idx * 14} x2={18 + idx * 25} y2={248 + idx * 14} />
+                    </g>
+                  ))}
+                </svg>
+              )}
 
-              {/* Placed Furniture Items sorted by y for natural depth */}
+              {/* Placed Furniture Items (Direct Drag-and-Drop in Build Mode!) */}
               {[...(items || [])].sort((a, b) => (a.y || 50) - (b.y || 50)).map((it) => {
                 const isSel = editable && selectedUid === it.uid;
                 return (
                   <div
                     key={it.uid}
+                    onPointerDown={(e) => {
+                      if (!editable) return;
+                      e.stopPropagation();
+                      onSelectItem && onSelectItem(it.uid);
+                      setDraggingHomeItemUid(it.uid);
+                    }}
                     onClick={(e) => {
                       if (!editable) return;
                       e.stopPropagation();
-                      onSelectItem && onSelectItem(isSel ? null : it.uid);
                     }}
                     style={{
                       left: `${it.x}%`,
                       top: `${it.y}%`,
                       transform: `translate(-50%, -62%) ${it.flip ? "scaleX(-1)" : ""}`,
-                      zIndex: Math.round(it.y || 50)
+                      zIndex: Math.round(it.y || 50),
+                      touchAction: "none"
                     }}
-                    className={`absolute transition-all duration-200 ${editable ? "cursor-pointer" : ""} ${isSel ? "ring-2 ring-[var(--pink-deep)] rounded-2xl bg-white/45 p-0.5 scale-105" : ""}`}
+                    className={`absolute ${draggingHomeItemUid === it.uid ? "" : "transition-all duration-150"} ${editable ? "cursor-grab active:cursor-grabbing" : ""} ${isSel ? "ring-2 ring-[var(--pink-deep)] rounded-2xl bg-white/50 p-0.5 scale-105" : ""}`}
                   >
-                    <FurnitureSvg itemId={it.itemId} size={62} />
+                    {isSel && (
+                      <div
+                        style={{ transform: it.flip ? "scaleX(-1)" : "none" }}
+                        className="absolute -top-8 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 shadow-md border border-[var(--line)] whitespace-nowrap z-50"
+                      >
+                        <button
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => { e.stopPropagation(); onFlipItem && onFlipItem(it.uid); }}
+                          className="text-[9px] font-extrabold text-[#3C6799] px-1"
+                        >
+                          กลับด้าน
+                        </button>
+                        <span className="text-[9px] text-gray-300">|</span>
+                        <button
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => { e.stopPropagation(); onRemoveItem && onRemoveItem(it.uid); }}
+                          className="text-[9px] font-extrabold text-rose-600 px-1"
+                        >
+                          เก็บ
+                        </button>
+                      </div>
+                    )}
+                    <FurnitureSvg itemId={it.itemId} size={68} />
                   </div>
                 );
               })}
 
-              {/* Avatars inside the room */}
+              {/* Avatars inside the scene */}
               {(avatars || []).map((av, idx) => (
                 <div
                   key={av.code || idx}
+                  onClick={(e) => {
+                    if (!av.onClick) return;
+                    e.stopPropagation();
+                    av.onClick();
+                  }}
                   style={{
                     left: `${av.x}%`,
                     top: `${av.y}%`,
                     transform: "translate(-50%, -78%)",
                     zIndex: Math.round((av.y || 60) + 12)
                   }}
-                  className="pointer-events-none absolute flex flex-col items-center transition-all duration-500"
+                  className={`${av.onClick ? "cursor-pointer" : "pointer-events-none"} absolute flex flex-col items-center transition-all duration-500`}
                 >
                   {av.bubble && (
-                    <div className="mb-0.5 rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-extrabold text-[var(--ink)] shadow-sm border border-[var(--line)] whitespace-nowrap">
+                    <div className="mb-0.5 max-w-[140px] truncate rounded-full bg-white/95 px-2.5 py-0.5 text-[9px] font-extrabold text-[var(--ink)] shadow-sm border border-[var(--line)]">
                       {av.bubble}
                     </div>
                   )}
-                  <CharacterAvatar ch={av.character} size={76} fullBody={true} noBg={true} pose={av.pose} mood={av.mood} />
-                  <span className="mt-0.5 rounded-full bg-black/55 px-2 py-0.5 text-[9px] font-extrabold text-white whitespace-nowrap shadow-sm">
+                  <CharacterAvatar ch={av.character} size={av.size || 80} fullBody={true} noBg={true} pose={av.pose} mood={av.mood} />
+                  <span className={`mt-0.5 flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-extrabold text-white whitespace-nowrap shadow ${av.isMe ? "bg-[var(--pink-deep)]" : "bg-black/60"}`}>
+                    {typeof av.online === "boolean" && <span className={`h-1.5 w-1.5 rounded-full ${av.online ? "bg-emerald-400" : "bg-gray-300"}`} />}
                     {av.label}
                   </span>
                 </div>
               ))}
-
-              {editable && (
-                <div className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-amber-500/95 px-2.5 py-1 text-[10px] font-extrabold text-white shadow">
-                  🛠️ โหมดตกแต่งบ้าน · แตะเฟอร์นิเจอร์แล้วย้ายตำแหน่งได้เลย
-                </div>
-              )}
             </div>
           );
         };
 
         // Active Room Chat View (when user opens a specific private or group chat inside Hub -> Chats)
         const activeRoom = socialRooms.find((r) => r.id === activeRoomId);
-        if (socialWorldView === "hub" && socialTab === "chats" && activeRoom) {
+        if (socialTab === "chats" && activeRoom) {
           const roomGoals = socialGoals.filter((g) => g.roomId === activeRoom.id);
           const findProfileChar = (senderCode) => {
             if (senderCode === socialProfile.code) return socialProfile.character;
@@ -7070,7 +7148,7 @@
                     </button>
                   ) : (
                     <button
-                      onClick={() => { setActiveClubhouseRoomId(activeRoom.id); setSocialWorldView("clubhouse"); }}
+                      onClick={() => { setActiveClubhouseRoomId(activeRoom.id); setSocialDrawer(null); setSocialWorldView("clubhouse"); }}
                       className="rounded-full bg-[var(--sage)] px-2.5 py-1 text-[10px] font-extrabold text-[#2F5E3F]"
                     >
                       🏠 บ้านกลุ่ม
@@ -7210,7 +7288,7 @@
                                   const z = CITY_ZONES.find((cz) => cz.id === m.meta.zone) || CITY_ZONES[0];
                                   handleMoveCity(z.x, z.y, z.id);
                                   setActiveRoomId(null);
-                                  setSocialWorldView("city");
+                                  setSocialDrawer(null); setSocialWorldView("city");
                                 }}
                                 className={`mt-1 w-full rounded-xl px-3 py-1.5 text-[10px] font-extrabold ${isMe ? "bg-white text-[#3C6799]" : "bg-[#3C6799] text-white"}`}
                               >
@@ -7325,376 +7403,294 @@
         const activeHomeRoom = myHomeData.rooms?.find((r) => r.id === myHomeData.activeRoomId) || myHomeData.rooms?.[0] || DEFAULT_HOME_STATE.rooms[0];
         const activeCityZoneObj = CITY_ZONES.find((z) => z.id === cityPos.zone) || CITY_ZONES[0];
 
+        // Full-screen scene preset for each City Zone so entering any place transforms the whole screen!
+        const getCityZoneScene = (zoneId) => {
+          if (zoneId === "cafe") {
+            return {
+              wall: "mint_stripe",
+              floor: "pink_tile",
+              outdoorTheme: null,
+              items: [
+                { uid: "cz_c1", itemId: "coffee_bar", x: 56, y: 36, flip: false },
+                { uid: "cz_c2", itemId: "dessert_case", x: 32, y: 48, flip: false },
+                { uid: "cz_c3", itemId: "cafe_table", x: 36, y: 70, flip: false },
+                { uid: "cz_c4", itemId: "cafe_table", x: 66, y: 68, flip: false },
+                { uid: "cz_c5", itemId: "plant_pot", x: 76, y: 48, flip: false }
+              ]
+            };
+          }
+          if (zoneId === "fashion") {
+            return {
+              wall: "pink_diamond",
+              floor: "pink_tile",
+              outdoorTheme: null,
+              items: [
+                { uid: "cz_f1", itemId: "vanity_mirror", x: 36, y: 44, flip: false },
+                { uid: "cz_f2", itemId: "vanity_mirror", x: 62, y: 44, flip: false },
+                { uid: "cz_f3", itemId: "wardrobe", x: 24, y: 58, flip: false },
+                { uid: "cz_f4", itemId: "rug_heart", x: 50, y: 68, flip: false },
+                { uid: "cz_f5", itemId: "plant_pot", x: 76, y: 60, flip: false }
+              ]
+            };
+          }
+          if (zoneId === "furniture") {
+            return {
+              wall: "cream_gingham",
+              floor: "honey_wood",
+              outdoorTheme: null,
+              items: [
+                { uid: "cz_u1", itemId: "bed_pink", x: 60, y: 38, flip: false },
+                { uid: "cz_u2", itemId: "piano_pink", x: 48, y: 58, flip: false },
+                { uid: "cz_u3", itemId: "sofa_mint", x: 30, y: 68, flip: false },
+                { uid: "cz_u4", itemId: "bathtub_bubble", x: 70, y: 72, flip: false },
+                { uid: "cz_u5", itemId: "lamp_star", x: 28, y: 44, flip: false }
+              ]
+            };
+          }
+          if (zoneId === "park") {
+            return {
+              wall: "sky_cloud",
+              floor: "garden_grass",
+              outdoorTheme: "park",
+              items: [
+                { uid: "cz_p1", itemId: "sakura_tree", x: 24, y: 42, flip: false },
+                { uid: "cz_p2", itemId: "sakura_tree", x: 76, y: 44, flip: false },
+                { uid: "cz_p3", itemId: "pond_mini", x: 52, y: 48, flip: false },
+                { uid: "cz_p4", itemId: "tea_set", x: 34, y: 72, flip: false },
+                { uid: "cz_p5", itemId: "cactus_pot", x: 74, y: 72, flip: false }
+              ]
+            };
+          }
+          if (zoneId === "activity") {
+            return {
+              wall: "sky_cloud",
+              floor: "cream_marble",
+              outdoorTheme: "activity",
+              items: [
+                { uid: "cz_a1", itemId: "piggy_statue", x: 32, y: 52, flip: false },
+                { uid: "cz_a2", itemId: "trophy_piggy", x: 68, y: 52, flip: false },
+                { uid: "cz_a3", itemId: "crystal_fountain", x: 50, y: 74, flip: false }
+              ]
+            };
+          }
+          return {
+            wall: "sky_cloud",
+            floor: "cream_marble",
+            outdoorTheme: "plaza",
+            items: [
+              { uid: "cz_z1", itemId: "crystal_fountain", x: 50, y: 44, flip: false },
+              { uid: "cz_z2", itemId: "sakura_tree", x: 20, y: 40, flip: false },
+              { uid: "cz_z3", itemId: "sakura_tree", x: 80, y: 40, flip: false },
+              { uid: "cz_z4", itemId: "cute_car", x: 24, y: 74, flip: false },
+              { uid: "cz_z5", itemId: "cafe_table", x: 74, y: 72, flip: false }
+            ]
+          };
+        };
+
+        const cityScene = getCityZoneScene(cityPos.zone);
+        const cityAvatars = [
+          ...cityUsers.map((u) => ({
+            code: u.code,
+            character: u.character || DEFAULT_CHARACTER,
+            x: u.x,
+            y: u.y,
+            label: u.displayName || u.name,
+            online: u.online,
+            pose: u.pose,
+            mood: u.mood,
+            bubble: u.bubble,
+            size: 68,
+            onClick: () => setSelectedCityUser(u)
+          })),
+          {
+            code: socialProfile.code,
+            character: socialProfile.character,
+            x: cityPos.x,
+            y: cityPos.y,
+            label: `★ ${displayNameNow}`,
+            isMe: true,
+            pose: cityPos.pose,
+            mood: cityPos.mood,
+            bubble: cityPos.bubble,
+            size: 78
+          }
+        ];
+
         return (
-          <div className="space-y-3.5">
-            {/* Compact Profile & Virtual Gems Bar */}
-            <div className="rounded-[1.6rem] bg-white p-3.5 shadow-sm border border-[var(--line)] space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <CharacterAvatar ch={socialProfile.character} size={54} />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <p className="truncate text-sm font-extrabold">{displayNameNow}</p>
-                      {socialProfile.username && <span className="text-[11px] font-extrabold text-[var(--pink-deep)]">@{socialProfile.username}</span>}
-                    </div>
-                    <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                      <span className="rounded-full bg-[var(--cream)] px-2 py-0.5 text-[10px] font-extrabold text-amber-900 border border-amber-200">
-                        💎 {virtualCoins.toLocaleString("th-TH")}
-                      </span>
-                      {socialStorage === "redis" ? (
-                        <span className="text-[10px] font-extrabold text-[#2F5E3F]">● Cloud Online</span>
-                      ) : socialStorage === "memory" ? (
-                        <span className="text-[10px] font-extrabold text-amber-700">● โหมดชั่วคราว</span>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-1 shrink-0">
-                  <button
-                    onClick={() => {
-                      setObCharDraft(normalizeChar(socialProfile.character));
-                      setObCharName(socialProfile.characterName || displayNameNow);
-                      setObUsername(socialProfile.username || "");
-                      setObDisplayName(displayNameNow);
-                      setObBio(socialProfile.bio || "");
-                      setOnboardingStep(1);
-                      setOnboardingDone(false);
-                    }}
-                    className="rounded-full bg-[var(--soft)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--pink-deep)]"
-                  >
-                    แต่งตัวละคร
-                  </button>
-                  <button onClick={() => syncSocialData(false)} className="rounded-full bg-[var(--bg)] px-2.5 py-1 text-[10px] font-bold text-[var(--ink-soft)] border border-[var(--line)]">
-                    {socialLoading ? "..." : "ซิงก์"}
-                  </button>
-                </div>
+          <div className="fixed inset-0 z-40 flex flex-col bg-[#9BD44E] overflow-hidden" style={{ paddingTop: "var(--safe-top)" }}>
+            {/* ================= FLOATING FULL-SCREEN GAME TOP HUD ================= */}
+            <div className="pointer-events-none absolute left-0 right-0 top-0 z-30 flex items-start justify-between gap-2 px-3 pt-3" style={{ paddingTop: "max(0.75rem, var(--safe-top))" }}>
+              <div className="pointer-events-auto flex items-center gap-1.5">
+                <button
+                  onClick={() => {
+                    if (socialDrawer) { setSocialDrawer(null); setActiveRoomId(null); }
+                    else if (socialWorldView === "visit" || socialWorldView === "clubhouse") setSocialDrawer(null); setSocialWorldView("home");
+                    else navigateTo("home");
+                  }}
+                  title="กลับหน้าหลักไดอารี่"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-base font-extrabold text-[var(--ink)] shadow-md border-2 border-white active:scale-95"
+                >
+                  ←
+                </button>
+                <button
+                  onClick={() => { setSocialDrawer("notifications"); setSocialTab("notifications"); }}
+                  className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-base shadow-md border-2 border-white active:scale-95"
+                >
+                  🔔
+                  {unreadNotifCount > 0 && (
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--pink-deep)] px-1 text-[9px] font-extrabold text-white">
+                      {unreadNotifCount}
+                    </span>
+                  )}
+                </button>
+                <button
+                  onClick={() => {
+                    setObCharDraft(normalizeChar(socialProfile.character));
+                    setObCharName(socialProfile.characterName || displayNameNow);
+                    setObUsername(socialProfile.username || "");
+                    setObDisplayName(displayNameNow);
+                    setObBio(socialProfile.bio || "");
+                    setOnboardingStep(1);
+                    setOnboardingDone(false);
+                  }}
+                  className="flex h-10 items-center gap-1 rounded-full bg-white/95 px-3 text-[11px] font-extrabold text-[var(--pink-deep)] shadow-md border-2 border-white active:scale-95"
+                >
+                  🎀 แต่งตัว
+                </button>
               </div>
 
-              {/* World Mode Switcher: Virtual City | My Home | Social Hub (5 Tabs) */}
-              <div className="grid grid-cols-3 gap-1.5 pt-1 border-t border-[var(--line)]">
-                {[
-                  ["city", "🌍 เมืองเสมือน", "เดินเล่น/ร้านค้า"],
-                  ["home", "🏡 บ้านของฉัน", "ตกแต่ง/รับแขก"],
-                  ["hub", "👥 โซเชียล", "เพื่อน/แชท/ออม"]
-                ].map(([vk, vtitle, vsub]) => {
-                  const active = socialWorldView === vk || (vk === "home" && socialWorldView === "visit") || (vk === "hub" && socialWorldView === "clubhouse");
-                  return (
-                    <button
-                      key={vk}
-                      onClick={() => { setSocialWorldView(vk); setActiveRoomId(null); }}
-                      className={`rounded-2xl py-2 px-1.5 text-center border transition ${active ? "bg-[var(--pink-deep)] text-white border-[var(--pink-deep)] shadow-sm" : "bg-[var(--bg)] text-[var(--ink)] border-[var(--line)]"}`}
-                    >
-                      <p className="text-[11px] font-extrabold leading-tight">{vtitle}</p>
-                      <p className={`text-[9px] font-semibold mt-0.5 ${active ? "text-white/85" : "text-[var(--ink-soft)]"}`}>{vsub}</p>
-                    </button>
-                  );
-                })}
+              <div className="pointer-events-auto flex items-center gap-1.5">
+                <div className="flex h-10 items-center gap-1 rounded-full bg-white/95 px-3 text-xs font-extrabold text-amber-900 shadow-md border-2 border-white">
+                  <span>💎</span>
+                  <span>{virtualCoins.toLocaleString("th-TH")}</span>
+                </div>
+                <button
+                  onClick={() => syncSocialData(false)}
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-xs font-extrabold text-[var(--ink-soft)] shadow-md border-2 border-white active:scale-95"
+                >
+                  {socialLoading ? "…" : "↻"}
+                </button>
               </div>
             </div>
 
-            {/* ================= VIEW 1: VIRTUAL CITY (เมืองเสมือน Isometric) ================= */}
-            {socialWorldView === "city" && (
-              <div className="space-y-3">
-                <div className="rounded-[1.8rem] bg-white p-3 shadow-sm border border-[var(--line)] space-y-2.5">
-                  <div className="flex items-center justify-between gap-2 px-1">
-                    <div>
-                      <p className="text-xs font-extrabold text-[var(--ink)]">🌍 เมืองเสมือน MY MONEY CITY</p>
-                      <p className="text-[10px] font-semibold text-[var(--ink-soft)]">แตะบนแผนที่เพื่อเดินเล่น · ตำแหน่งตอนนี้: <span className="text-[var(--pink-deep)] font-extrabold">{activeCityZoneObj.icon} {activeCityZoneObj.name}</span></p>
+            {/* ================= FULL-SCREEN GAME CANVAS ================= */}
+            <div className="relative flex-1 w-full h-full">
+              {/* FULL-SCREEN CITY ZONE SCENE */}
+              {socialWorldView === "city" && (
+                <>
+                  {renderIsoRoomStage({
+                    wallId: cityScene.wall,
+                    floorId: cityScene.floor,
+                    outdoorTheme: cityScene.outdoorTheme,
+                    items: cityScene.items,
+                    avatars: cityAvatars,
+                    editable: false,
+                    fullHeight: true,
+                    onCanvasClick: (px, py) => {
+                      setSelectedCityUser(null);
+                      handleMoveCity(px, py, cityPos.zone);
+                    }
+                  })}
+
+                  {/* Floating Zone Switcher Bar (Tap any place -> full-screen transforms into that place!) */}
+                  <div className="absolute left-0 right-0 top-14 z-20 px-3" style={{ top: "calc(max(0.75rem, var(--safe-top)) + 3rem)" }}>
+                    <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                      {CITY_ZONES.map((z) => {
+                        const active = cityPos.zone === z.id;
+                        return (
+                          <button
+                            key={z.id}
+                            onClick={() => {
+                              handleMoveCity(50, 66, z.id);
+                              showToast(`เข้าสู่ ${z.icon} ${z.name}`);
+                            }}
+                            className={`shrink-0 flex items-center gap-1 rounded-full px-3 py-1.5 text-[10px] font-extrabold shadow-md border transition active:scale-95 ${active ? "bg-[var(--pink-deep)] text-white border-white" : "bg-white/92 text-[var(--ink)] border-white/80"}`}
+                          >
+                            <span>{z.icon}</span>
+                            <span>{z.name.replace("และเครื่องประดับ", "")}</span>
+                          </button>
+                        );
+                      })}
                     </div>
+                  </div>
+
+                  {/* Floating Right Action Pills for current Zone (Shop / Check-in / Pose) */}
+                  <div className="absolute right-3 bottom-24 z-20 flex flex-col items-end gap-2">
+                    {activeCityZoneObj.id === "fashion" && (
+                      <button onClick={() => setShopModal("fashion")} className="rounded-full bg-[var(--pink-deep)] px-3.5 py-2 text-[11px] font-extrabold text-white shadow-lg border-2 border-white">
+                        👗 เข้าร้านเสื้อผ้า
+                      </button>
+                    )}
+                    {activeCityZoneObj.id === "furniture" && (
+                      <button onClick={() => setShopModal("furniture")} className="rounded-full bg-[#3C6799] px-3.5 py-2 text-[11px] font-extrabold text-white shadow-lg border-2 border-white">
+                        🛋️ เข้าร้านเฟอร์นิเจอร์
+                      </button>
+                    )}
+                    {activeCityZoneObj.id === "activity" && (
+                      <button onClick={handleDailyCityCheckin} className="rounded-full bg-amber-400 px-3.5 py-2 text-[11px] font-extrabold text-amber-950 shadow-lg border-2 border-white">
+                        ✨ เช็กอินรับ +150💎
+                      </button>
+                    )}
                     <button
-                      onClick={() => setShopModal("fashion")}
-                      className="rounded-full bg-[var(--cream)] px-2.5 py-1 text-[10px] font-extrabold text-amber-900 border border-amber-200 shrink-0"
+                      onClick={() => {
+                        const poses = ["stand", "wave", "peace", "jump", "heart"];
+                        const nextPose = poses[(poses.indexOf(cityPos.pose) + 1) % poses.length];
+                        const next = { ...cityPos, pose: nextPose };
+                        setCityPos(next);
+                        socialApiPost({ action: "updateCity", code: socialProfile.code, ...next }).catch(() => {});
+                      }}
+                      className="rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-extrabold text-[var(--ink)] shadow-md border border-white"
                     >
-                      🛍️ ร้านค้า
+                      ✨ เปลี่ยนท่าโพส
                     </button>
                   </div>
 
-                  {/* Interactive Isometric Pastel City Map */}
-                  <div
-                    onClick={(e) => {
-                      const rect = e.currentTarget.getBoundingClientRect();
-                      const px = ((e.clientX - rect.left) / rect.width) * 100;
-                      const py = ((e.clientY - rect.top) / rect.height) * 100;
-                      setSelectedCityUser(null);
-                      handleMoveCity(px, py);
-                    }}
-                    className="relative w-full overflow-hidden rounded-[1.5rem] border-2 border-[#DDF0CE] select-none cursor-pointer"
-                    style={{ height: 345, background: "linear-gradient(180deg, #DDF6FF 0%, #BCEB9B 22%, #A6DF80 100%)" }}
-                  >
-                    {/* Roads, Park Pond, Town Square Fountain SVG */}
-                    <svg viewBox="0 0 400 345" className="pointer-events-none absolute inset-0 h-full w-full">
-                      {/* Soft pastel roads */}
-                      <rect x="0" y="156" width="400" height="36" fill="#FBF2E4" stroke="#EBD5BA" strokeWidth="2" />
-                      <rect x="180" y="0" width="40" height="345" fill="#FBF2E4" stroke="#EBD5BA" strokeWidth="2" />
-                      <circle cx="200" cy="174" r="46" fill="#FFF7EE" stroke="#F4C7D7" strokeWidth="3" />
-                      {/* Central Plaza Fountain */}
-                      <ellipse cx="200" cy="174" rx="22" ry="13" fill="#B8E7FA" stroke="#7AC8EC" strokeWidth="2" />
-                      <circle cx="200" cy="168" r="7" fill="#FFFFFF" stroke="#85D2F5" strokeWidth="1.5" />
-                      {/* Park Pond & Sakura Trees */}
-                      <ellipse cx="76" cy="84" rx="34" ry="18" fill="#BAE6FC" stroke="#FFFFFF" strokeWidth="2" />
-                      <circle cx="42" cy="54" r="18" fill="#FFB8D2" opacity="0.88" />
-                      <circle cx="112" cy="56" r="16" fill="#FFC8DD" opacity="0.88" />
-                      <circle cx="352" cy="284" r="16" fill="#95D58B" opacity="0.85" />
-                      {/* Dashed crosswalks */}
-                      <line x1="150" y1="174" x2="176" y2="174" stroke="#FFFFFF" strokeWidth="3" strokeDasharray="4 4" />
-                      <line x1="224" y1="174" x2="250" y2="174" stroke="#FFFFFF" strokeWidth="3" strokeDasharray="4 4" />
-                      <line x1="200" y1="114" x2="200" y2="146" stroke="#FFFFFF" strokeWidth="3" strokeDasharray="4 4" />
-                      <line x1="200" y1="202" x2="200" y2="234" stroke="#FFFFFF" strokeWidth="3" strokeDasharray="4 4" />
-                    </svg>
-
-                    {/* City Buildings & Landmarks */}
-                    {CITY_ZONES.map((z) => {
-                      const isHere = cityPos.zone === z.id;
-                      return (
-                        <button
-                          key={z.id}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleMoveCity(z.x, z.y, z.id);
-                          }}
-                          style={{ left: `${z.x}%`, top: `${z.y}%`, transform: "translate(-50%, -50%)", background: z.color }}
-                          className={`absolute z-10 flex flex-col items-center rounded-2xl px-2 py-1 border shadow-sm transition active:scale-95 ${isHere ? "border-[var(--pink-deep)] ring-2 ring-[var(--pink-deep)]/35 scale-105" : "border-white/90"}`}
-                        >
-                          <span className="text-base leading-none">{z.icon}</span>
-                          <span className="mt-0.5 text-[9px] font-extrabold text-[var(--ink)] whitespace-nowrap">{z.name.replace("และเครื่องประดับ", "")}</span>
-                        </button>
-                      );
-                    })}
-
-                    {/* Other Players & Friends in the City */}
-                    {cityUsers.map((u) => (
-                      <button
-                        key={u.code}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedCityUser(u);
-                        }}
-                        style={{
-                          left: `${u.x}%`,
-                          top: `${u.y}%`,
-                          transform: "translate(-50%, -72%)",
-                          zIndex: Math.round(20 + (u.y || 40))
-                        }}
-                        className="absolute flex flex-col items-center transition-all duration-700"
-                      >
-                        {u.bubble && (
-                          <span className="mb-0.5 max-w-[100px] truncate rounded-full bg-white px-2 py-0.5 text-[8px] font-extrabold text-[var(--ink)] shadow border border-[var(--line)]">
-                            {u.bubble}
-                          </span>
-                        )}
-                        <CharacterAvatar ch={u.character} size={56} fullBody={true} noBg={true} pose={u.pose} mood={u.mood} />
-                        <span className="flex items-center gap-1 rounded-full bg-black/60 px-1.5 py-0.5 text-[8px] font-extrabold text-white whitespace-nowrap shadow">
-                          <span className={`h-1.5 w-1.5 rounded-full ${u.online ? "bg-emerald-400" : "bg-gray-300"}`} />
-                          {u.displayName || u.name}
-                        </span>
-                      </button>
-                    ))}
-
-                    {/* My Controllable Avatar */}
-                    <div
-                      style={{
-                        left: `${cityPos.x}%`,
-                        top: `${cityPos.y}%`,
-                        transform: "translate(-50%, -75%)",
-                        zIndex: Math.round(30 + cityPos.y)
-                      }}
-                      className="pointer-events-none absolute flex flex-col items-center transition-all duration-500"
-                    >
-                      {cityPos.bubble && (
-                        <span className="mb-0.5 max-w-[120px] truncate rounded-full bg-[#FFF7FA] px-2.5 py-0.5 text-[9px] font-extrabold text-[var(--pink-deep)] shadow border border-[var(--pink-deep)]/40">
-                          {cityPos.bubble}
-                        </span>
-                      )}
-                      <CharacterAvatar ch={socialProfile.character} size={68} fullBody={true} noBg={true} pose={cityPos.pose} mood={cityPos.mood} />
-                      <span className="rounded-full bg-[var(--pink-deep)] px-2 py-0.5 text-[9px] font-extrabold text-white whitespace-nowrap shadow">
-                        ★ {displayNameNow}
-                      </span>
+                  {/* Live Translucent Speech Bubble Bar at bottom-left */}
+                  <div className="absolute left-3 bottom-24 z-20 w-[56%] max-w-[240px]">
+                    <div className="flex items-center gap-1 rounded-full bg-black/45 backdrop-blur-sm p-1 pl-3 border border-white/25">
+                      <input
+                        value={cityBubbleInput}
+                        onChange={(e) => setCityBubbleInput(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Enter") handleSendCityBubble(); }}
+                        placeholder="พิมพ์คุยในเมือง..."
+                        className="min-w-0 flex-1 bg-transparent text-[11px] font-bold text-white placeholder-white/75 outline-none"
+                      />
+                      <button onClick={handleSendCityBubble} className="rounded-full bg-amber-400 px-2.5 py-1 text-[10px] font-extrabold text-amber-950">ส่ง</button>
                     </div>
                   </div>
 
-                  {/* Interactive Zone Action Banner */}
-                  <div className="rounded-2xl bg-[var(--bg)] p-3 border border-[var(--line)] flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-xs font-extrabold text-[var(--ink)]">{activeCityZoneObj.icon} {activeCityZoneObj.name}</p>
-                      <p className="text-[10px] font-semibold text-[var(--ink-soft)] truncate">{activeCityZoneObj.desc}</p>
-                    </div>
-                    {activeCityZoneObj.id === "fashion" ? (
-                      <button onClick={() => setShopModal("fashion")} className="shrink-0 rounded-full bg-[var(--pink-deep)] px-3 py-1.5 text-[10px] font-extrabold text-white shadow-sm">
-                        👗 เข้าร้านเสื้อผ้า
-                      </button>
-                    ) : activeCityZoneObj.id === "furniture" ? (
-                      <button onClick={() => setShopModal("furniture")} className="shrink-0 rounded-full bg-[#3C6799] px-3 py-1.5 text-[10px] font-extrabold text-white shadow-sm">
-                        🛋️ เข้าร้านเฟอร์นิเจอร์
-                      </button>
-                    ) : activeCityZoneObj.id === "activity" ? (
-                      <button onClick={handleDailyCityCheckin} className="shrink-0 rounded-full bg-[var(--sage-deep)] px-3 py-1.5 text-[10px] font-extrabold text-white shadow-sm">
-                        🎁 เช็กอิน (+150💎)
-                      </button>
-                    ) : activeCityZoneObj.id === "houses" ? (
-                      <button onClick={() => { setSocialWorldView("hub"); setSocialTab("friends"); }} className="shrink-0 rounded-full bg-amber-500 px-3 py-1.5 text-[10px] font-extrabold text-white shadow-sm">
-                        🏡 เลือกบ้านเพื่อน
-                      </button>
-                    ) : (
-                      <button onClick={() => setSocialWorldView("home")} className="shrink-0 rounded-full bg-[var(--soft)] px-3 py-1.5 text-[10px] font-extrabold text-[var(--pink-deep)]">
-                        🏡 กลับบ้านฉัน
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Walk D-pad + Pose + Speech Bubble Controls */}
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1">
-                      <button onClick={() => handleMoveCity(cityPos.x - 10, cityPos.y)} className="h-8 w-8 rounded-xl bg-[var(--bg)] border border-[var(--line)] text-xs font-extrabold active:scale-90">←</button>
-                      <button onClick={() => handleMoveCity(cityPos.x, cityPos.y - 10)} className="h-8 w-8 rounded-xl bg-[var(--bg)] border border-[var(--line)] text-xs font-extrabold active:scale-90">↑</button>
-                      <button onClick={() => handleMoveCity(cityPos.x, cityPos.y + 10)} className="h-8 w-8 rounded-xl bg-[var(--bg)] border border-[var(--line)] text-xs font-extrabold active:scale-90">↓</button>
-                      <button onClick={() => handleMoveCity(cityPos.x + 10, cityPos.y)} className="h-8 w-8 rounded-xl bg-[var(--bg)] border border-[var(--line)] text-xs font-extrabold active:scale-90">→</button>
-                    </div>
-                    <div className="flex gap-1 overflow-x-auto no-scrollbar">
-                      {CHAR_POSES.slice(0, 5).map((p) => (
-                        <button
-                          key={p.id}
-                          onClick={() => {
-                            const next = { ...cityPos, pose: p.id };
-                            setCityPos(next);
-                            socialApiPost({ action: "updateCity", code: socialProfile.code, ...next }).catch(() => {});
-                          }}
-                          className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-extrabold border ${cityPos.pose === p.id ? "bg-[var(--pink-deep)] text-white border-[var(--pink-deep)]" : "bg-[var(--bg)] text-[var(--ink-soft)] border-[var(--line)]"}`}
-                        >
-                          {p.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex gap-1.5">
-                    <input
-                      value={cityBubbleInput}
-                      onChange={(e) => setCityBubbleInput(e.target.value)}
-                      onKeyDown={(e) => { if (e.key === "Enter") handleSendCityBubble(); }}
-                      placeholder="พิมพ์ข้อความลอยเหนือหัวในเมือง เช่น มาคาเฟ่กัน!"
-                      className="min-w-0 flex-1 rounded-xl bg-[var(--bg)] px-3 py-2 text-[11px] font-bold outline-none border border-[var(--line)]"
-                    />
-                    <button onClick={handleSendCityBubble} className="rounded-xl bg-[var(--pink-deep)] px-3.5 py-2 text-[11px] font-extrabold text-white">พูด</button>
-                  </div>
-
-                  {/* Selected City Avatar Interaction Card */}
+                  {/* Selected Friend Popup Card */}
                   {selectedCityUser && (
-                    <div className="rounded-2xl bg-[var(--soft)]/60 p-3 border border-[var(--pink-deep)]/35 space-y-2">
+                    <div className="absolute left-3 right-3 bottom-36 z-30 rounded-[1.5rem] bg-white/95 backdrop-blur-md p-3.5 shadow-xl border-2 border-[var(--pink-deep)]/40 space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <CharacterAvatar ch={selectedCityUser.character} size={46} />
                           <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <p className="truncate text-xs font-extrabold">{selectedCityUser.displayName || selectedCityUser.name}</p>
-                              <span className={`rounded-full px-1.5 py-0.5 text-[8px] font-extrabold ${selectedCityUser.online ? "bg-emerald-100 text-emerald-800" : "bg-gray-100 text-gray-500"}`}>
-                                {selectedCityUser.online ? "ออนไลน์" : "ออฟไลน์"}
-                              </span>
-                            </div>
-                            {selectedCityUser.username && <p className="text-[10px] font-bold text-[var(--pink-deep)]">@{selectedCityUser.username}</p>}
+                            <p className="truncate text-xs font-extrabold">{selectedCityUser.displayName || selectedCityUser.name}</p>
+                            <p className="text-[10px] font-bold text-[var(--pink-deep)]">{selectedCityUser.username ? `@${selectedCityUser.username}` : selectedCityUser.code}</p>
                           </div>
                         </div>
-                        <button onClick={() => setSelectedCityUser(null)} className="text-xs font-extrabold text-[var(--ink-soft)]">✕</button>
+                        <button onClick={() => setSelectedCityUser(null)} className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bg)] text-xs font-extrabold">✕</button>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
-                        <button onClick={() => handleVisitFriendHome(selectedCityUser.code, selectedCityUser)} className="rounded-full bg-white px-3 py-1.5 text-[10px] font-extrabold text-[var(--pink-deep)] shadow-sm">
-                          🏡 เยี่ยมบ้าน
-                        </button>
+                        <button onClick={() => { setSelectedCityUser(null); handleVisitFriendHome(selectedCityUser.code, selectedCityUser); }} className="rounded-full bg-[#FFE9F2] px-3 py-1.5 text-[10px] font-extrabold text-[var(--pink-deep)]">🏡 เยี่ยมบ้าน</button>
                         {selectedCityUser.isFriend ? (
                           <>
-                            <button onClick={() => handleOpenDirectChat(selectedCityUser)} className="rounded-full bg-[var(--pink-deep)] px-3 py-1.5 text-[10px] font-extrabold text-white shadow-sm">
-                              💬 แชท
-                            </button>
-                            <button onClick={() => { setGiftModal(selectedCityUser); setGiftMsg(""); }} className="rounded-full bg-[var(--cream)] px-3 py-1.5 text-[10px] font-extrabold text-amber-900 shadow-sm">
-                              🎁 ส่งของขวัญ
-                            </button>
-                            <button onClick={() => handleInviteFriendHome(selectedCityUser)} className="rounded-full bg-[var(--sage)] px-3 py-1.5 text-[10px] font-extrabold text-[#2F5E3F] shadow-sm">
-                              💌 ชวนมาบ้านฉัน
-                            </button>
+                            <button onClick={() => { setSelectedCityUser(null); handleOpenDirectChat(selectedCityUser); setSocialDrawer("chats"); }} className="rounded-full bg-[var(--pink-deep)] px-3 py-1.5 text-[10px] font-extrabold text-white">💬 แชท</button>
+                            <button onClick={() => { setGiftModal(selectedCityUser); setGiftMsg(""); }} className="rounded-full bg-[var(--cream)] px-3 py-1.5 text-[10px] font-extrabold text-amber-900">🎁 ของขวัญ</button>
                           </>
                         ) : (
-                          <button onClick={() => handleAddFriendByQuery(selectedCityUser.code)} className="rounded-full bg-[var(--sage-deep)] px-3 py-1.5 text-[10px] font-extrabold text-white shadow-sm">
-                            + เพิ่มเพื่อน
-                          </button>
+                          <button onClick={() => handleAddFriendByQuery(selectedCityUser.code)} className="rounded-full bg-[var(--sage-deep)] px-3 py-1.5 text-[10px] font-extrabold text-white">+ เพิ่มเพื่อน</button>
                         )}
                       </div>
                     </div>
                   )}
-                </div>
-              </div>
-            )}
+                </>
+              )}
 
-            {/* ================= VIEW 2: MY HOME (บ้านส่วนตัว Isometric + Build Mode) ================= */}
-            {socialWorldView === "home" && (
-              <div className="space-y-3">
-                <div className="rounded-[1.8rem] bg-white p-3.5 shadow-sm border border-[var(--line)] space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div>
-                      <p className="text-xs font-extrabold text-[var(--ink)]">🏡 บ้านของฉัน · {activeHomeRoom.name}</p>
-                      <p className="text-[10px] font-semibold text-[var(--ink-soft)]">ผู้มาเยี่ยมล่าสุด {(myHomeData.visitors || []).length} คน · เฟอร์นิเจอร์ {(activeHomeRoom.items || []).length} ชิ้น</p>
-                    </div>
-                    <div className="flex gap-1.5">
-                      <button
-                        onClick={() => { setHomeBuildMode((v) => !v); setSelectedHomeItemUid(null); }}
-                        className={`rounded-full px-3 py-1.5 text-[10px] font-extrabold shadow-sm ${homeBuildMode ? "bg-amber-500 text-white" : "bg-[var(--soft)] text-[var(--pink-deep)]"}`}
-                      >
-                        {homeBuildMode ? "เสร็จสิ้นการแต่ง" : "🛠️ แต่งบ้าน"}
-                      </button>
-                      <button
-                        onClick={() => setShopModal("furniture")}
-                        className="rounded-full bg-[var(--cream)] px-2.5 py-1.5 text-[10px] font-extrabold text-amber-900 border border-amber-200"
-                      >
-                        🛍️ ร้านเฟอร์ฯ
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Room Tabs + Add Room */}
-                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                    {(myHomeData.rooms || []).map((rm) => (
-                      <button
-                        key={rm.id}
-                        onClick={() => {
-                          setMyHomeData((prev) => ({ ...prev, activeRoomId: rm.id }));
-                          setSelectedHomeItemUid(null);
-                        }}
-                        className={`shrink-0 rounded-full px-3 py-1 text-[10px] font-extrabold border ${activeHomeRoom.id === rm.id ? "bg-[var(--pink-deep)] text-white border-[var(--pink-deep)]" : "bg-[var(--bg)] text-[var(--ink-soft)] border-[var(--line)]"}`}
-                      >
-                        {rm.name}
-                      </button>
-                    ))}
-                    <button
-                      onClick={() => setAddingHomeRoom((v) => !v)}
-                      className="shrink-0 rounded-full bg-[var(--sage)] px-2.5 py-1 text-[10px] font-extrabold text-[#2F5E3F]"
-                    >
-                      + เพิ่มห้อง
-                    </button>
-                  </div>
-
-                  {addingHomeRoom && (
-                    <div className="flex gap-1.5 rounded-xl bg-[var(--bg)] p-2 border border-[var(--line)]">
-                      <input
-                        value={newHomeRoomName}
-                        onChange={(e) => setNewHomeRoomName(e.target.value)}
-                        placeholder="ชื่อห้องใหม่ เช่น ห้องนอนพาสเทล, คาเฟ่ลับ"
-                        className="min-w-0 flex-1 rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-bold outline-none"
-                      />
-                      <button
-                        onClick={() => {
-                          const nm = newHomeRoomName.trim() || `ห้องที่ ${(myHomeData.rooms || []).length + 1}`;
-                          const newRm = { id: uid(), name: nm, wall: "sky_cloud", floor: "honey_wood", items: [{ uid: uid(), itemId: "plant_pot", x: 50, y: 60, flip: false }] };
-                          const next = { ...myHomeData, activeRoomId: newRm.id, rooms: [...(myHomeData.rooms || []), newRm] };
-                          handleSaveHomeCloud(next, `สร้างห้อง "${nm}" แล้ว!`);
-                          setNewHomeRoomName("");
-                          setAddingHomeRoom(false);
-                        }}
-                        className="rounded-lg bg-[var(--sage-deep)] px-3 py-1.5 text-[10px] font-extrabold text-white"
-                      >
-                        สร้างห้อง
-                      </button>
-                    </div>
-                  )}
-
-                  {/* Isometric Dollhouse Stage */}
+              {/* FULL-SCREEN MY HOME (Direct Drag-and-Drop Build Mode!) */}
+              {socialWorldView === "home" && (
+                <>
                   {renderIsoRoomStage({
                     wallId: activeHomeRoom.wall,
                     floorId: activeHomeRoom.floor,
@@ -7703,304 +7699,211 @@
                       {
                         code: socialProfile.code,
                         character: socialProfile.character,
-                        x: 42,
-                        y: 66,
+                        x: cityPos.x,
+                        y: Math.max(46, Math.min(82, cityPos.y)),
                         label: displayNameNow,
+                        isMe: true,
                         pose: socialProfile.character?.pose || "stand",
                         mood: socialProfile.character?.mood || "happy"
                       },
                       ...(myHomeData.visitors || []).slice(0, 2).map((v, vi) => ({
                         code: v.code,
                         character: v.character || DEFAULT_CHARACTER,
-                        x: vi === 0 ? 64 : 26,
-                        y: vi === 0 ? 72 : 70,
-                        label: `${v.name} (มาเยี่ยม)`,
+                        x: vi === 0 ? 66 : 26,
+                        y: vi === 0 ? 70 : 68,
+                        label: `${v.name}`,
                         pose: "wave"
                       }))
                     ],
                     editable: homeBuildMode,
                     selectedUid: selectedHomeItemUid,
                     onSelectItem: setSelectedHomeItemUid,
-                    onCanvasClick: (px, py) => {
-                      if (!homeBuildMode || !selectedHomeItemUid) return;
+                    onMoveItem: (uidMove, nx, ny) => {
                       const nextRooms = (myHomeData.rooms || []).map((rm) => rm.id !== activeHomeRoom.id ? rm : {
                         ...rm,
-                        items: (rm.items || []).map((it) => it.uid === selectedHomeItemUid ? { ...it, x: px, y: py } : it)
+                        items: (rm.items || []).map((it) => it.uid === uidMove ? { ...it, x: nx, y: ny } : it)
                       });
                       setMyHomeData({ ...myHomeData, rooms: nextRooms });
-                    }
+                    },
+                    onFlipItem: (uidFlip) => {
+                      const nextRooms = (myHomeData.rooms || []).map((rm) => rm.id !== activeHomeRoom.id ? rm : {
+                        ...rm,
+                        items: (rm.items || []).map((it) => it.uid === uidFlip ? { ...it, flip: !it.flip } : it)
+                      });
+                      setMyHomeData({ ...myHomeData, rooms: nextRooms });
+                    },
+                    onRemoveItem: (uidRem) => {
+                      const nextRooms = (myHomeData.rooms || []).map((rm) => rm.id !== activeHomeRoom.id ? rm : {
+                        ...rm,
+                        items: (rm.items || []).filter((it) => it.uid !== uidRem)
+                      });
+                      setMyHomeData({ ...myHomeData, rooms: nextRooms });
+                      setSelectedHomeItemUid(null);
+                    },
+                    onCanvasClick: (px, py) => {
+                      if (homeBuildMode) { setSelectedHomeItemUid(null); return; }
+                      setCityPos((p) => ({ ...p, x: px, y: py }));
+                    },
+                    fullHeight: true
                   })}
 
-                  {/* Build Mode Controls */}
-                  {homeBuildMode ? (
-                    <div className="space-y-3 rounded-2xl bg-[var(--bg)] p-3 border border-[var(--line)]">
-                      {selectedHomeItemUid && (
-                        <div className="flex items-center justify-between gap-2 rounded-xl bg-white p-2 border border-[var(--pink-deep)]/35">
-                          <span className="text-[10px] font-extrabold text-[var(--pink-deep)]">
-                            กำลังเลือก: {FURNITURE_CATALOG.find((f) => f.id === (activeHomeRoom.items || []).find((i) => i.uid === selectedHomeItemUid)?.itemId)?.name || "เฟอร์นิเจอร์"}
-                          </span>
-                          <div className="flex gap-1">
-                            {[
-                              ["←", -5, 0], ["↑", 0, -5], ["↓", 0, 5], ["→", 5, 0]
-                            ].map(([ar, dx, dy]) => (
-                              <button
-                                key={ar}
-                                onClick={() => {
-                                  const nextRooms = (myHomeData.rooms || []).map((rm) => rm.id !== activeHomeRoom.id ? rm : {
-                                    ...rm,
-                                    items: (rm.items || []).map((it) => it.uid === selectedHomeItemUid ? { ...it, x: Math.max(14, Math.min(86, it.x + dx)), y: Math.max(22, Math.min(86, it.y + dy)) } : it)
-                                  });
-                                  setMyHomeData({ ...myHomeData, rooms: nextRooms });
-                                }}
-                                className="h-6 w-6 rounded-lg bg-[var(--bg)] text-[10px] font-extrabold border border-[var(--line)]"
-                              >
-                                {ar}
-                              </button>
-                            ))}
-                            <button
-                              onClick={() => {
-                                const nextRooms = (myHomeData.rooms || []).map((rm) => rm.id !== activeHomeRoom.id ? rm : {
-                                  ...rm,
-                                  items: (rm.items || []).map((it) => it.uid === selectedHomeItemUid ? { ...it, flip: !it.flip } : it)
-                                });
-                                setMyHomeData({ ...myHomeData, rooms: nextRooms });
-                              }}
-                              className="rounded-lg bg-[var(--blue)] px-2 py-0.5 text-[10px] font-extrabold text-[#3C6799]"
-                            >
-                              กลับด้าน
-                            </button>
-                            <button
-                              onClick={() => {
-                                const nextRooms = (myHomeData.rooms || []).map((rm) => rm.id !== activeHomeRoom.id ? rm : {
-                                  ...rm,
-                                  items: (rm.items || []).filter((it) => it.uid !== selectedHomeItemUid)
-                                });
-                                setMyHomeData({ ...myHomeData, rooms: nextRooms });
-                                setSelectedHomeItemUid(null);
-                              }}
-                              className="rounded-lg bg-rose-100 px-2 py-0.5 text-[10px] font-extrabold text-rose-700"
-                            >
-                              เก็บ
-                            </button>
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="space-y-1.5">
-                        <p className="text-[11px] font-extrabold text-[var(--ink)]">วางเฟอร์นิเจอร์ในคลัง (แตะเพื่อวางในห้อง)</p>
-                        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-                          {FURNITURE_CATALOG.filter((f) => ownedItems.includes(f.id)).map((f) => (
-                            <button
-                              key={f.id}
-                              onClick={() => {
-                                const newIt = { uid: uid(), itemId: f.id, x: 48 + Math.round(Math.random() * 14 - 7), y: 58 + Math.round(Math.random() * 12 - 6), flip: false };
-                                const nextRooms = (myHomeData.rooms || []).map((rm) => rm.id !== activeHomeRoom.id ? rm : {
-                                  ...rm,
-                                  items: [...(rm.items || []), newIt]
-                                });
-                                setMyHomeData({ ...myHomeData, rooms: nextRooms });
-                                setSelectedHomeItemUid(newIt.uid);
-                              }}
-                              className="shrink-0 flex flex-col items-center rounded-xl bg-white p-2 border border-[var(--line)] w-20 active:scale-95"
-                            >
-                              <FurnitureSvg itemId={f.id} size={42} />
-                              <span className="mt-1 text-[9px] font-bold truncate w-full text-center">{f.name}</span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <p className="text-[11px] font-extrabold text-[var(--ink)]">วอลเปเปอร์ผนัง</p>
-                        <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
-                          {HOME_WALLS.filter((w) => w.price === 0 || ownedItems.includes(`wall:${w.id}`)).map((w) => (
-                            <button
-                              key={w.id}
-                              onClick={() => {
-                                const nextRooms = (myHomeData.rooms || []).map((rm) => rm.id !== activeHomeRoom.id ? rm : { ...rm, wall: w.id });
-                                setMyHomeData({ ...myHomeData, rooms: nextRooms });
-                              }}
-                              className={`shrink-0 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-extrabold border ${activeHomeRoom.wall === w.id ? "border-[var(--pink-deep)] bg-[var(--soft)]" : "border-[var(--line)] bg-white"}`}
-                            >
-                              <span className="h-3.5 w-3.5 rounded-full border border-black/10" style={{ background: w.left }} />
-                              {w.label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <p className="text-[11px] font-extrabold text-[var(--ink)]">พื้นห้อง</p>
-                        <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
-                          {HOME_FLOORS.filter((fl) => fl.price === 0 || ownedItems.includes(`floor:${fl.id}`)).map((fl) => (
-                            <button
-                              key={fl.id}
-                              onClick={() => {
-                                const nextRooms = (myHomeData.rooms || []).map((rm) => rm.id !== activeHomeRoom.id ? rm : { ...rm, floor: fl.id });
-                                setMyHomeData({ ...myHomeData, rooms: nextRooms });
-                              }}
-                              className={`shrink-0 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-extrabold border ${activeHomeRoom.floor === fl.id ? "border-[var(--pink-deep)] bg-[var(--soft)]" : "border-[var(--line)] bg-white"}`}
-                            >
-                              <span className="h-3.5 w-3.5 rounded-full border border-black/10" style={{ background: fl.bg }} />
-                              {fl.label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <button
-                        onClick={() => {
-                          handleSaveHomeCloud(myHomeData, "บันทึกการตกแต่งบ้านขึ้นคลาวด์แล้ว! 🏡✨");
-                          setHomeBuildMode(false);
-                          setSelectedHomeItemUid(null);
-                        }}
-                        className="w-full rounded-full bg-[var(--sage-deep)] py-2.5 text-xs font-extrabold text-white shadow-sm active:scale-95"
-                      >
-                        💾 บันทึกการตกแต่งบ้าน
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="space-y-2.5">
-                      <div className="flex flex-wrap gap-1.5">
-                        <button
-                          onClick={() => setSocialWorldView("city")}
-                          className="rounded-full bg-[var(--blue)] px-3 py-1.5 text-[10px] font-extrabold text-[#3C6799]"
-                        >
-                          🌍 ออกไปเดินเล่นในเมือง
-                        </button>
-                        {socialFriends.length > 0 && (
-                          <button
-                            onClick={() => handleInviteFriendHome(socialFriends[0])}
-                            className="rounded-full bg-[var(--soft)] px-3 py-1.5 text-[10px] font-extrabold text-[var(--pink-deep)]"
-                          >
-                            💌 ชวน {socialFriends[0].displayName || socialFriends[0].name} มาเที่ยวบ้าน
-                          </button>
-                        )}
-                      </div>
-
-                      {(myHomeData.guestbook || []).length > 0 && (
-                        <div className="rounded-2xl bg-[var(--bg)] p-3 border border-[var(--line)] space-y-1.5">
-                          <p className="text-[11px] font-extrabold text-[var(--ink)]">📝 สมุดเยี่ยมบ้านของฉัน</p>
-                          {(myHomeData.guestbook || []).slice(0, 4).map((gb) => (
-                            <p key={gb.id} className="text-[10px] font-semibold text-[var(--ink-soft)]">
-                              <span className="font-extrabold text-[var(--pink-deep)]">{gb.name}:</span> {gb.text} ({gb.time})
-                            </p>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* ================= VIEW 3: VISITING FRIEND'S HOME ================= */}
-            {socialWorldView === "visit" && visitingHome && (() => {
-              const vRooms = visitingHome.home?.rooms || DEFAULT_HOME_STATE.rooms;
-              const vRoom = vRooms.find((r) => r.id === visitingHome.activeRoomId) || vRooms[0];
-              const vOwner = visitingHome.owner || {};
-              return (
-                <div className="rounded-[1.8rem] bg-white p-3.5 shadow-sm border border-[var(--line)] space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <button onClick={() => setSocialWorldView("home")} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--bg)] font-extrabold">←</button>
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-extrabold text-[var(--ink)]">🏡 บ้านของ {vOwner.displayName || vOwner.name}</p>
-                        <p className="text-[10px] font-semibold text-[var(--ink-soft)]">ห้อง: {vRoom.name}</p>
-                      </div>
-                    </div>
-                    <div className="flex gap-1 shrink-0">
-                      <button onClick={() => { setGiftModal(vOwner); setGiftMsg(""); }} className="rounded-full bg-[var(--cream)] px-2.5 py-1 text-[10px] font-extrabold text-amber-900">🎁 ของขวัญ</button>
-                      <button onClick={() => handleOpenDirectChat(vOwner)} className="rounded-full bg-[var(--soft)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--pink-deep)]">💬 แชท</button>
-                    </div>
-                  </div>
-
-                  {vRooms.length > 1 && (
+                  {/* Room Tabs + Build Mode Toggle floating at top */}
+                  <div className="absolute left-0 right-0 z-20 px-3 flex items-center justify-between gap-2" style={{ top: "calc(max(0.75rem, var(--safe-top)) + 3rem)" }}>
                     <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
-                      {vRooms.map((rm) => (
+                      {(myHomeData.rooms || []).map((rm) => (
                         <button
                           key={rm.id}
-                          onClick={() => setVisitingHome((prev) => ({ ...prev, activeRoomId: rm.id }))}
-                          className={`shrink-0 rounded-full px-3 py-1 text-[10px] font-extrabold border ${vRoom.id === rm.id ? "bg-[var(--pink-deep)] text-white border-[var(--pink-deep)]" : "bg-[var(--bg)] text-[var(--ink-soft)] border-[var(--line)]"}`}
+                          onClick={() => { setMyHomeData((prev) => ({ ...prev, activeRoomId: rm.id })); setSelectedHomeItemUid(null); }}
+                          className={`shrink-0 rounded-full px-3 py-1 text-[10px] font-extrabold shadow border ${activeHomeRoom.id === rm.id ? "bg-[var(--pink-deep)] text-white border-white" : "bg-white/92 text-[var(--ink)] border-white"}`}
                         >
                           {rm.name}
                         </button>
                       ))}
-                    </div>
-                  )}
-
-                  {renderIsoRoomStage({
-                    wallId: vRoom.wall,
-                    floorId: vRoom.floor,
-                    items: vRoom.items || [],
-                    avatars: [
-                      { code: vOwner.code, character: vOwner.character || DEFAULT_CHARACTER, x: 40, y: 62, label: `${vOwner.displayName || vOwner.name} (เจ้าของบ้าน)`, pose: "stand", bubble: "ยินดีต้อนรับจ้า!" },
-                      { code: socialProfile.code, character: socialProfile.character, x: 63, y: 70, label: `${displayNameNow} (ผู้มาเยี่ยม)`, pose: "wave" }
-                    ],
-                    editable: false
-                  })}
-
-                  <div className="flex gap-1.5">
-                    <input
-                      value={visitGuestNote}
-                      onChange={(e) => setVisitGuestNote(e.target.value)}
-                      placeholder="เขียนข้อความฝากไว้ในสมุดเยี่ยมบ้านเพื่อน..."
-                      className="min-w-0 flex-1 rounded-xl bg-[var(--bg)] px-3 py-2 text-[11px] font-bold outline-none border border-[var(--line)]"
-                    />
-                    <button
-                      onClick={async () => {
-                        if (!visitGuestNote.trim()) return;
-                        await socialApiPost({ action: "visitHome", visitorCode: socialProfile.code, targetCode: vOwner.code, note: visitGuestNote.trim() }).catch(() => {});
-                        setVisitGuestNote("");
-                        setVirtualCoins((v) => v + 25);
-                        showToast("ฝากข้อความเยี่ยมบ้านแล้ว! (+25 เพชรเกม)");
-                      }}
-                      className="rounded-xl bg-[var(--pink-deep)] px-3.5 py-2 text-[11px] font-extrabold text-white"
-                    >
-                      ฝากข้อความ
-                    </button>
-                  </div>
-                </div>
-              );
-            })()}
-
-            {/* ================= VIEW 4: GROUP CLUBHOUSE (บ้านประจำกลุ่ม) ================= */}
-            {socialWorldView === "clubhouse" && (() => {
-              const grp = socialRooms.find((r) => r.id === activeClubhouseRoomId);
-              if (!grp) {
-                return (
-                  <div className="rounded-[1.6rem] bg-white p-6 text-center space-y-2 border border-[var(--line)]">
-                    <p className="text-xs font-bold text-[var(--ink-soft)]">ไม่พบข้อมูลบ้านกลุ่มนี้</p>
-                    <button onClick={() => { setSocialWorldView("hub"); setSocialTab("groups"); }} className="rounded-full bg-[var(--soft)] px-4 py-1.5 text-xs font-extrabold text-[var(--pink-deep)]">กลับไปหน้ากลุ่มเพื่อน</button>
-                  </div>
-                );
-              }
-              const club = grp.clubhouse || { wall: "mint_stripe", floor: "honey_wood", items: [] };
-              const grpGoals = socialGoals.filter((g) => g.roomId === grp.id);
-              const updateLocalClub = (nextClub) => {
-                setSocialRooms((prev) => prev.map((r) => r.id === grp.id ? { ...r, clubhouse: nextClub } : r));
-              };
-              const clubPositions = [[34, 62], [62, 66], [48, 76], [26, 72], [72, 58]];
-
-              return (
-                <div className="space-y-3">
-                  <div className="rounded-[1.8rem] bg-white p-3.5 shadow-sm border border-[var(--line)] space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <button onClick={() => { setSocialWorldView("hub"); setSocialTab("groups"); }} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--bg)] font-extrabold">←</button>
-                        <div className="min-w-0">
-                          <p className="truncate text-xs font-extrabold text-[#2F5E3F]">🏠 บ้านกลุ่ม Clubhouse · {grp.name}</p>
-                          <p className="text-[10px] font-semibold text-[var(--ink-soft)]">สมาชิก {(grp.memberProfiles || []).length} คน · ตกแต่งร่วมกันได้ทุกคน</p>
-                        </div>
-                      </div>
                       <button
-                        onClick={() => { setClubBuildMode((v) => !v); setSelectedClubItemUid(null); }}
-                        className={`rounded-full px-3 py-1.5 text-[10px] font-extrabold shrink-0 ${clubBuildMode ? "bg-amber-500 text-white" : "bg-[var(--sage)] text-[#2F5E3F]"}`}
+                        onClick={() => {
+                          const nm = prompt("ตั้งชื่อห้องใหม่ เช่น ห้องนอนพาสเทล, สวนดอกไม้");
+                          if (!nm || !nm.trim()) return;
+                          const newRm = { id: uid(), name: nm.trim(), wall: "sky_cloud", floor: "honey_wood", items: [{ uid: uid(), itemId: "sakura_tree", x: 50, y: 56, flip: false }] };
+                          handleSaveHomeCloud({ ...myHomeData, activeRoomId: newRm.id, rooms: [...(myHomeData.rooms || []), newRm] }, `สร้างห้อง "${nm.trim()}" แล้ว!`);
+                        }}
+                        className="shrink-0 rounded-full bg-[var(--sage)] px-2.5 py-1 text-[10px] font-extrabold text-[#2F5E3F] shadow border border-white"
                       >
-                        {clubBuildMode ? "เสร็จสิ้น" : "🛠️ แต่งบ้านกลุ่ม"}
+                        + ห้อง
                       </button>
                     </div>
+                    <div className="flex gap-1 shrink-0">
+                      <button
+                        onClick={() => setShopModal("furniture")}
+                        className="rounded-full bg-[var(--cream)] px-2.5 py-1 text-[10px] font-extrabold text-amber-900 shadow border border-white"
+                      >
+                        🛍️ ร้านเฟอร์ฯ
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (homeBuildMode) {
+                            handleSaveHomeCloud(myHomeData, "บันทึกการตกแต่งบ้านแล้ว! 🏡✨");
+                            setHomeBuildMode(false);
+                            setSelectedHomeItemUid(null);
+                          } else {
+                            setHomeBuildMode(true);
+                          }
+                        }}
+                        className={`rounded-full px-3 py-1 text-[10px] font-extrabold shadow border border-white ${homeBuildMode ? "bg-[var(--sage-deep)] text-white" : "bg-amber-400 text-amber-950"}`}
+                      >
+                        {homeBuildMode ? "💾 บันทึก" : "🛠️ แต่งบ้าน"}
+                      </button>
+                    </div>
+                  </div>
 
+                  {/* Build Mode Bottom Palette (Drag furniture directly on screen!) */}
+                  {homeBuildMode && (
+                    <div className="absolute left-2.5 right-2.5 bottom-24 z-30 rounded-[1.5rem] bg-white/95 backdrop-blur-md p-3 shadow-xl border border-[var(--line)] space-y-2">
+                      <p className="text-[10px] font-extrabold text-[var(--pink-deep)]">✨ แตะไอเทมเพื่อวาง แล้วใช้นิ้วลากย้ายตำแหน่งในห้องได้เลย</p>
+                      <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                        {FURNITURE_CATALOG.filter((f) => ownedItems.includes(f.id)).map((f) => (
+                          <button
+                            key={f.id}
+                            onClick={() => {
+                              const newIt = { uid: uid(), itemId: f.id, x: 50, y: 58, flip: false };
+                              const nextRooms = (myHomeData.rooms || []).map((rm) => rm.id !== activeHomeRoom.id ? rm : { ...rm, items: [...(rm.items || []), newIt] });
+                              setMyHomeData({ ...myHomeData, rooms: nextRooms });
+                              setSelectedHomeItemUid(newIt.uid);
+                            }}
+                            className="shrink-0 flex flex-col items-center rounded-xl bg-[var(--bg)] p-1.5 border border-[var(--line)] w-16 active:scale-95"
+                          >
+                            <FurnitureSvg itemId={f.id} size={36} />
+                            <span className="mt-0.5 text-[8px] font-bold truncate w-full text-center">{f.name}</span>
+                          </button>
+                        ))}
+                      </div>
+                      <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+                        {HOME_WALLS.filter((w) => w.price === 0 || ownedItems.includes(`wall:${w.id}`)).map((w) => (
+                          <button
+                            key={w.id}
+                            onClick={() => {
+                              const nextRooms = (myHomeData.rooms || []).map((rm) => rm.id !== activeHomeRoom.id ? rm : { ...rm, wall: w.id });
+                              setMyHomeData({ ...myHomeData, rooms: nextRooms });
+                            }}
+                            className={`shrink-0 flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] font-extrabold border ${activeHomeRoom.wall === w.id ? "border-[var(--pink-deep)] bg-[var(--soft)]" : "border-[var(--line)] bg-white"}`}
+                          >
+                            <span className="h-3 w-3 rounded-full border border-black/10" style={{ background: w.left }} />
+                            {w.label}
+                          </button>
+                        ))}
+                        {HOME_FLOORS.filter((fl) => fl.price === 0 || ownedItems.includes(`floor:${fl.id}`)).map((fl) => (
+                          <button
+                            key={fl.id}
+                            onClick={() => {
+                              const nextRooms = (myHomeData.rooms || []).map((rm) => rm.id !== activeHomeRoom.id ? rm : { ...rm, floor: fl.id });
+                              setMyHomeData({ ...myHomeData, rooms: nextRooms });
+                            }}
+                            className={`shrink-0 flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] font-extrabold border ${activeHomeRoom.floor === fl.id ? "border-[#3C6799] bg-[var(--blue)]" : "border-[var(--line)] bg-white"}`}
+                          >
+                            <span className="h-3 w-3 rounded-full border border-black/10" style={{ background: fl.bg }} />
+                            {fl.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {/* FULL-SCREEN VISITING FRIEND'S HOME */}
+              {socialWorldView === "visit" && visitingHome && (() => {
+                const vRooms = visitingHome.home?.rooms || DEFAULT_HOME_STATE.rooms;
+                const vRoom = vRooms.find((r) => r.id === visitingHome.activeRoomId) || vRooms[0];
+                const vOwner = visitingHome.owner || {};
+                return (
+                  <>
+                    {renderIsoRoomStage({
+                      wallId: vRoom.wall,
+                      floorId: vRoom.floor,
+                      items: vRoom.items || [],
+                      avatars: [
+                        { code: vOwner.code, character: vOwner.character || DEFAULT_CHARACTER, x: 40, y: 60, label: `${vOwner.displayName || vOwner.name}`, pose: "stand", bubble: "ยินดีต้อนรับจ้า!" },
+                        { code: socialProfile.code, character: socialProfile.character, x: cityPos.x, y: Math.max(48, Math.min(82, cityPos.y)), label: displayNameNow, isMe: true, pose: "wave" }
+                      ],
+                      editable: false,
+                      fullHeight: true,
+                      onCanvasClick: (px, py) => setCityPos((p) => ({ ...p, x: px, y: py }))
+                    })}
+                    <div className="absolute left-3 right-3 bottom-24 z-20 flex gap-1.5 rounded-full bg-white/95 p-1.5 pl-3 shadow-lg border border-[var(--line)]">
+                      <input
+                        value={visitGuestNote}
+                        onChange={(e) => setVisitGuestNote(e.target.value)}
+                        placeholder={`ฝากข้อความเยี่ยมบ้าน ${vOwner.displayName || vOwner.name}...`}
+                        className="min-w-0 flex-1 bg-transparent text-[11px] font-bold outline-none"
+                      />
+                      <button
+                        onClick={async () => {
+                          if (!visitGuestNote.trim()) return;
+                          await socialApiPost({ action: "visitHome", visitorCode: socialProfile.code, targetCode: vOwner.code, note: visitGuestNote.trim() }).catch(() => {});
+                          setVisitGuestNote("");
+                          setVirtualCoins((v) => v + 25);
+                          showToast("ฝากข้อความเยี่ยมบ้านแล้ว! (+25 💎)");
+                        }}
+                        className="rounded-full bg-[var(--pink-deep)] px-3 py-1.5 text-[10px] font-extrabold text-white"
+                      >
+                        ฝากโน้ต
+                      </button>
+                      <button onClick={() => { setGiftModal(vOwner); setGiftMsg(""); }} className="rounded-full bg-[var(--cream)] px-2.5 py-1.5 text-[10px] font-extrabold text-amber-900">🎁</button>
+                    </div>
+                  </>
+                );
+              })()}
+
+              {/* FULL-SCREEN GROUP CLUBHOUSE */}
+              {socialWorldView === "clubhouse" && (() => {
+                const grp = socialRooms.find((r) => r.id === activeClubhouseRoomId);
+                if (!grp) return null;
+                const club = grp.clubhouse || { wall: "mint_stripe", floor: "honey_wood", items: [] };
+                const updateLocalClub = (nextClub) => {
+                  setSocialRooms((prev) => prev.map((r) => r.id === grp.id ? { ...r, clubhouse: nextClub } : r));
+                };
+                const clubPositions = [[34, 62], [62, 66], [48, 76], [26, 72], [72, 58]];
+                return (
+                  <>
                     {renderIsoRoomStage({
                       wallId: club.wall,
                       floorId: club.floor,
@@ -8016,157 +7919,95 @@
                       editable: clubBuildMode,
                       selectedUid: selectedClubItemUid,
                       onSelectItem: setSelectedClubItemUid,
-                      onCanvasClick: (px, py) => {
-                        if (!clubBuildMode || !selectedClubItemUid) return;
-                        updateLocalClub({
-                          ...club,
-                          items: (club.items || []).map((it) => it.uid === selectedClubItemUid ? { ...it, x: px, y: py } : it)
-                        });
-                      }
+                      onMoveItem: (uidMove, nx, ny) => {
+                        updateLocalClub({ ...club, items: (club.items || []).map((it) => it.uid === uidMove ? { ...it, x: nx, y: ny } : it) });
+                      },
+                      onFlipItem: (uidFlip) => {
+                        updateLocalClub({ ...club, items: (club.items || []).map((it) => it.uid === uidFlip ? { ...it, flip: !it.flip } : it) });
+                      },
+                      onRemoveItem: (uidRem) => {
+                        updateLocalClub({ ...club, items: (club.items || []).filter((it) => it.uid !== uidRem) });
+                        setSelectedClubItemUid(null);
+                      },
+                      fullHeight: true
                     })}
-
-                    {clubBuildMode && (
-                      <div className="space-y-2.5 rounded-2xl bg-[var(--bg)] p-3 border border-[var(--line)]">
-                        {selectedClubItemUid && (
-                          <div className="flex items-center justify-between gap-2 rounded-xl bg-white p-2 border border-[#2F5E3F]/30">
-                            <span className="text-[10px] font-extrabold text-[#2F5E3F]">แตะบนพื้นห้องเพื่อย้าย หรือกดลบ</span>
-                            <button
-                              onClick={() => {
-                                updateLocalClub({ ...club, items: (club.items || []).filter((it) => it.uid !== selectedClubItemUid) });
-                                setSelectedClubItemUid(null);
-                              }}
-                              className="rounded-lg bg-rose-100 px-2.5 py-1 text-[10px] font-extrabold text-rose-700"
-                            >
-                              นำออก
-                            </button>
-                          </div>
-                        )}
-                        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-                          {FURNITURE_CATALOG.filter((f) => ownedItems.includes(f.id)).map((f) => (
-                            <button
-                              key={f.id}
-                              onClick={() => {
-                                const newIt = { uid: uid(), itemId: f.id, x: 50, y: 60, flip: false };
-                                updateLocalClub({ ...club, items: [...(club.items || []), newIt] });
-                                setSelectedClubItemUid(newIt.uid);
-                              }}
-                              className="shrink-0 flex flex-col items-center rounded-xl bg-white p-2 border border-[var(--line)] w-20"
-                            >
-                              <FurnitureSvg itemId={f.id} size={38} />
-                              <span className="mt-1 text-[9px] font-bold truncate w-full text-center">{f.name}</span>
-                            </button>
-                          ))}
-                        </div>
-                        <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
-                          {HOME_WALLS.map((w) => (
-                            <button
-                              key={w.id}
-                              onClick={() => updateLocalClub({ ...club, wall: w.id })}
-                              className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-extrabold border ${club.wall === w.id ? "border-[#2F5E3F] bg-[var(--sage)]" : "border-[var(--line)] bg-white"}`}
-                            >
-                              {w.label}
-                            </button>
-                          ))}
-                        </div>
-                        <button
-                          onClick={async () => {
-                            await socialApiPost({
-                              action: "saveClubhouse",
-                              code: socialProfile.code,
-                              roomId: grp.id,
-                              wall: club.wall,
-                              floor: club.floor,
-                              items: club.items || []
-                            }).catch(() => {});
+                    <div className="absolute right-3 z-20 flex gap-1.5" style={{ top: "calc(max(0.75rem, var(--safe-top)) + 3rem)" }}>
+                      <button
+                        onClick={async () => {
+                          if (clubBuildMode) {
+                            await socialApiPost({ action: "saveClubhouse", code: socialProfile.code, roomId: grp.id, wall: club.wall, floor: club.floor, items: club.items || [] }).catch(() => {});
                             setClubBuildMode(false);
                             setSelectedClubItemUid(null);
-                            showToast("บันทึกและแจ้งเตือนสมาชิกในกลุ่มแล้ว! 🏠✨");
-                            syncSocialData(true);
-                          }}
-                          className="w-full rounded-full bg-[var(--sage-deep)] py-2.5 text-xs font-extrabold text-white shadow-sm"
-                        >
-                          💾 บันทึกการตกแต่งบ้านกลุ่ม
-                        </button>
-                      </div>
-                    )}
-
-                    {/* Group Goal Board inside Clubhouse */}
-                    <div className="rounded-2xl bg-[var(--cream)]/75 p-3 border border-amber-200/80 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <p className="text-xs font-extrabold text-amber-900">📋 กระดานเป้าหมายของกลุ่ม ({grpGoals.length})</p>
-                        <button
-                          onClick={() => {
-                            const others = (grp.members || []).filter((mc) => mc !== socialProfile.code);
-                            setNewGoalRoomId(grp.id);
-                            setNewGoalMembers(others);
-                            setCreateGoalOpen(true);
-                            setSocialWorldView("hub");
-                            setSocialTab("goals");
-                          }}
-                          className="rounded-full bg-white px-2.5 py-1 text-[10px] font-extrabold text-amber-900 shadow-sm"
-                        >
-                          + เพิ่มเป้าหมายกลุ่ม
-                        </button>
-                      </div>
-                      {grpGoals.length === 0 ? (
-                        <p className="text-[10px] font-bold text-amber-900/70">ยังไม่มีเป้าหมายประจำกลุ่มนี้ กดเพิ่มเป้าหมายเพื่อเริ่มออมด้วยกันได้เลย!</p>
-                      ) : (
-                        grpGoals.map((gg) => {
-                          const sv = (gg.contributions || []).reduce((s, c) => s + toNum(c.amount), 0);
-                          const pc = gg.targetAmount > 0 ? Math.min(100, Math.round((sv / gg.targetAmount) * 100)) : 0;
-                          return (
-                            <div key={gg.id} className="rounded-xl bg-white p-2.5 flex items-center justify-between gap-2 shadow-sm">
-                              <div className="min-w-0 flex-1 space-y-1">
-                                <div className="flex justify-between text-[11px] font-extrabold">
-                                  <span className="truncate">{gg.title}</span>
-                                  <span className="text-[#2F5E3F]">{pc}%</span>
-                                </div>
-                                <div className="h-1.5 w-full rounded-full bg-[var(--bg)] overflow-hidden">
-                                  <div className="h-full rounded-full bg-[var(--sage-deep)]" style={{ width: `${pc}%` }} />
-                                </div>
-                              </div>
-                              <button
-                                onClick={() => { setDepositGoalModal(gg); setDepositAmt(""); setDepositNote(""); }}
-                                className="rounded-full bg-[var(--sage-deep)] px-2.5 py-1 text-[10px] font-extrabold text-white shrink-0"
-                              >
-                                + ออม
-                              </button>
-                            </div>
-                          );
-                        })
-                      )}
+                            showToast("บันทึกบ้านกลุ่ม Clubhouse แล้ว! 🏠✨");
+                          } else {
+                            setClubBuildMode(true);
+                          }
+                        }}
+                        className="rounded-full bg-[#2F5E3F] px-3.5 py-1.5 text-[10px] font-extrabold text-white shadow-md border border-white"
+                      >
+                        {clubBuildMode ? "💾 บันทึกบ้านกลุ่ม" : "🛠️ แต่งบ้านกลุ่ม"}
+                      </button>
                     </div>
+                  </>
+                );
+              })()}
+            </div>
+
+            {/* ================= BOTTOM GAME DOCK (5 COLORFUL GAME BUTTONS) ================= */}
+            <div className="z-30 px-3 pt-2 pb-3 bg-gradient-to-t from-black/25 via-black/10 to-transparent" style={{ paddingBottom: "max(0.75rem, var(--safe-bottom))" }}>
+              <div className="mx-auto grid max-w-md grid-cols-5 gap-2">
+                {[
+                  { id: "home", icon: "🏡", label: "บ้านฉัน", bg: "#FFB703", active: !socialDrawer && (socialWorldView === "home" || socialWorldView === "visit"), onClick: () => { setSocialDrawer(null); setSocialDrawer(null); setSocialWorldView("home"); } },
+                  { id: "city", icon: "🌍", label: "เมือง", bg: "#4CC9F0", active: !socialDrawer && socialWorldView === "city", onClick: () => { setSocialDrawer(null); setSocialDrawer(null); setSocialWorldView("city"); } },
+                  { id: "friends", icon: "👥", label: "เพื่อน", bg: "#FF7597", badge: socialIncomingReqs.length + socialGroupInvites.length, active: socialDrawer === "friends" || socialDrawer === "groups", onClick: () => { setSocialDrawer("friends"); setSocialTab("friends"); setActiveRoomId(null); } },
+                  { id: "chats", icon: "💬", label: "แชท", bg: "#9B72CF", active: socialDrawer === "chats", onClick: () => { setSocialDrawer("chats"); setSocialTab("chats"); } },
+                  { id: "goals", icon: "🐷", label: "ออมร่วม", bg: "#52B788", badge: socialGoalInvites.length, active: socialDrawer === "goals", onClick: () => { setSocialDrawer("goals"); setSocialTab("goals"); setActiveRoomId(null); } }
+                ].map((btn) => (
+                  <button
+                    key={btn.id}
+                    onClick={btn.onClick}
+                    style={{ background: btn.bg }}
+                    className={`relative flex flex-col items-center justify-center rounded-2xl py-2 text-white shadow-lg border-2 transition active:scale-95 ${btn.active ? "border-white scale-105" : "border-white/75 opacity-95"}`}
+                  >
+                    <span className="text-lg leading-none">{btn.icon}</span>
+                    <span className="mt-1 text-[10px] font-extrabold drop-shadow-sm">{btn.label}</span>
+                    {btn.badge > 0 && (
+                      <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[9px] font-extrabold text-white border border-white">
+                        {btn.badge}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* ================= SLIDE-UP GAME DRAWER (ALL 5 ORIGINAL FRIENDS SUBMENUS) ================= */}
+            {socialDrawer && (
+              <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/45 p-2 sm:p-4">
+                <div className="pop-in flex w-full max-w-md max-h-[86vh] flex-col rounded-[2rem] bg-[var(--bg)] shadow-2xl border-2 border-white overflow-hidden">
+                  <div className="flex items-center justify-between gap-2 bg-white px-4 py-3 border-b border-[var(--line)]">
+                    <div className="flex gap-1 overflow-x-auto no-scrollbar">
+                      {[
+                        ["friends", "เพิ่มเพื่อน", socialIncomingReqs.length],
+                        ["chats", "แชท", 0],
+                        ["goals", "เป้าหมายร่วม", socialGoalInvites.length],
+                        ["groups", "กลุ่มเพื่อน", socialGroupInvites.length],
+                        ["notifications", "แจ้งเตือน", unreadNotifCount]
+                      ].map(([k, lbl, badge]) => (
+                        <button
+                          key={k}
+                          onClick={() => { setSocialTab(k); setSocialDrawer(k); setActiveRoomId(null); }}
+                          className={`shrink-0 flex items-center gap-1 rounded-full px-3 py-1.5 text-[10px] font-extrabold transition ${socialTab === k ? "bg-[var(--pink-deep)] text-white" : "bg-[var(--bg)] text-[var(--ink-soft)]"}`}
+                        >
+                          <span>{lbl}</span>
+                          {badge > 0 && <span className="rounded-full bg-white/90 px-1 text-[8px] font-extrabold text-[var(--pink-deep)]">{badge}</span>}
+                        </button>
+                      ))}
+                    </div>
+                    <button onClick={() => { setSocialDrawer(null); setActiveRoomId(null); }} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--bg)]"><Icons.X size={16} /></button>
                   </div>
-                </div>
-              );
-            })()}
 
-            {/* ================= VIEW 5: SOCIAL HUB (PRESERVED 5 ORIGINAL TABS) ================= */}
-            {socialWorldView === "hub" && (
-              <>
-                <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                  {[
-                    ["friends", "เพิ่มเพื่อน", socialIncomingReqs.length],
-                    ["chats", "แชท", 0],
-                    ["goals", "เป้าหมายร่วม", socialGoalInvites.length],
-                    ["groups", "กลุ่มเพื่อน", socialGroupInvites.length],
-                    ["notifications", "การแจ้งเตือน", unreadNotifCount]
-                  ].map(([k, lbl, badge]) => (
-                    <button
-                      key={k}
-                      onClick={() => { setSocialTab(k); setActiveRoomId(null); }}
-                      className={`relative shrink-0 flex items-center gap-1 rounded-full px-3.5 py-2 text-[11px] font-extrabold transition ${socialTab === k ? "bg-[var(--pink-deep)] text-white shadow-sm" : "bg-white text-[var(--ink-soft)] border border-[var(--line)]"}`}
-                    >
-                      <span>{lbl}</span>
-                      {badge > 0 && (
-                        <span className={`flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[9px] font-extrabold ${socialTab === k ? "bg-white text-[var(--pink-deep)]" : "bg-[var(--pink-deep)] text-white"}`}>
-                          {badge}
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-
+                  <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
                 {/* --- TAB 1: เพิ่มเพื่อน (Add Friends + Visit Home + Meet in City + Gifts) --- */}
                 {socialTab === "friends" && (
                   <div className="space-y-3">
@@ -8343,7 +8184,7 @@
                                   const cx = fr.cityPos?.x || 50;
                                   const cy = fr.cityPos?.y || 52;
                                   handleMoveCity(cx, cy, fr.cityPos?.zone || "plaza");
-                                  setSocialWorldView("city");
+                                  setSocialDrawer(null); setSocialWorldView("city");
                                   showToast(`กำลังเดินไปพบ ${fr.displayName || fr.name} ในเมืองเสมือน!`);
                                 }}
                                 className="rounded-full bg-[var(--blue)] px-2.5 py-1 text-[10px] font-extrabold text-[#3C6799]"
@@ -8843,7 +8684,7 @@
                             {/* Group Action Buttons including Clubhouse */}
                             <div className="grid grid-cols-2 gap-1.5">
                               <button
-                                onClick={() => { setActiveClubhouseRoomId(grp.id); setSocialWorldView("clubhouse"); }}
+                                onClick={() => { setActiveClubhouseRoomId(grp.id); setSocialDrawer(null); setSocialWorldView("clubhouse"); }}
                                 className="rounded-xl bg-[#2F5E3F] py-2 text-[11px] font-extrabold text-white shadow-sm"
                               >
                                 🏠 เข้าบ้านกลุ่ม Clubhouse
@@ -8936,7 +8777,10 @@
                     )}
                   </div>
                 )}
-              </>
+
+                  </div>
+                </div>
+              </div>
             )}
 
             {/* ================= MODALS: SHOPS, GIFTS, QR, INVITE, DEPOSIT ================= */}
@@ -9006,7 +8850,7 @@
                                   onClick={() => {
                                     if (owned) {
                                       setShopModal(null);
-                                      setSocialWorldView("home");
+                                      setSocialDrawer(null); setSocialWorldView("home");
                                       setHomeBuildMode(true);
                                       showToast("เปิดโหมดแต่งบ้านแล้ว กดวางเฟอร์นิเจอร์ได้เลย!");
                                       return;
