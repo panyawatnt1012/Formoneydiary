@@ -1,4 +1,4 @@
-// Vercel Serverless Function: /api/social (v33 Complete)
+// Vercel Serverless Function: /api/social (v34 Complete)
 // Zero npm dependencies — supports Avatar Profiles, Online Presence, Virtual City,
 // Personal Isometric Homes, Group Clubhouses, Friends, Private & Group Chats (with stickers & invites),
 // Shared Savings Goals with Virtual Rewards, Gifts, and 10-type Notifications.
@@ -463,7 +463,7 @@ module.exports = async function handler(req, res) {
       const action = String(rawAction || "sync");
 
       if (action === "ping" || (!rawAction && !req.query?.code && !req.query?.roomId)) {
-        return res.status(200).json({ ok: true, status: "online", storage, version: "v33" });
+        return res.status(200).json({ ok: true, status: "online", storage, version: "v34" });
       }
 
       if (action === "vapidPublicKey") {
