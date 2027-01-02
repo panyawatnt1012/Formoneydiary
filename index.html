@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#FFFCFA" />
-  <title>MY MONEY DIARY · v35</title>
+  <title>MY MONEY DIARY · v36</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='32' fill='%23F3DDE5'/%3E%3Ccircle cx='60' cy='60' r='42' fill='%23FFFCFA'/%3E%3Ccircle cx='60' cy='60' r='14' fill='%23F7D08A'/%3E%3Ccircle cx='60' cy='38' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='81' cy='53' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='73' cy='77' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='47' cy='77' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='39' cy='53' r='12' fill='%23F2A7BB'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='44' fill='%23F3DDE5'/%3E%3Ccircle cx='90' cy='90' r='64' fill='%23FFFCFA'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23F7D08A'/%3E%3Ccircle cx='90' cy='56' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='122' cy='79' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='110' cy='116' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='70' cy='116' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='58' cy='79' r='18' fill='%23F2A7BB'/%3E%3C/svg%3E" />
@@ -16188,14 +16188,11 @@
                 </div>
                 {billShareModal.previewImg && (
                   <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-sm">
-                    <img src={billShareModal.previewImg} alt="ตัวอย่างการ์ดบิลในแชท" className="w-full block" />
+                    <img src={billShareModal.previewImg} alt="ตัวอย่างการ์ดบิล" className="w-full block" />
                   </div>
                 )}
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-[11px] font-semibold text-[var(--ink-soft)]">
-                    วางลิงก์นี้ใน LINE หรือแชท จะขึ้นรูปบิลให้กดเปิดได้ทันที
-                  </p>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${billShareModal.loadingShort ? "bg-[var(--cream)] text-amber-800" : billShareModal.isShort ? "bg-[var(--sage)] text-[#2F5E3F]" : "bg-[var(--soft)] text-[var(--pink-deep)]"}`}>
+                <div className="flex items-center justify-end">
+                  <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${billShareModal.loadingShort ? "bg-[var(--cream)] text-amber-800" : billShareModal.isShort ? "bg-[var(--sage)] text-[#2F5E3F]" : "bg-[var(--soft)] text-[var(--pink-deep)]"}`}>
                     {billShareModal.loadingShort ? "กำลังย่อลิงก์..." : billShareModal.isShort ? "ลิงก์สั้นพร้อมรูปบิล ✓" : "โหมดออฟไลน์"}
                   </span>
                 </div>
@@ -16205,7 +16202,7 @@
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     disabled={billShareModal.loadingShort}
-                    onClick={() => { navigator.clipboard?.writeText(billShareModal.url); showToast("คัดลอกลิงก์แล้ว! วางใน LINE จะขึ้นรูปบิลเลย"); }}
+                    onClick={() => { navigator.clipboard?.writeText(billShareModal.url); showToast("คัดลอกลิงก์เรียกเก็บเงินแล้ว!"); }}
                     className="rounded-full bg-[var(--pink-deep)] py-2.5 text-xs font-extrabold text-white shadow active:scale-95 disabled:opacity-50"
                   >
                     คัดลอกลิงก์
@@ -16220,26 +16217,13 @@
                         } catch {}
                       }
                       navigator.clipboard?.writeText(billShareModal.url);
-                      showToast("คัดลอกลิงก์เรียบร้อย! วางในแชทได้เลย");
+                      showToast("คัดลอกลิงก์เรียกเก็บเงินแล้ว!");
                     }}
                     className="rounded-full bg-[var(--sage-deep)] py-2.5 text-xs font-extrabold text-white shadow active:scale-95 disabled:opacity-50"
                   >
                     แชร์ลงแชท
                   </button>
                 </div>
-                <button
-                  onClick={() => {
-                    const obj = billShareModal.billObj;
-                    setBillShareModal(null);
-                    setPubSelectedFriendId("");
-                    setPubSlipPhoto("");
-                    setPubSubmittedInfo(null);
-                    setPublicBillView(obj);
-                  }}
-                  className="w-full rounded-full bg-[var(--cream)] py-2 text-xs font-extrabold text-amber-900 shadow-sm active:scale-95"
-                >
-                  ลองเปิดหน้าเรียกเก็บเงิน (มุมมองเพื่อน)
-                </button>
               </div>
             </div>
           )}
