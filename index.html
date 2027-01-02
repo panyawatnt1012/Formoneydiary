@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#FFFCFA" />
-  <title>MY MONEY DIARY · v33</title>
+  <title>MY MONEY DIARY · v34</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='32' fill='%23F3DDE5'/%3E%3Ccircle cx='60' cy='60' r='42' fill='%23FFFCFA'/%3E%3Ccircle cx='60' cy='60' r='14' fill='%23F7D08A'/%3E%3Ccircle cx='60' cy='38' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='81' cy='53' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='73' cy='77' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='47' cy='77' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='39' cy='53' r='12' fill='%23F2A7BB'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='44' fill='%23F3DDE5'/%3E%3Ccircle cx='90' cy='90' r='64' fill='%23FFFCFA'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23F7D08A'/%3E%3Ccircle cx='90' cy='56' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='122' cy='79' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='110' cy='116' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='70' cy='116' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='58' cy='79' r='18' fill='%23F2A7BB'/%3E%3C/svg%3E" />
@@ -3234,57 +3234,219 @@
       const bannerTimerRef = useRef(null);
       const seenMsgSoundRef = useRef(new Set());
 
+      const buildNotifWavUrl = (id) => {
+        const cache = window.__mmdWavCache || (window.__mmdWavCache = {});
+        if (cache[id]) return cache[id];
+        const sr = 22050;
+        const dur = id === "silent" ? 0.03 : id === "pop" ? 0.32 : id === "marimba" ? 0.52 : id === "bell" ? 0.62 : 0.48;
+        const n = Math.floor(sr * dur);
+        const buf = new ArrayBuffer(44 + n * 2);
+        const view = new DataView(buf);
+        const wStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+        wStr(0, "RIFF");
+        view.setUint32(4, 36 + n * 2, true);
+        wStr(8, "WAVE");
+        wStr(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sr, true);
+        view.setUint32(28, sr * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        wStr(36, "data");
+        view.setUint32(40, n * 2, true);
+
+        const mixNote = (samples, f0, f1, startSec, lenSec, amp, wave = "sine") => {
+          const s0 = Math.floor(startSec * sr);
+          const cnt = Math.floor(lenSec * sr);
+          let phase = 0;
+          for (let i = 0; i < cnt && s0 + i < n; i++) {
+            const p = i / cnt;
+            const freq = f0 + (f1 - f0) * p;
+            phase += (2 * Math.PI * freq) / sr;
+            const env = (p < 0.04 ? p / 0.04 : Math.pow(1 - (p - 0.04) / 0.96, 1.8));
+            let sig = Math.sin(phase);
+            if (wave === "bell") sig = 0.72 * Math.sin(phase) + 0.22 * Math.sin(phase * 2) + 0.06 * Math.sin(phase * 3);
+            else if (wave === "wood") sig = 0.8 * Math.sin(phase) + 0.2 * Math.sin(phase * 2.75);
+            else if (wave === "coin") sig = 0.65 * Math.sin(phase) + 0.25 * Math.sin(phase * 2) + 0.1 * Math.sign(Math.sin(phase));
+            samples[s0 + i] += sig * env * amp;
+          }
+        };
+
+        const samples = new Float32Array(n);
+        if (id === "chime") {
+          mixNote(samples, 880, 880, 0, 0.22, 0.45, "bell");
+          mixNote(samples, 1318.5, 1318.5, 0.10, 0.34, 0.45, "bell");
+        } else if (id === "pop") {
+          mixNote(samples, 440, 860, 0, 0.11, 0.48, "sine");
+          mixNote(samples, 1046.5, 1046.5, 0.09, 0.19, 0.40, "bell");
+        } else if (id === "marimba") {
+          mixNote(samples, 587.3, 587.3, 0, 0.16, 0.46, "wood");
+          mixNote(samples, 784.0, 784.0, 0.10, 0.16, 0.46, "wood");
+          mixNote(samples, 1046.5, 1046.5, 0.20, 0.28, 0.46, "wood");
+        } else if (id === "coin") {
+          mixNote(samples, 987.8, 987.8, 0, 0.10, 0.40, "coin");
+          mixNote(samples, 1318.5, 1318.5, 0.09, 0.34, 0.46, "bell");
+        } else if (id === "bell") {
+          mixNote(samples, 1046.5, 1046.5, 0, 0.26, 0.44, "bell");
+          mixNote(samples, 1046.5, 1046.5, 0.22, 0.36, 0.42, "bell");
+        }
+
+        for (let i = 0; i < n; i++) {
+          const clamped = Math.max(-0.96, Math.min(0.96, samples[i]));
+          view.setInt16(44 + i * 2, Math.round(clamped * 32767), true);
+        }
+        const bytes = new Uint8Array(buf);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i += 4096) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 4096));
+        }
+        const dataUrl = "data:audio/wav;base64," + btoa(bin);
+        cache[id] = dataUrl;
+        return dataUrl;
+      };
+
+      const ensureAudioSession = () => {
+        try {
+          if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+            navigator.audioSession.type = "playback";
+          }
+        } catch {}
+      };
+
+      const getSharedAudioEl = () => {
+        if (!window.__mmdAudioEl) {
+          const el = new Audio();
+          el.preload = "auto";
+          el.setAttribute("playsinline", "true");
+          el.volume = 1.0;
+          window.__mmdAudioEl = el;
+        }
+        return window.__mmdAudioEl;
+      };
+
       const unlockAudioCtx = () => {
+        ensureAudioSession();
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          const ctx = window.__mmdAudioCtx || (window.__mmdAudioCtx = new AC());
-          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          if (AC) {
+            if (!window.__mmdAudioCtx || window.__mmdAudioCtx.state === "closed") {
+              window.__mmdAudioCtx = new AC();
+            }
+            const ctx = window.__mmdAudioCtx;
+            if (ctx.state !== "running") {
+              ctx.resume().catch(() => {});
+            }
+            if (!window.__mmdCtxPrimed) {
+              window.__mmdCtxPrimed = true;
+              const sb = ctx.createBuffer(1, 1, 22050);
+              const src = ctx.createBufferSource();
+              src.buffer = sb;
+              src.connect(ctx.destination);
+              src.start(0);
+            }
+          }
+        } catch {}
+        try {
+          if (!window.__mmdAudioElUnlocked) {
+            const el = getSharedAudioEl();
+            el.src = buildNotifWavUrl("silent");
+            const p = el.play();
+            if (p && typeof p.then === "function") {
+              p.then(() => { window.__mmdAudioElUnlocked = true; }).catch(() => {});
+            } else {
+              window.__mmdAudioElUnlocked = true;
+            }
+          }
         } catch {}
       };
 
       useEffect(() => {
         const onUnlock = () => unlockAudioCtx();
         window.addEventListener("pointerdown", onUnlock, { passive: true });
-        window.addEventListener("touchstart", onUnlock, { passive: true });
+        window.addEventListener("touchend", onUnlock, { passive: true });
+        window.addEventListener("click", onUnlock, { passive: true });
+        const onVis = () => {
+          if (document.visibilityState === "visible") {
+            ensureAudioSession();
+            try {
+              if (window.__mmdAudioCtx && window.__mmdAudioCtx.state !== "running") {
+                window.__mmdAudioCtx.resume().catch(() => {});
+              }
+            } catch {}
+          }
+        };
+        document.addEventListener("visibilitychange", onVis);
         return () => {
           window.removeEventListener("pointerdown", onUnlock);
-          window.removeEventListener("touchstart", onUnlock);
+          window.removeEventListener("touchend", onUnlock);
+          window.removeEventListener("click", onUnlock);
+          document.removeEventListener("visibilitychange", onVis);
         };
       }, []);
+
+      const playWebAudioFallback = (id) => {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!window.__mmdAudioCtx || window.__mmdAudioCtx.state === "closed") {
+            window.__mmdAudioCtx = new AC();
+          }
+          const ctx = window.__mmdAudioCtx;
+          const schedule = () => {
+            const now = ctx.currentTime + 0.01;
+            const tone = (f, t, d, type = "sine", v = 0.32) => {
+              const o = ctx.createOscillator(), g = ctx.createGain();
+              o.type = type; o.frequency.setValueAtTime(f, now + t);
+              g.gain.setValueAtTime(0.0001, now + t);
+              g.gain.exponentialRampToValueAtTime(v, now + t + 0.015);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + t + d);
+              o.connect(g); g.connect(ctx.destination);
+              o.start(now + t); o.stop(now + t + d + 0.02);
+            };
+            if (id === "chime") { tone(880, 0, 0.22, "sine", 0.34); tone(1318.5, 0.1, 0.34, "sine", 0.34); }
+            else if (id === "pop") { tone(520, 0, 0.10, "triangle", 0.36); tone(880, 0.08, 0.18, "sine", 0.34); }
+            else if (id === "marimba") { tone(587.3, 0, 0.16, "triangle", 0.34); tone(784.0, 0.10, 0.16, "triangle", 0.34); tone(1046.5, 0.20, 0.28, "triangle", 0.32); }
+            else if (id === "coin") { tone(987.8, 0, 0.10, "square", 0.18); tone(1318.5, 0.09, 0.32, "sine", 0.34); }
+            else if (id === "bell") { tone(1046.5, 0, 0.26, "sine", 0.34); tone(1046.5, 0.22, 0.34, "sine", 0.30); }
+          };
+          if (ctx.state !== "running") {
+            ctx.resume().then(schedule).catch(() => {});
+          } else {
+            schedule();
+          }
+        } catch {}
+      };
 
       const playNotifSound = (sid) => {
         const id = sid || notifSoundRef.current || "chime";
         if (id === "mute") return;
+        ensureAudioSession();
         try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          const ctx = window.__mmdAudioCtx || (window.__mmdAudioCtx = new AC());
-          if (ctx.state === "suspended") ctx.resume().catch(() => {});
-          const now = ctx.currentTime;
-          const tone = (f, t, d, type = "sine", v = 0.18) => {
-            const o = ctx.createOscillator(), g = ctx.createGain();
-            o.type = type; o.frequency.setValueAtTime(f, now + t);
-            g.gain.setValueAtTime(0.0001, now + t);
-            g.gain.exponentialRampToValueAtTime(v, now + t + 0.015);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + t + d);
-            o.connect(g); g.connect(ctx.destination);
-            o.start(now + t); o.stop(now + t + d + 0.02);
-          };
-          if (id === "chime") { tone(880, 0, 0.18, "sine", 0.18); tone(1318.5, 0.1, 0.3, "sine", 0.18); }
-          else if (id === "pop") { tone(520, 0, 0.08, "triangle", 0.22); tone(780, 0.07, 0.14, "sine", 0.2); }
-          else if (id === "marimba") { tone(587.3, 0, 0.14, "triangle", 0.2); tone(783.9, 0.09, 0.14, "triangle", 0.2); tone(1046.5, 0.18, 0.24, "triangle", 0.18); }
-          else if (id === "coin") { tone(987.7, 0, 0.09, "square", 0.09); tone(1318.5, 0.08, 0.28, "sine", 0.18); }
-          else if (id === "bell") { tone(1046.5, 0, 0.24, "sine", 0.18); tone(1046.5, 0.22, 0.32, "sine", 0.15); }
-        } catch {}
+          const el = getSharedAudioEl();
+          const url = buildNotifWavUrl(id);
+          el.pause();
+          el.src = url;
+          el.currentTime = 0;
+          el.volume = 1.0;
+          const p = el.play();
+          if (p && typeof p.then === "function") {
+            p.then(() => { window.__mmdAudioElUnlocked = true; }).catch(() => { playWebAudioFallback(id); });
+          } else {
+            window.__mmdAudioElUnlocked = true;
+          }
+        } catch {
+          playWebAudioFallback(id);
+        }
       };
 
       const changeNotifSound = (sid) => {
         setNotifSound(sid);
         notifSoundRef.current = sid;
         try { localStorage.setItem("mmd_notif_sound_v1", sid); } catch {}
-        unlockAudioCtx();
         if (sid !== "mute") playNotifSound(sid);
+        else unlockAudioCtx();
         const found = NOTIF_SOUND_OPTIONS.find((x) => x.id === sid);
         showToast(sid === "mute" ? "ปิดเสียงแจ้งเตือนแล้ว" : `ตั้งเสียงแจ้งเตือน: ${found?.label || sid}`);
       };
@@ -9164,8 +9326,7 @@
                     </button>
                     <button
                       onClick={() => {
-                        unlockAudioCtx();
-                        playNotifSound(notifSoundRef.current);
+                        playNotifSound(notifSoundRef.current === "mute" ? "chime" : notifSoundRef.current);
                         showScreenBanner({ title: "ทดสอบแจ้งเตือนแชท", body: "เสียงและแถบแจ้งเตือนหน้าจอพร้อมใช้งานแล้ว!", refType: "notifications" });
                         showMobileNotification("ทดสอบแจ้งเตือน MY MONEY DIARY", "เสียงและแจ้งเตือนหน้าจอมือถือพร้อมทำงานแล้ว!", { refType: "notifications" });
                         if (socialProfile?.code) {

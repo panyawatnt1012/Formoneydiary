@@ -1,4 +1,4 @@
-// MY MONEY DIARY Service Worker v32 (Real Background Mobile Push + Sound)
+// MY MONEY DIARY Service Worker v34 (Real Background Mobile Push + Sound)
 const PUSH_META_CACHE = "mmd-push-meta-v1";
 const ICON_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='44' fill='%23F3DDE5'/%3E%3Ccircle cx='90' cy='90' r='64' fill='%23FFFCFA'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23F7D08A'/%3E%3Ccircle cx='90' cy='56' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='122' cy='79' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='110' cy='116' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='70' cy='116' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='58' cy='79' r='18' fill='%23F2A7BB'/%3E%3C/svg%3E";
 
