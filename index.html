@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#FFFCFA" />
-  <title>MY MONEY DIARY · v34</title>
+  <title>MY MONEY DIARY · v35</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='32' fill='%23F3DDE5'/%3E%3Ccircle cx='60' cy='60' r='42' fill='%23FFFCFA'/%3E%3Ccircle cx='60' cy='60' r='14' fill='%23F7D08A'/%3E%3Ccircle cx='60' cy='38' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='81' cy='53' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='73' cy='77' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='47' cy='77' r='12' fill='%23F2A7BB'/%3E%3Ccircle cx='39' cy='53' r='12' fill='%23F2A7BB'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='44' fill='%23F3DDE5'/%3E%3Ccircle cx='90' cy='90' r='64' fill='%23FFFCFA'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23F7D08A'/%3E%3Ccircle cx='90' cy='56' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='122' cy='79' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='110' cy='116' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='70' cy='116' r='18' fill='%23F2A7BB'/%3E%3Ccircle cx='58' cy='79' r='18' fill='%23F2A7BB'/%3E%3C/svg%3E" />
@@ -3837,11 +3837,41 @@
           return JSON.parse(new TextDecoder().decode(bytes));
         } catch { return null; }
       });
+      const [pendingBillId, setPendingBillId] = useState(() => {
+        try {
+          return String(new URLSearchParams(window.location.search).get("bid") || "").trim();
+        } catch { return ""; }
+      });
+      const [publicBillError, setPublicBillError] = useState("");
       const [pubSelectedFriendId, setPubSelectedFriendId] = useState("");
       const [pubSlipPhoto, setPubSlipPhoto] = useState("");
       const [pubSubmittedInfo, setPubSubmittedInfo] = useState(null);
       const [pubSubmitting, setPubSubmitting] = useState(false);
       const [cloudSyncOpen, setCloudSyncOpen] = useState(false);
+
+      useEffect(() => {
+        if (!pendingBillId) return;
+        let alive = true;
+        setPublicBillError("");
+        fetch(`/api/slips?getBill=${encodeURIComponent(pendingBillId)}`, { cache: "no-store" })
+          .then((r) => r.ok ? r.json() : Promise.reject(new Error("not_found")))
+          .then((data) => {
+            if (!alive) return;
+            if (data?.ok && data.payload) {
+              setPublicBillView(data.payload);
+              setPendingBillId("");
+            } else {
+              setPublicBillError("ไม่พบข้อมูลใบเรียกเก็บเงินนี้ หรือลิงก์หมดอายุแล้ว");
+              setPendingBillId("");
+            }
+          })
+          .catch(() => {
+            if (!alive) return;
+            setPublicBillError("ไม่สามารถโหลดใบเรียกเก็บเงินได้ กรุณาลองใหม่อีกครั้ง");
+            setPendingBillId("");
+          });
+        return () => { alive = false; };
+      }, [pendingBillId]);
 
       useEffect(() => {
         try { localStorage.setItem("mmd_slip_notifs_v1", JSON.stringify(slipNotifications)); } catch {}
@@ -4082,6 +4112,206 @@
           ...(billingAccount.syncDbUrl ? { db: billingAccount.syncDbUrl.replace(new RegExp("/+$"), "") } : {})
         };
         return { url: `${baseUrl}?bill=${encodeShareObj(payload)}`, payload };
+      };
+
+      const renderBillOgPreviewDataUrl = (pb) => {
+        try {
+          const W = 720, H = 480;
+          const canvas = document.createElement("canvas");
+          canvas.width = W;
+          canvas.height = H;
+          const ctx = canvas.getContext("2d");
+
+          ctx.fillStyle = "#FFF4F8";
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = "#FADCE7";
+          for (let gx = 20; gx < W; gx += 32) {
+            for (let gy = 20; gy < H; gy += 32) {
+              ctx.beginPath();
+              ctx.arc(gx, gy, 2.2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          drawRoundRect(ctx, 26, 22, W - 52, H - 44, 28);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fill();
+          ctx.strokeStyle = "#F2B6C9";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([10, 7]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          drawRoundRect(ctx, 50, 44, 276, 36, 18);
+          ctx.fillStyle = "#FCE7EF";
+          ctx.fill();
+          ctx.textAlign = "left";
+          ctx.fillStyle = "#D96C8A";
+          ctx.font = "800 16px Prompt, Sarabun, sans-serif";
+          ctx.fillText("MY MONEY DIARY · ใบเรียกเก็บเงิน", 68, 68);
+
+          if (pb.dt) {
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#8A7F83";
+            ctx.font = "700 16px Prompt, Sarabun, sans-serif";
+            ctx.fillText(`กำหนด ${formatDateTH(pb.dt)}`, W - 50, 68);
+          }
+
+          const cleanTitle = String(pb.t || "ใบเรียกเก็บเงิน").trim();
+          ctx.textAlign = "left";
+          ctx.fillStyle = "#514A4C";
+          ctx.font = "800 30px Prompt, Sarabun, sans-serif";
+          ctx.fillText(cleanTitle.slice(0, 26), 52, 122);
+
+          ctx.strokeStyle = "#F3E4EA";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath(); ctx.moveTo(50, 140); ctx.lineTo(W - 50, 140); ctx.stroke();
+          ctx.setLineDash([]);
+
+          const items = Array.isArray(pb.it) ? pb.it.filter((x) => (x.n || "").trim() || toNum(x.a) > 0) : [];
+          ctx.textAlign = "left";
+          ctx.fillStyle = "#8A7F83";
+          ctx.font = "700 15px Prompt, Sarabun, sans-serif";
+          ctx.fillText(`รายการ (${items.length || 1})`, 52, 168);
+
+          let iy = 198;
+          const shownItems = items.slice(0, 4);
+          if (shownItems.length === 0) {
+            ctx.fillStyle = "#514A4C";
+            ctx.font = "600 18px Prompt, Sarabun, sans-serif";
+            ctx.fillText(cleanTitle.slice(0, 20), 52, iy);
+          } else {
+            shownItems.forEach((it) => {
+              ctx.textAlign = "left";
+              ctx.fillStyle = "#514A4C";
+              ctx.font = "600 17px Prompt, Sarabun, sans-serif";
+              ctx.fillText(`• ${String(it.n || "รายการ").slice(0, 18)}`, 52, iy);
+              ctx.textAlign = "right";
+              ctx.font = "700 17px Prompt, Sarabun, sans-serif";
+              ctx.fillText(fmt(toNum(it.a)), 385, iy);
+              iy += 31;
+            });
+            if (items.length > 4) {
+              ctx.textAlign = "left";
+              ctx.fillStyle = "#A09297";
+              ctx.font = "600 15px Prompt, Sarabun, sans-serif";
+              ctx.fillText(`+ อีก ${items.length - 4} รายการในบิล...`, 52, iy);
+            }
+          }
+
+          const friends = Array.isArray(pb.fr) ? pb.fr : [];
+          const pendingFriends = friends.filter((f) => !f.s);
+          const showFriends = pendingFriends.length > 0 ? pendingFriends : friends;
+          const totalAmt = round2(showFriends.reduce((s, f) => s + toNum(f.a), 0));
+
+          drawRoundRect(ctx, 412, 154, 258, 196, 22);
+          ctx.fillStyle = "#FFF4F7";
+          ctx.fill();
+          ctx.strokeStyle = "#F5CBD9";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#8A7F83";
+          ctx.font = "700 15px Prompt, Sarabun, sans-serif";
+          ctx.fillText(showFriends.length === 1 ? `ยอดของ ${String(showFriends[0].n || "เพื่อน").slice(0, 14)}` : `ยอดเรียกเก็บรวม (${showFriends.length} คน)`, 541, 188);
+
+          ctx.fillStyle = "#D96C8A";
+          ctx.font = "800 38px Prompt, Sarabun, sans-serif";
+          ctx.fillText(fmt(totalAmt), 541, 240);
+
+          if (showFriends.length === 1 && toNum(showFriends[0].dd) > 0) {
+            ctx.fillStyle = "#5E9B72";
+            ctx.font = "700 14px Prompt, Sarabun, sans-serif";
+            const dNote = showFriends[0].dn ? ` (${String(showFriends[0].dn).slice(0, 10)})` : "";
+            ctx.fillText(`หักออก -${fmt(toNum(showFriends[0].dd))}${dNote}`, 541, 272);
+          } else if (showFriends.length > 1) {
+            const namesLine = showFriends.map((f) => f.n).filter(Boolean).slice(0, 3).join(", ");
+            ctx.fillStyle = "#6E6267";
+            ctx.font = "600 14px Prompt, Sarabun, sans-serif";
+            ctx.fillText(namesLine.slice(0, 24), 541, 274);
+          }
+
+          drawRoundRect(ctx, 434, 294, 214, 38, 19);
+          ctx.fillStyle = "#D96C8A";
+          ctx.fill();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = "800 15px Prompt, Sarabun, sans-serif";
+          ctx.fillText("กดเพื่อเปิดบิล & แนบสลิป", 541, 319);
+
+          drawRoundRect(ctx, 50, 374, W - 100, 62, 18);
+          ctx.fillStyle = "#F8F3F5";
+          ctx.fill();
+          ctx.textAlign = "left";
+          const ac = pb.ac || {};
+          if (ac.bk || ac.no || ac.hl) {
+            ctx.fillStyle = "#D96C8A";
+            ctx.font = "800 14px Prompt, Sarabun, sans-serif";
+            ctx.fillText("บัญชีรับโอน:", 70, 400);
+            ctx.fillStyle = "#514A4C";
+            ctx.font = "700 16px Prompt, Sarabun, sans-serif";
+            const bankLine = [ac.bk, ac.no, ac.hl].filter(Boolean).join(" · ");
+            ctx.fillText(bankLine.slice(0, 42), 70, 424);
+          } else {
+            ctx.fillStyle = "#8A7F83";
+            ctx.font = "700 15px Prompt, Sarabun, sans-serif";
+            ctx.fillText("แตะที่บิลนี้เพื่อดูรายละเอียดทั้งหมดและแนบสลิปโอนเงิน", 70, 411);
+          }
+
+          return canvas.toDataURL("image/jpeg", 0.84);
+        } catch {
+          return "";
+        }
+      };
+
+      const createShortBillLink = async (d) => {
+        const { url: fallbackUrl, payload } = buildBillingShareUrl(d);
+        const previewImg = renderBillOgPreviewDataUrl(payload);
+        try {
+          const resp = await fetch("/api/slips", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "createShortBill",
+              payload,
+              previewImg
+            })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data?.ok && data.url) {
+              return { url: data.url, payload, previewImg, shortId: data.shortId, isShort: true };
+            }
+          }
+        } catch {}
+        return { url: fallbackUrl, payload, previewImg, shortId: "", isShort: false };
+      };
+
+      const openBillShareModalFor = async (d, customTitle = "") => {
+        const { url: fallbackUrl, payload } = buildBillingShareUrl(d);
+        const previewImg = renderBillOgPreviewDataUrl(payload);
+        const title = customTitle || d.title || "ใบเรียกเก็บเงิน";
+        setBillShareModal({ url: fallbackUrl, title, billObj: payload, previewImg, loadingShort: true, isShort: false });
+        try {
+          const resp = await fetch("/api/slips", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "createShortBill",
+              payload,
+              previewImg
+            })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data?.ok && data.url) {
+              setBillShareModal((cur) => (cur && cur.billObj?.id === payload.id ? { ...cur, url: data.url, loadingShort: false, isShort: true } : cur));
+              return;
+            }
+          }
+        } catch {}
+        setBillShareModal((cur) => (cur && cur.billObj?.id === payload.id ? { ...cur, loadingShort: false } : cur));
       };
 
       const applyIncomingSlipPayment = (rec, notifyAlert = false) => {
@@ -7877,6 +8107,23 @@
                             )}
                             {m.msgType === "bill_request" && m.meta && (
                               <div className={`rounded-xl p-2.5 space-y-1.5 ${isMe ? "bg-white/20 text-white" : "bg-[#FFF5F8] text-[var(--ink)] border border-[var(--pink-deep)]/25"}`}>
+                                {m.meta.previewImg && (
+                                  <img
+                                    src={m.meta.previewImg}
+                                    alt="Bill Preview"
+                                    onClick={() => {
+                                      if (m.meta.billPayload) {
+                                        setPubSelectedFriendId("");
+                                        setPubSlipPhoto("");
+                                        setPubSubmittedInfo(null);
+                                        setPublicBillView(m.meta.billPayload);
+                                      } else if (m.meta.shareUrl) {
+                                        window.open(m.meta.shareUrl, "_blank", "noopener,noreferrer");
+                                      }
+                                    }}
+                                    className="w-full cursor-pointer rounded-lg border border-white/50 shadow-sm"
+                                  />
+                                )}
                                 <div className="flex items-center justify-between gap-2">
                                   <span className="text-[11px] font-extrabold"><StickerIcon icon="bill" size={15} /> เรียกเก็บเงิน</span>
                                   <span className="text-xs font-extrabold">{fmt(toNum(m.meta.perPerson || m.meta.total))}</span>
@@ -8068,7 +8315,7 @@
                         items: billObj.items,
                         friends: billObj.friends
                       }, ...prev]);
-                      const { url: shareUrl } = buildBillingShareUrl(billObj);
+                      const { url: shareUrl, payload: sharePayload, previewImg: billPreviewImg } = await createShortBillLink(billObj);
                       await handleSendChat({
                         roomId: activeRoom.id,
                         msgType: "bill_request",
@@ -8081,7 +8328,9 @@
                           dueDate: chatBillDue || todayStr(),
                           bank: billingAccount.bank || "",
                           accountNo: billingAccount.accountNo || billingAccount.promptPay || "",
-                          shareUrl
+                          shareUrl,
+                          previewImg: billPreviewImg || "",
+                          billPayload: sharePayload
                         }
                       });
                       setChatBillOpen(false);
@@ -12671,8 +12920,7 @@
                                   items: [{ name: `${loan.title} · คงเหลือรวม`, amount: grandRem }],
                                   friends: [{ id: loan.id, name: loan.debtorName, baseShare: grandRem, deduct: 0, deductNote: "", amount: grandRem, settled: grandRem <= 0 }]
                                 };
-                                const { url, payload } = buildBillingShareUrl(billObj);
-                                setBillShareModal({ url, title: billObj.title, billObj: payload });
+                                openBillShareModalFor(billObj, billObj.title);
                               }}
                               className="rounded-full bg-[var(--pink-deep)] px-2.5 py-1 text-[10px] font-extrabold text-white shadow-sm"
                             >
@@ -12729,8 +12977,7 @@
                                                   items: [{ name: `${loan.title} งวดที่ ${it.no}`, amount: rem }],
                                                   friends: [{ id: it.id, name: loan.debtorName, baseShare: rem, deduct: 0, deductNote: "", amount: rem, settled: false }]
                                                 };
-                                                const { url, payload } = buildBillingShareUrl(billObj);
-                                                setBillShareModal({ url, title: `${loan.debtorName} · ${billObj.title}`, billObj: payload });
+                                                openBillShareModalFor(billObj, `${loan.debtorName} · ${billObj.title}`);
                                               }}
                                               className="rounded-full bg-[var(--soft)] px-1.5 py-0.5 text-[9px] font-extrabold text-[var(--pink-deep)]"
                                               title="ส่งลิงก์แนบสลิปงวดนี้"
@@ -12822,8 +13069,7 @@
                                               items: [{ name: ex.title, amount: rem }],
                                               friends: [{ id: ex.id, name: loan.debtorName, baseShare: rem, deduct: 0, deductNote: "", amount: rem, settled: false }]
                                             };
-                                            const { url, payload } = buildBillingShareUrl(billObj);
-                                            setBillShareModal({ url, title: `${loan.debtorName} · ${ex.title}`, billObj: payload });
+                                            openBillShareModalFor(billObj, `${loan.debtorName} · ${ex.title}`);
                                           }}
                                           className="rounded-full bg-[var(--soft)] px-2 py-1 text-[10px] font-extrabold text-[var(--pink-deep)]"
                                         >
@@ -12899,7 +13145,7 @@
                           {allDone ? "ครบแล้ว ✓" : `ค้าง ${fmt(pendingAmt)}`}
                         </p>
                         <div className="mt-1 flex flex-wrap justify-end gap-1">
-                          <button onClick={() => { const { url, payload } = buildBillingShareUrl(d); setBillShareModal({ url, title: d.title, billObj: payload }); }} title="ส่งลิงก์ให้เพื่อนแนบสลิป" className="inline-flex h-6 items-center justify-center rounded-full bg-[var(--pink-deep)] px-2.5 text-[10px] font-extrabold text-white shadow-sm">ส่งลิงก์แนบสลิป</button>
+                          <button onClick={() => openBillShareModalFor(d, d.title)} title="ส่งลิงก์ให้เพื่อนแนบสลิป" className="inline-flex h-6 items-center justify-center rounded-full bg-[var(--pink-deep)] px-2.5 text-[10px] font-extrabold text-white shadow-sm">ส่งลิงก์แนบสลิป</button>
                           <button onClick={() => saveBillingReceiptImage({ title: d.title, dueDate: d.dueDate, items: d.items || [{ name: d.title, amount: d.totalBill || pendingAmt }], friends: d.friends, account: billingAccount })} title="บันทึกรูปใบเสร็จ" className="inline-flex h-6 items-center justify-center rounded-full bg-[var(--cream)] px-2 text-[10px] font-extrabold text-amber-800">รูปใบเสร็จ</button>
                           <button onClick={() => openEditDebtModal(d)} className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--blue)] text-[#3E6B9C]"><Icons.Pencil size={11} /></button>
                           <button onClick={() => setDebts((prev) => prev.filter((x) => x.id !== d.id))} className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--soft)] text-[var(--pink-deep)]"><Icons.Trash size={12} /></button>
@@ -14463,7 +14709,54 @@
         : page === "settings" ? "ตั้งค่าและธีม"
         : "รายการทั้งหมด";
 
-      // === STANDALONE PUBLIC BILLING RECEIPT & SLIP UPLOAD WEB PAGE (?bill=...) ===
+      // === LOADING / ERROR STATE FOR SHORT BILL LINK (?bid=...) ===
+      if (pendingBillId) {
+        return (
+          <div className="min-h-screen flex items-center justify-center bg-[var(--bg)] px-6">
+            <div className="w-full max-w-xs rounded-[2rem] bg-white p-6 text-center shadow-lg border border-[var(--line)] space-y-3">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--soft)]">
+                <StickerIcon icon="bill" size={30} />
+              </div>
+              <p className="text-sm font-extrabold text-[var(--pink-deep)]">กำลังเปิดใบเรียกเก็บเงิน...</p>
+              <p className="text-xs text-[var(--ink-soft)]">รอสักครู่ ระบบกำลังโหลดรายการและเลขบัญชี</p>
+            </div>
+          </div>
+        );
+      }
+
+      if (publicBillError && !publicBillView) {
+        return (
+          <div className="min-h-screen flex items-center justify-center bg-[var(--bg)] px-6">
+            <div className="w-full max-w-xs rounded-[2rem] bg-white p-6 text-center shadow-lg border border-[var(--line)] space-y-3">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--soft)]">
+                <StickerIcon icon="bill" size={30} />
+              </div>
+              <p className="text-sm font-extrabold text-[var(--pink-deep)]">{publicBillError}</p>
+              <button
+                onClick={() => {
+                  const bidNow = String(new URLSearchParams(window.location.search).get("bid") || "").trim();
+                  if (bidNow) { setPublicBillError(""); setPendingBillId(bidNow); }
+                  else { setPublicBillError(""); }
+                }}
+                className="w-full rounded-full bg-[var(--pink-deep)] py-2.5 text-xs font-extrabold text-white shadow"
+              >
+                ลองโหลดอีกครั้ง
+              </button>
+              <button
+                onClick={() => {
+                  setPublicBillError("");
+                  window.history.replaceState({}, "", window.location.pathname);
+                }}
+                className="w-full rounded-full bg-[var(--soft)] py-2 text-xs font-extrabold text-[var(--pink-deep)]"
+              >
+                เข้าหน้าหลัก MY MONEY DIARY
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      // === STANDALONE PUBLIC BILLING RECEIPT & SLIP UPLOAD WEB PAGE (?bill=... / ?bid=...) ===
       if (publicBillView) {
         const pb = publicBillView;
         const pbFriends = Array.isArray(pb.fr) ? pb.fr : [];
@@ -15887,34 +16180,66 @@
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4">
               <div className="pop-in w-full max-w-sm rounded-[2rem] bg-[var(--bg)] p-5 shadow-xl space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-extrabold text-sm text-[var(--pink-deep)]">ส่งลิงก์ใบเรียกเก็บเงิน</h2>
+                  <div className="flex items-center gap-1.5">
+                    <StickerIcon icon="bill" size={18} />
+                    <h2 className="font-extrabold text-sm text-[var(--pink-deep)]">ส่งลิงก์ใบเรียกเก็บเงิน</h2>
+                  </div>
                   <button onClick={() => setBillShareModal(null)}><Icons.X size={18} /></button>
                 </div>
-                <p className="text-xs text-[var(--ink-soft)]">ส่งลิงก์นี้ให้เพื่อน เพื่อเปิดดูยอดสุทธิ เลขบัญชี และแนบสลิปยืนยันการโอนกลับมาที่ระบบของคุณ</p>
-                <div className="rounded-xl bg-white p-2.5 border border-[var(--line)] text-[10px] break-all max-h-20 overflow-y-auto text-[var(--ink-soft)]">
-                  {billShareModal.url}
+                {billShareModal.previewImg && (
+                  <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-sm">
+                    <img src={billShareModal.previewImg} alt="ตัวอย่างการ์ดบิลในแชท" className="w-full block" />
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-semibold text-[var(--ink-soft)]">
+                    วางลิงก์นี้ใน LINE หรือแชท จะขึ้นรูปบิลให้กดเปิดได้ทันที
+                  </p>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${billShareModal.loadingShort ? "bg-[var(--cream)] text-amber-800" : billShareModal.isShort ? "bg-[var(--sage)] text-[#2F5E3F]" : "bg-[var(--soft)] text-[var(--pink-deep)]"}`}>
+                    {billShareModal.loadingShort ? "กำลังย่อลิงก์..." : billShareModal.isShort ? "ลิงก์สั้นพร้อมรูปบิล ✓" : "โหมดออฟไลน์"}
+                  </span>
+                </div>
+                <div className="rounded-xl bg-white p-2.5 border border-[var(--line)] text-[11px] font-bold break-all max-h-20 overflow-y-auto text-[var(--ink)] select-all">
+                  {billShareModal.loadingShort ? "กำลังสร้างลิงก์สั้นพร้อมรูปใบเสร็จ..." : billShareModal.url}
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <button
-                    onClick={() => { navigator.clipboard?.writeText(billShareModal.url); showToast("คัดลอกลิงก์เรียกเก็บเงินแล้ว!"); }}
-                    className="rounded-full bg-[var(--pink-deep)] py-2.5 text-xs font-extrabold text-white shadow"
+                    disabled={billShareModal.loadingShort}
+                    onClick={() => { navigator.clipboard?.writeText(billShareModal.url); showToast("คัดลอกลิงก์แล้ว! วางใน LINE จะขึ้นรูปบิลเลย"); }}
+                    className="rounded-full bg-[var(--pink-deep)] py-2.5 text-xs font-extrabold text-white shadow active:scale-95 disabled:opacity-50"
                   >
                     คัดลอกลิงก์
                   </button>
                   <button
-                    onClick={() => {
-                      const obj = billShareModal.billObj;
-                      setBillShareModal(null);
-                      setPubSelectedFriendId("");
-                      setPubSlipPhoto("");
-                      setPubSubmittedInfo(null);
-                      setPublicBillView(obj);
+                    disabled={billShareModal.loadingShort}
+                    onClick={async () => {
+                      if (navigator.share) {
+                        try {
+                          await navigator.share({ title: `ใบเรียกเก็บเงิน · ${billShareModal.title}`, text: `ใบเรียกเก็บเงิน ${billShareModal.title}`, url: billShareModal.url });
+                          return;
+                        } catch {}
+                      }
+                      navigator.clipboard?.writeText(billShareModal.url);
+                      showToast("คัดลอกลิงก์เรียบร้อย! วางในแชทได้เลย");
                     }}
-                    className="rounded-full bg-[var(--cream)] py-2.5 text-xs font-extrabold text-amber-900 shadow-sm"
+                    className="rounded-full bg-[var(--sage-deep)] py-2.5 text-xs font-extrabold text-white shadow active:scale-95 disabled:opacity-50"
                   >
-                    ลองเปิดหน้าเพื่อน
+                    แชร์ลงแชท
                   </button>
                 </div>
+                <button
+                  onClick={() => {
+                    const obj = billShareModal.billObj;
+                    setBillShareModal(null);
+                    setPubSelectedFriendId("");
+                    setPubSlipPhoto("");
+                    setPubSubmittedInfo(null);
+                    setPublicBillView(obj);
+                  }}
+                  className="w-full rounded-full bg-[var(--cream)] py-2 text-xs font-extrabold text-amber-900 shadow-sm active:scale-95"
+                >
+                  ลองเปิดหน้าเรียกเก็บเงิน (มุมมองเพื่อน)
+                </button>
               </div>
             </div>
           )}
